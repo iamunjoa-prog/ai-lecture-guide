@@ -6,6 +6,8 @@
  *    + 3분 이론(data/theory.json): id 중복·형식, 수준별 core 1개, 필수 필드·길이, termIds 참조, 출처 형식
  *      (출처 URL은 형식만 본다. 네트워크 점검 대상이 아니다)
  *    + 실습 미션(data/practice.json): 강의와 1:1, 길이·개수, 자리표시자 최대 1개, domainVariants 키, needsTool 값
+ *    + 실습 2.0 카드(data/practice-cards.json): id·course·order·kind·apps·appGuides·help(https)·examples 키·
+ *      relatedLectureIds 참조·sourcesChecked 형식, 보낼 말 자리표시자 최대 1개 (형식만, 자세한 건 vitest)
  *    + 주목받는 AI 스킬(data/skills.json): id 중복·형식, 수준(입문자 제외)·목표 enum, 글자 수,
  *      lectureIds/termIds/theoryIds 참조, 출처 2개 이상·https·checked 값 (최소 점검, 자세한 건 vitest)
  * 2) 링크 점검: 모든 강의 URL을 YouTube oEmbed로 호출해
@@ -25,6 +27,7 @@ import videosJson from "../data/videos.json";
 import glossaryJson from "../data/glossary.json";
 import theoryJson from "../data/theory.json";
 import practiceJson from "../data/practice.json";
+import practiceCardsJson from "../data/practice-cards.json";
 import skillsJson from "../data/skills.json";
 import type { TrendingSkill } from "../src/lib/skills";
 import type { CredentialType, Domain, Goal, GlossaryTerm, Instructor, Language, Level, TheoryConcept, Video } from "../src/types";
@@ -319,6 +322,63 @@ for (const s of skills) {
     }
   }
   for (const v of videos) if (!seen.has(v.id)) bad(`practice:${v.id}`, "이 강의의 실습 미션이 없음");
+}
+
+// 실습 2.0 카드 (형식만 점검. 자세한 규칙은 src/lib/__tests__/practice-cards.test.ts)
+{
+  const cards = practiceCardsJson as unknown as Record<string, unknown>[];
+  const KINDS = ["try", "safety", "setup", "build", "connect", "automate", "research"];
+  const APPS = ["chatgpt", "claude", "gemini", "claude_code", "codex", "gemini_cli"];
+  const CATS = ["work", "family", "home", "travel", "kids", "money", "career"];
+  const seen = new Set<string>();
+  const orders = new Set<string>();
+  for (const c of cards) {
+    const id = String(c.id);
+    const where = `practice-card:${id}`;
+    if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(id)) bad(where, "id가 kebab-case가 아님");
+    if (seen.has(id)) bad(where, "id 중복");
+    seen.add(id);
+    if (!LEVELS.includes(c.course as Level)) bad(where, `course가 이상함: ${String(c.course)}`);
+    const order = Number(c.order);
+    if (!Number.isInteger(order) || order < 1 || order > 4) bad(where, `order는 1~4여야 함: ${String(c.order)}`);
+    const ok = `${String(c.course)}#${order}`;
+    if (orders.has(ok)) bad(where, `같은 과정에 order 중복: ${ok}`);
+    orders.add(ok);
+    if (!KINDS.includes(String(c.kind))) bad(where, `kind가 이상함: ${String(c.kind)}`);
+    for (const f of ["title", "outcome", "success"] as const) if (!isNonEmptyString(c[f])) bad(where, `${f} 누락`);
+    if (typeof c.minutes !== "number" || c.minutes <= 0) bad(where, "minutes가 양수가 아님");
+    const steps = c.steps;
+    if (!Array.isArray(steps) || steps.length < 3 || steps.length > 5 || !steps.every(isNonEmptyString)) bad(where, "steps는 비어 있지 않은 문자열 3~5개여야 함");
+    if (!Array.isArray(c.cautions) || c.cautions.length === 0 || !c.cautions.every(isNonEmptyString)) bad(where, "cautions가 비었음");
+    checkEnumList(where, "apps", c.apps, APPS);
+    const apps = Array.isArray(c.apps) ? (c.apps as string[]) : [];
+    const guides = (c.appGuides ?? {}) as Record<string, { path?: unknown; available?: unknown; alternative?: unknown }>;
+    const help = (c.help ?? {}) as Record<string, unknown>;
+    for (const a of apps) {
+      const g = guides[a];
+      if (!g || !isNonEmptyString(g.path) || typeof g.available !== "boolean") bad(where, `appGuides.${a}: path·available 누락`);
+      else if (g.available === false && !isNonEmptyString(g.alternative)) bad(where, `appGuides.${a}: 못 쓰는 앱인데 alternative 없음`);
+      if (typeof help[a] !== "string" || !String(help[a]).startsWith("https://")) bad(where, `help.${a}: https URL 아님`);
+    }
+    for (const k of Object.keys(guides)) if (!apps.includes(k)) bad(where, `appGuides에 apps에 없는 앱: ${k}`);
+    const examples = (c.examples ?? {}) as Record<string, { send?: unknown }>;
+    if (Object.keys(examples).length === 0) bad(where, "examples가 비었음");
+    for (const [k, e] of Object.entries(examples)) {
+      if (!CATS.includes(k)) bad(where, `examples 키가 이상함: ${k}`);
+      if (typeof e?.send === "string" && (e.send.match(/\[[^[\]\n]+\]/g) ?? []).length > 1) bad(where, `examples.${k}: 자리표시자 [..]가 2개 이상`);
+    }
+    const lectures = c.relatedLectureIds;
+    if (!Array.isArray(lectures) || lectures.length < 1 || lectures.length > 2) bad(where, "relatedLectureIds는 1~2개여야 함");
+    else for (const v of lectures) if (!videoIds.has(String(v))) bad(where, `relatedLectureIds에 없는 강의: ${String(v)}`);
+    const src = c.sourcesChecked as { claim?: unknown; url?: unknown; checked?: unknown }[];
+    if (!Array.isArray(src) || src.length === 0) bad(where, "sourcesChecked가 비었음");
+    else
+      for (const s of src) {
+        if (!isNonEmptyString(s.claim)) bad(where, "sourcesChecked claim 누락");
+        if (typeof s.url !== "string" || !s.url.startsWith("https://")) bad(where, `sourcesChecked url이 https가 아님: ${String(s.url)}`);
+        if (s.checked !== "원문 확인" && s.checked !== "검색 확인") bad(where, `sourcesChecked checked 값이 이상함: ${String(s.checked)}`);
+      }
+  }
 }
 
 // ---------------------------------------------------------------------------
