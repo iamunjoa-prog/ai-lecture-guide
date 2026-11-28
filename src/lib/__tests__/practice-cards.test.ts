@@ -197,3 +197,13 @@ describe("practice-cards helpers", () => {
     expect(Object.keys(PRACTICE_APP_LABELS)).toHaveLength(6);
   });
 });
+
+import { PLAN_BASIS } from "../practice-cards";
+describe("안내 기준", () => {
+  it("유료 요금제 기준 문구가 있다", () => {
+    expect(PLAN_BASIS.label).toBe("유료 요금제 기준");
+    expect(PLAN_BASIS.detail).toContain("ChatGPT Plus");
+    expect(PLAN_BASIS.detail).toContain("Claude Pro");
+    expect(PLAN_BASIS.detail).toContain("Google AI Pro");
+  });
+});
