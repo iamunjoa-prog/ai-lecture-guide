@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  completionOf,
   countSaved,
   createSavedStore,
   EMPTY_SAVED,
@@ -10,9 +11,11 @@ import {
   mergeSaved,
   parseSaved,
   pruneSaved,
+  recordCourseCompletion,
   SAVED_STORAGE_KEY,
   SAVED_VERSION,
   serializeSaved,
+  setCurrentCourse,
   setLastDiagnosis,
   setLectureStatus,
   setMissionStatus,
@@ -66,7 +69,7 @@ describe("변경: 강의·실습·참조", () => {
     expect(s.lectures[0]).toEqual({ id: "v1", status: "done", savedAt: T0, updatedAt: T2 });
     // 같은 상태면 같은 객체 (불필요한 저장 없음)
     expect(setLectureStatus(s, "v1", "done", T2)).toBe(s);
-    expect(summarizeSaved(s)).toEqual({ lectures: 1, lecturesDone: 1, missions: 0, missionsDone: 0 });
+    expect(summarizeSaved(s)).toEqual({ lectures: 1, lecturesDone: 1, practicesDone: 0, coursesDone: 0 });
   });
 
   it("실습: 토글은 '해볼 예정', 완료로 바꾸면 저장되지 않았어도 저장된다", () => {
@@ -109,19 +112,37 @@ describe("검증·이전 형식", () => {
     expect(parseSaved("{not json")).toEqual(emptySaved());
     expect(parseSaved("[]")).toEqual(emptySaved());
     expect(parseSaved(null)).toEqual(emptySaved());
-    expect(parseSaved({ version: 3, lectures: [{ id: "v1" }] })).toEqual(emptySaved());
+    expect(parseSaved({ version: 4, lectures: [{ id: "v1" }] })).toEqual(emptySaved());
     expect(parseSaved({ version: 0, lectures: [{ id: "v1" }] })).toEqual(emptySaved());
   });
 
-  it("v1 → v2 마이그레이션: 예전 저장은 그대로 살리고 theoryRead는 빈 목록, 저장하면 version 2", () => {
+  it("v1 → v3 마이그레이션: 예전 저장은 그대로 살리고 새 칸은 빈 목록, 저장하면 version 3", () => {
     const v1 = { version: 1, lectures: [{ id: "v1", status: "done", savedAt: T0, updatedAt: T0 }], theory: [{ id: "c1", savedAt: T0 }] };
     const s = parseSaved(JSON.stringify(v1));
-    expect(s.version).toBe(2);
-    expect(SAVED_VERSION).toBe(2);
+    expect(s.version).toBe(3);
+    expect(SAVED_VERSION).toBe(3);
     expect(s.lectures).toHaveLength(1);
     expect(s.theory).toEqual([{ id: "c1", savedAt: T0 }]);
     expect(s.theoryRead).toEqual([]);
-    expect(JSON.parse(serializeSaved(s)).version).toBe(2);
+    expect(s.practiceDone).toEqual([]);
+    expect(s.completedCourses).toEqual([]);
+    expect(s.course).toBeUndefined();
+    expect(JSON.parse(serializeSaved(s)).version).toBe(3);
+  });
+
+  it("v2 → v3: 예전 강의별 실습 미션은 지우지 않고 남기되(내보내기) 배지 개수·실습 카드 완료에는 넣지 않는다", () => {
+    const v2 = {
+      version: 2,
+      missions: [{ videoId: "abc", status: "done", savedAt: T0, updatedAt: T0 }],
+      theoryRead: [{ id: "c1", savedAt: T0 }],
+    };
+    const s = parseSaved(v2);
+    expect(s.version).toBe(3);
+    expect(s.missions).toHaveLength(1);
+    expect(s.theoryRead).toHaveLength(1);
+    expect(s.practiceDone).toEqual([]);
+    expect(countSaved(s)).toBe(0);
+    expect(summarizeSaved(s).practicesDone).toBe(0);
   });
 
   it("v2 '읽었어요'(theoryRead): 토글·저장 개수 제외·정리·병합", () => {
@@ -284,5 +305,79 @@ describe("저장소 어댑터", () => {
       removeItem: () => {},
     };
     expect(createSavedStore(() => mem).getSnapshot().available).toBe(false);
+  });
+});
+
+describe("v3 과정 · 실습 카드 · 수료", () => {
+  it("실습 카드 완료(practiceDone): 토글 · 배지 개수 제외 · 정리(카드 목록이 있을 때만) · 병합", () => {
+    let s = toggleRef(emptySaved(), "practiceDone", "first-chat", T0);
+    expect(hasRef(s, "practiceDone", "first-chat")).toBe(true);
+    expect(countSaved(s)).toBe(0);
+    expect(summarizeSaved(s).practicesDone).toBe(1);
+    s = toggleRef(s, "practiceDone", "gone-card", T0);
+    expect(pruneSaved(s, known).practiceDone).toHaveLength(2); // 카드 목록을 모르면 그대로
+    expect(pruneSaved(s, { ...known, practiceCards: new Set(["first-chat"]) }).practiceDone.map((r) => r.id)).toEqual(["first-chat"]);
+    const merged = mergeSaved(emptySaved(), parseSaved({ version: 3, practiceDone: [{ id: "x", savedAt: T0 }] }));
+    expect(merged.state.practiceDone).toEqual([{ id: "x", savedAt: T0 }]);
+  });
+  it("지금 과정(course.current): 같으면 같은 객체, 모르는 값은 무시, 읽을 때 검증", () => {
+    const s = setCurrentCourse(emptySaved(), "user", T0);
+    expect(s.course).toEqual({ current: "user", updatedAt: T0 });
+    expect(setCurrentCourse(s, "user", T1)).toBe(s);
+    expect(setCurrentCourse(s, "expert" as never, T1)).toBe(s);
+    expect(parseSaved(serializeSaved(s)).course).toEqual({ current: "user", updatedAt: T0 });
+    expect(parseSaved({ version: 3, course: { current: "boss" } }).course).toBeUndefined();
+    // 병합은 더 늦게 바꾼 쪽
+    const later = setCurrentCourse(emptySaved(), "practitioner", T2);
+    expect(mergeSaved(s, later).state.course?.current).toBe("practitioner");
+    expect(mergeSaved(later, s).state.course?.current).toBe("practitioner");
+  });
+  it("수료 기록: 과정마다 한 번(처음 수료한 날과 요약을 지킨다), 배운 것은 3개·60자까지", () => {
+    const input = {
+      course: "beginner" as const,
+      href: "/result?l=beginner&d=&g=understand&ko=1&s=all",
+      lectures: 2,
+      practices: 3,
+      concepts: 0,
+      highlights: ["첫 대화", "사진 올리기", "정보 지키기", "넷째"],
+    };
+    let s = recordCourseCompletion(emptySaved(), input, T0);
+    expect(completionOf(s, "beginner")).toEqual({
+      course: "beginner",
+      completedAt: T0,
+      href: input.href,
+      lectures: 2,
+      practices: 3,
+      concepts: 0,
+      highlights: ["첫 대화", "사진 올리기", "정보 지키기"],
+    });
+    expect(recordCourseCompletion(s, { ...input, lectures: 9 }, T1)).toBe(s);
+    s = recordCourseCompletion(s, { ...input, course: "user", href: "javascript:alert(1)", highlights: ["가".repeat(80)] }, T1);
+    expect(completionOf(s, "user")?.href).toBeUndefined();
+    expect([...completionOf(s, "user")!.highlights[0]].length).toBe(60);
+    expect(summarizeSaved(s).coursesDone).toBe(2);
+    expect(countSaved(s)).toBe(0);
+    // 저장 → 읽기 왕복
+    expect(parseSaved(serializeSaved(s)).completedCourses).toEqual(s.completedCourses);
+  });
+  it("수료 기록 읽기: 틀린 과정·중복 과정은 버리고 숫자·글은 다듬는다", () => {
+    const s = parseSaved({
+      version: 3,
+      completedCourses: [
+        { course: "user", completedAt: T1, lectures: 2, practices: -1, concepts: "x", highlights: ["a\u0000b", 3, ""] },
+        { course: "user", completedAt: T2, lectures: 5 },
+        { course: "wizard", completedAt: T0 },
+      ],
+    });
+    expect(s.completedCourses).toEqual([{ course: "user", completedAt: T1, lectures: 2, practices: 0, concepts: 0, highlights: ["a b"] }]);
+  });
+  it("수료 병합: 과정마다 먼저 수료한 기록", () => {
+    const a = recordCourseCompletion(emptySaved(), { course: "user", lectures: 1, practices: 1, concepts: 0, highlights: [] }, T1);
+    const b = recordCourseCompletion(emptySaved(), { course: "user", lectures: 4, practices: 4, concepts: 0, highlights: [] }, T0);
+    const m = mergeSaved(a, b);
+    expect(m.state.completedCourses).toHaveLength(1);
+    expect(m.state.completedCourses[0]).toMatchObject({ completedAt: T0, lectures: 4 });
+    const c = recordCourseCompletion(emptySaved(), { course: "beginner", lectures: 1, practices: 1, concepts: 0, highlights: [] }, T2);
+    expect(mergeSaved(a, c).state.completedCourses.map((x) => x.course)).toEqual(["user", "beginner"]);
   });
 });

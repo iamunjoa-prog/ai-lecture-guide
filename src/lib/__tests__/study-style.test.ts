@@ -9,15 +9,15 @@ import {
   isTheoryStyle,
   journeyTarget,
   prepTabLabel,
+  conceptSubstitutes,
   PROGRESS_HINTS,
-  progressRule,
   styleLine,
   tabOrder,
   theoryCountFor,
 } from "../study-style";
-import { buildJourney, journeyInputs, stepDetailLine, type JourneyStepInput } from "../journey";
+import { buildJourney, journeyInputs, stepDetailLine, stepRuleLine, type JourneyStepInput } from "../journey";
 import { buildRoadmap, MAX_PER_INSTRUCTOR, MIN_TOTAL, STEP_LABELS } from "../recommend";
-import { emptySaved, setLectureStatus, setMissionStatus, toggleRef } from "../saved";
+import { addRef, emptySaved, setLectureStatus, toggleRef } from "../saved";
 import { selectTheory } from "../theory";
 import { GOALS, LEVELS, STUDY_STYLES } from "../questions";
 import { diag, instructors, makeVideo } from "./fixtures";
@@ -73,70 +73,57 @@ describe("문구", () => {
   });
 });
 
-/** 1단계: 강의 a·b(미션 a) + 개념 c1·c2 · 2단계: 강의 c(미션 없음) */
+/** 1단계: 강의 a·b + 실습 카드 p1 + 개념 c1 · 2단계: 강의 c + 개념 c2 (실습 없음) */
 const STEPS: JourneyStepInput[] = [
-  { label: "기초 다지기", lectureIds: ["a", "b"], missionIds: ["a"], termIds: [], conceptIds: ["c1", "c2"] },
-  { label: "실전 활용", lectureIds: ["c"], missionIds: [], termIds: [] },
+  { label: "기초 다지기", lectureIds: ["a", "b"], practiceIds: ["p1"], termIds: [], conceptIds: ["c1"] },
+  { label: "실전 활용", lectureIds: ["c"], practiceIds: [], termIds: [], conceptIds: ["c2"] },
 ];
 
-describe("내 학습 여정 — 공부 방법별 진행 규칙", () => {
-  it("진행 규칙 표", () => {
-    expect(progressRule("all")).toEqual({ lectures: "always", missions: true, concepts: false });
-    expect(progressRule("lectures")).toEqual({ lectures: "always", missions: false, concepts: false });
-    expect(progressRule("practice")).toEqual({ lectures: "fallback", missions: true, concepts: false });
-    expect(progressRule("theory")).toEqual({ lectures: "always", missions: false, concepts: true });
-    expect(progressRule("practice_theory")).toEqual({ lectures: "fallback", missions: true, concepts: true });
+describe("과정 수료 규칙 — 공부 방법별 (개념 대신하기)", () => {
+  it("개념이 주인공인 공부 방법만 3분 이론이 실습을 대신한다", () => {
+    expect(STUDY_STYLES.filter(conceptSubstitutes)).toEqual(["theory", "practice_theory"]);
   });
-  const totals = (st: StudyStyle) => buildJourney("user", STEPS, null, st).steps.map((s) => s.total);
-  it("단계별로 세는 개수", () => {
-    expect(totals("all")).toEqual([3, 1]); // 강의 2 + 실습 1 · 강의 1
-    expect(totals("lectures")).toEqual([2, 1]); // 강의만
-    expect(totals("practice")).toEqual([1, 1]); // 실습만, 실습 없는 단계는 강의
-    expect(totals("theory")).toEqual([4, 1]); // 강의 2 + 개념 2
-    expect(totals("practice_theory")).toEqual([3, 1]); // 실습 1 + 개념 2 · 강의 1
-    // 기본값은 all (예전 동작)
-    expect(buildJourney("user", STEPS, null).steps.map((s) => s.total)).toEqual([3, 1]);
-  });
-  it("실습 위주: 실습만 끝내도 단계 완료 (강의는 선택)", () => {
-    const s = setMissionStatus(emptySaved(), "a", "done", NOW);
-    const j = buildJourney("user", STEPS, s, "practice");
-    expect(j.steps[0].complete).toBe(true);
-    expect(j.activeIndex).toBe(1);
-    expect(buildJourney("user", STEPS, s, "all").steps[0].complete).toBe(false);
-    expect(stepDetailLine(j.steps[0])).toBe("강의 2(선택) · 실습 1 · 완료 1/1");
-  });
-  it("강의부터: 실습은 선택", () => {
+  it("모든 공부 방법: 단계마다 강의 1개 + 실습 1개 (실습이 없고 개념도 세지 않으면 강의 1개)", () => {
     let s = setLectureStatus(emptySaved(), "a", "done", NOW);
-    s = setLectureStatus(s, "b", "done", NOW);
-    const j = buildJourney("user", STEPS, s, "lectures");
-    expect(j.steps[0].complete).toBe(true);
-    expect(stepDetailLine(j.steps[0])).toBe("강의 2 · 실습 1(선택) · 완료 2/2");
+    for (const st of ["all", "lectures", "practice"] as StudyStyle[]) {
+      const j = buildJourney("user", STEPS, s, st);
+      expect(j.steps[0].complete, st).toBe(false); // 실습이 남음
+      expect(j.steps[0].lectureMet).toBe(true);
+    }
+    s = addRef(s, "practiceDone", "p1", NOW);
+    s = setLectureStatus(s, "c", "done", NOW);
+    for (const st of ["all", "lectures", "practice"] as StudyStyle[]) {
+      const j = buildJourney("user", STEPS, s, st);
+      expect(j.steps.map((x) => x.complete), st).toEqual([true, true]);
+      expect(j.allDone).toBe(true);
+    }
   });
-  it("개념 위주: 3분 이론 '읽었어요'가 1단계 진행에 들어간다 (저장만으로는 아님)", () => {
-    let s = toggleRef(emptySaved(), "theory", "c1", NOW); // 저장
-    expect(buildJourney("user", STEPS, s, "theory").steps[0].done).toBe(0);
+  it("개념 위주: 실습 대신 3분 이론 '읽었어요' (저장만으로는 아님)", () => {
+    let s = setLectureStatus(emptySaved(), "a", "done", NOW);
+    s = toggleRef(s, "theory", "c1", NOW); // 저장
+    expect(buildJourney("user", STEPS, s, "theory").steps[0].complete).toBe(false);
     s = toggleRef(s, "theoryRead", "c1", NOW);
-    s = toggleRef(s, "theoryRead", "c2", NOW);
     const j = buildJourney("user", STEPS, s, "theory");
-    expect(j.steps[0]).toMatchObject({ concepts: 2, conceptsRead: 2, done: 2, total: 4, complete: false });
-    expect(stepDetailLine(j.steps[0])).toBe("강의 2 · 개념 2 · 실습 1(선택) · 완료 2/4");
-    // 골고루(all)에서는 개념을 세지 않는다
-    expect(buildJourney("user", STEPS, s, "all").steps[0].done).toBe(0);
+    expect(j.steps[0]).toMatchObject({ complete: true, conceptCounts: true, conceptsRead: 1 });
+    expect(stepDetailLine(j.steps[0])).toBe("강의 1/2 · 실습 0/1 · 개념 1/1");
+    expect(stepRuleLine(j.steps[0])).toBe("강의 1개 + 실습이나 3분 이론 1개를 마치면 이 단계 완료예요");
+    // 2단계는 실습이 없고 개념 c2가 있어 개념 위주에서는 3분 이론 1개가 필요하다
+    expect(stepRuleLine(j.steps[1])).toBe("강의 1개 + 3분 이론 1개를 마치면 이 단계 완료예요");
+    // 골고루(all)에서는 개념이 실습을 대신하지 않는다
+    expect(buildJourney("user", STEPS, s, "all").steps[0].complete).toBe(false);
+    expect(stepRuleLine(buildJourney("user", STEPS, s, "all").steps[1])).toBe("강의 1개를 마치면 이 단계 완료예요");
   });
-  it("실습+개념: 실습과 개념을 다 하면 1단계 완료", () => {
-    let s = setMissionStatus(emptySaved(), "a", "done", NOW);
-    s = toggleRef(toggleRef(s, "theoryRead", "c1", NOW), "theoryRead", "c2", NOW);
-    expect(buildJourney("user", STEPS, s, "practice_theory").steps[0].complete).toBe(true);
-  });
-  it("journeyInputs: 개념은 1단계에만 붙는다", () => {
+  it("journeyInputs: n번째 개념 → n단계 (3·4번째 → 3단계)", () => {
     const steps = [
       { label: "기초 다지기", items: [{ video: { id: "a" } }] },
       { label: "실전 활용", items: [{ video: { id: "b" } }] },
+      { label: "한 단계 더", items: [{ video: { id: "c" } }] },
     ];
-    const inputs = journeyInputs(steps, new Set(), [], ["c1"]);
-    expect(inputs[0].conceptIds).toEqual(["c1"]);
-    expect(inputs[1].conceptIds).toBeUndefined();
-    expect(journeyInputs(steps, new Set(), [])[0].conceptIds).toBeUndefined();
+    const inputs = journeyInputs(steps, [], [], ["c1", "c2", "c3", "c4"]);
+    expect(inputs.map((i) => i.conceptIds)).toEqual([["c1"], ["c2"], ["c3", "c4"]]);
+    // 단계가 2개면 2번째부터 모두 2단계
+    expect(journeyInputs(steps.slice(0, 2), [], [], ["c1", "c2", "c3"]).map((i) => i.conceptIds)).toEqual([["c1"], ["c2", "c3"]]);
+    expect(journeyInputs(steps, [], [])[0].conceptIds).toBeUndefined();
   });
 });
 
