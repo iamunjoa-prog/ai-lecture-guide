@@ -59,8 +59,8 @@ test.describe("'잘 모르겠어요' 선택지", () => {
 
     await page.waitForURL(/\/result\?/, { timeout: 5_000 });
     expect(Object.fromEntries(new URL(page.url()).searchParams)).toEqual({ l: "beginner", d: "", g: "understand", ko: "1", s: "all" });
-    await expect(page.getByRole("heading", { level: 1 })).toContainText("입문자 맞춤 학습 로드맵");
-    await expect(page.getByTestId("summary-toggle")).toContainText("입문자 · 분야 미정 · 목표 1개");
+    await expect(page.getByRole("heading", { level: 1 })).toContainText("입문 과정 맞춤 로드맵");
+    await expect(page.getByTestId("summary-toggle")).toContainText("입문 과정 · 분야 미정 · 목표 1개");
     await expect(await openSummary(page)).toContainText("분야 미정");
     expect(await page.locator("article").count()).toBeGreaterThanOrEqual(3);
     // 분야 문구 없이 사유가 만들어진다
@@ -70,7 +70,7 @@ test.describe("'잘 모르겠어요' 선택지", () => {
 
   test("분야 미정 결과 링크(d=)는 유효하지만, d 파라미터가 아예 없으면 빈 상태", async ({ page }) => {
     await page.goto("/result?l=user&d=&g=use_tools&ko=0");
-    await expect(page.getByRole("heading", { level: 1 })).toContainText("활용자 맞춤 학습 로드맵");
+    await expect(page.getByRole("heading", { level: 1 })).toContainText("활용 과정 맞춤 로드맵");
     await page.goto("/result?l=user&g=use_tools&ko=0");
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("아직 진단 결과가 없어요");
   });

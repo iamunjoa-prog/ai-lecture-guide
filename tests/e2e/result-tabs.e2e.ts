@@ -1,15 +1,15 @@
 import type { Page } from "@playwright/test";
-import { expect, LEVEL_TITLES, openSummary, RESULT_QUERY, SAVED_KEY, test } from "./fixtures";
+import { expect, LEVEL_TITLES, openSummary, RESULT_QUERY, test } from "./fixtures";
 import { axeCheck, expectNoOverflow } from "./helpers-saved";
 
 /** 결과 화면: 짧은 히어로 · 탭(강의 · 실습 · 준비 · 스킬) · 내 학습 여정 */
 const BEGINNER = "l=beginner&d=automation&g=understand&ko=1";
 const PRACTITIONER = "l=practitioner&d=automation&g=use_tools,build_agents&ko=1";
 const BY_LEVEL = {
-  beginner: { q: BEGINNER, now: "입문자", next: "활용자" },
-  user: { q: "l=user&d=marketing&g=use_tools&ko=1", now: "활용자", next: "실무자" },
-  practitioner: { q: PRACTITIONER, now: "실무자", next: "개발자" },
-  developer: { q: "l=developer&d=coding&g=build_agents&ko=0", now: "개발자", next: "AI 제품을 이끄는 단계" },
+  beginner: { q: BEGINNER, course: "입문 과정" },
+  user: { q: "l=user&d=marketing&g=use_tools&ko=1", course: "활용 과정" },
+  practitioner: { q: PRACTITIONER, course: "실무 과정" },
+  developer: { q: "l=developer&d=coding&g=build_agents&ko=0", course: "심화 과정" },
 } as const;
 
 /** 하이드레이션이 끝날 때까지 (그 전에 해시만 바꾸면 Next 라우터의 첫 replaceState가 해시를 지운다) */
@@ -101,13 +101,12 @@ test.describe("결과 탭", () => {
     await expect(page.getByTestId("result-panel-prep").getByTestId("deck-counter")).toBeInViewport();
   });
 
-  test("첫 화면에 여정과 1단계 제목이 보이고, 첫 강의 카드는 1.3화면 안에서 시작한다", async ({ page }) => {
+  test("첫 화면에 과정 지도가 보이고, 첫 강의 카드는 1.8화면 안에서 시작한다", async ({ page }) => {
     for (const q of [BEGINNER, PRACTITIONER]) {
       await page.goto(`/result?${q}`);
-      await expect(page.getByTestId("journey-steps"), q).toBeInViewport();
-      await expect(page.getByRole("heading", { level: 2, name: /^1단계 · / }), q).toBeInViewport();
+      await expect(page.getByTestId("course-map-nodes"), q).toBeInViewport();
       const y = await page.evaluate(() => document.querySelector('[data-tab-panel="lectures"] article')!.getBoundingClientRect().top + window.scrollY);
-      expect(y, q).toBeLessThan(844 * 1.3);
+      expect(y, q).toBeLessThan(844 * 1.8);
     }
   });
 
@@ -185,7 +184,7 @@ test.describe("짧은 히어로", () => {
 
   test("결론 두 줄 · 요약 한 줄(펼치면 칩) · 공유 · 다시 진단, 바닥 고정 줄과 바로 보기 버튼은 없다", async ({ page, consoleErrors }) => {
     await page.goto(`/result?${PRACTITIONER}`);
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText("실무자 맞춤 학습 로드맵");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("실무 과정 맞춤 로드맵");
     await expect(page.getByRole("region", { name: "진단 결론" })).toBeVisible();
     await expect(page.getByTestId("hero-teaser")).toHaveCount(0);
     await expect(page.getByRole("link", { name: "추천 강의 바로 보기" })).toHaveCount(0);
@@ -201,11 +200,11 @@ test.describe("짧은 히어로", () => {
     expect(stickyBottom).toBe(0);
 
     const toggle = page.getByTestId("summary-toggle");
-    await expect(toggle).toHaveText(/^진단 요약: 실무자 · 업무 자동화 · 목표 2개$/);
+    await expect(toggle).toHaveText(/^진단 요약: 실무 과정 · 업무 자동화 · 목표 2개$/);
     await expect(toggle).toHaveAttribute("aria-expanded", "false");
     await expect(page.getByTestId("diagnosis-summary")).toBeHidden();
     const summary = await openSummary(page);
-    for (const name of ["수준", "분야", "목표", "언어"]) await expect(summary.getByRole("list", { name })).toBeVisible();
+    for (const name of ["과정", "분야", "목표", "언어"]) await expect(summary.getByRole("list", { name })).toBeVisible();
     await expect(summary.getByRole("list", { name: "목표" }).getByRole("listitem").first()).toContainText("1순위");
     await expect(summary).toContainText("한국어 우선");
     await toggle.click();
@@ -228,29 +227,27 @@ test.describe("짧은 히어로", () => {
   });
 });
 
-test.describe("내 학습 여정", () => {
-  for (const [level, { q, now, next }] of Object.entries(BY_LEVEL)) {
-    test(`${level}: 지금 → 로드맵 단계 → 다음 위치(${next})`, async ({ page }) => {
+test.describe("내 학습 여정 (지금 과정의 단계)", () => {
+  for (const [level, { q, course }] of Object.entries(BY_LEVEL)) {
+    test(`${level}: ${course} 단계 노드 = 로드맵 단계, 완료 조건(강의 1 + 실습 1) 안내`, async ({ page }) => {
       await page.goto(`/result?${q}`);
       const steps = page.getByTestId("journey-steps");
       await expect(steps).toHaveJSProperty("tagName", "OL");
+      await expect(page.getByTestId("journey")).toContainText(`내 학습 여정 · ${course}`);
       const stepTitles = await page.getByTestId("roadmap-step").locator("h2").allInnerTexts();
       expect(stepTitles.length).toBeGreaterThanOrEqual(2);
-      // 노드 = 지금 + 단계 수 + 다음 위치
-      await expect(steps.locator(":scope > li")).toHaveCount(stepTitles.length + 2);
-      await expect(steps.locator('[data-node="now"]')).toContainText(now);
-      await expect(page.getByTestId("journey-next")).toContainText(next);
+      // 노드 = 단계 수 (예전 '지금'·'다음 위치' 노드는 과정 지도가 맡는다)
+      await expect(steps.locator(":scope > li")).toHaveCount(stepTitles.length);
+      await expect(page.getByTestId("journey-next")).toHaveCount(0);
       const nodes = page.getByTestId("journey-step");
       for (let i = 0; i < stepTitles.length; i++) {
-        const label = stepTitles[i].replace(/^\d단계 · /, "");
         await expect(nodes.nth(i)).toContainText(`${i + 1}단계`);
-        await expect(nodes.nth(i)).toContainText(label);
+        await expect(nodes.nth(i)).toContainText(stepTitles[i].replace(/^\d단계 · /, ""));
       }
-      // 처음에는 1단계가 지금 할 단계
-      await expect(steps.locator(':scope > li[aria-current="step"]')).toHaveCount(1);
       await expect(steps.locator(':scope > li[aria-current="step"]')).toContainText("1단계");
-      await expect(page.getByTestId("journey-detail")).toContainText(`1단계 · ${stepTitles[0].replace(/^\d단계 · /, "")}`);
-      await expect(page.getByTestId("journey-detail-line")).toHaveText(/^강의 \d+( · 용어 \d+)?( · 실습 \d+)? · 완료 0\/\d+$/);
+      await expect(page.getByTestId("journey-detail-line")).toHaveText(/^강의 0\/\d+( · 실습 0\/\d+)?( · 용어 \d+)?$/);
+      await expect(page.getByTestId("journey-rule")).toContainText("강의 1개");
+      await expect(page.getByTestId("journey-total")).toHaveText(`단계 0/${stepTitles.length}`);
       await expect(page.getByTestId("journey-hint")).toBeVisible();
     });
   }
@@ -270,102 +267,59 @@ test.describe("내 학습 여정", () => {
     await page.getByTestId("journey-goto").click();
     await expect(page).toHaveURL(new RegExp(`#step-${n}$`));
     await expect(page.getByRole("heading", { level: 2, name: title })).toBeInViewport();
-    // 다음 위치 노드: 안내만
-    await page.getByTestId("journey-next").click();
-    await expect(page.getByTestId("journey-detail")).toContainText("다음 위치 · 개발자");
   });
 
-  test("강의 '다 봤어요'와 실습 '완료'가 여정 진행을 바로 바꾼다 (새로고침에도 유지)", async ({ page, consoleErrors }) => {
-    await page.goto(`/result?${PRACTITIONER}`);
+  test("강의 '다 봤어요' + 실습 '완료'가 단계 조건을 바로 채운다 (새로고침에도 유지, 되돌리기)", async ({ page, consoleErrors }) => {
+    await page.goto(`/result?${BEGINNER}`);
     await journeyReady(page);
     const ids = await stepLectureIds(page);
     const firstStep = page.getByTestId("roadmap-step").first();
-    const line = page.getByTestId("journey-detail-line");
-    const total = Number((await line.innerText()).match(/완료 0\/(\d+)/)![1]);
+    const met = page.getByTestId("journey-rule").locator("[data-met]");
+    await expect(met).toHaveCount(0);
 
     await firstStep.getByTestId("lecture-done").first().click();
-    await expect(firstStep.getByTestId("lecture-done").first()).toHaveAttribute("aria-pressed", "true");
     await expect(page.getByTestId("toast")).toHaveText("다 본 강의로 기록했어요");
-    await expect(line).toContainText(`완료 1/${total}`);
-    await expect(page.getByTestId("journey-total")).toContainText("완료 1/");
+    await expect(met).toHaveCount(1);
     await expect(page.getByTestId("journey-hint")).toHaveCount(0);
-    // 강의도 함께 저장된다 (북마크 켜짐)
     await expect(page.locator(`[id="lecture-${ids[0][0]}"]`).getByRole("button", { name: /^강의 저장/ })).toHaveAttribute("aria-pressed", "true");
 
-    // 실습 탭 카드 덱에서 첫 미션 완료 → 여정에 반영
+    // 실습 탭 첫 카드(1단계) 완료 → 1단계 완료, 2단계가 지금 할 단계
     await tab(page, "실습").click();
     await page.getByTestId("result-panel-practice").getByTestId("deck-complete").click();
     await tab(page, "강의").click();
-    await expect(line).toContainText(`완료 2/${total}`);
-
-    await page.reload();
-    await journeyReady(page);
-    await expect(page.getByTestId("journey-detail-line")).toContainText(`완료 2/${total}`);
-    // 다시 누르면 되돌린다
-    await page.getByTestId("roadmap-step").first().getByTestId("lecture-done").first().click();
-    await expect(page.getByTestId("journey-detail-line")).toContainText(`완료 1/${total}`);
-    expect(consoleErrors).toEqual([]);
-  });
-
-  test("1단계를 모두 마치면 2단계가 지금 할 단계, 모두 마치면 다음 위치가 켜지고 다시 진단을 권한다", async ({ page }) => {
-    await page.goto(`/result?${PRACTITIONER}`);
-    const ids = await stepLectureIds(page);
-    const missionIds = await page
-      .getByTestId("result-panel-practice")
-      .getByTestId("deck-card")
-      .evaluateAll((els) => els.map((e) => e.getAttribute("data-id")!));
-    const seed = (lectures: string[]) => {
-      const now = new Date().toISOString();
-      return JSON.stringify({
-        version: 1,
-        lectures: lectures.map((id) => ({ id, status: "done", savedAt: now, updatedAt: now })),
-        missions: missionIds.filter((id) => lectures.includes(id)).map((videoId) => ({ videoId, status: "done", savedAt: now, updatedAt: now })),
-        skills: [],
-        terms: [],
-        theory: [],
-      });
-    };
-    await page.evaluate(([k, v]) => localStorage.setItem(k, v), [SAVED_KEY, seed(ids[0])]);
-    await page.reload();
-    await journeyReady(page);
     const steps = page.getByTestId("journey-steps");
     await expect(steps.locator(':scope > li[data-node="step"]').first()).toHaveAttribute("data-complete", "");
     await expect(steps.locator(':scope > li[aria-current="step"]')).toContainText("2단계");
-    await expect(page.getByTestId("journey-detail")).toContainText("지금 할 단계");
+    await expect(page.getByTestId("journey-total")).toHaveText(/^단계 1\//);
 
-    await page.evaluate(([k, v]) => localStorage.setItem(k, v), [SAVED_KEY, seed(ids.flat())]);
     await page.reload();
     await journeyReady(page);
-    await expect(steps.locator('[data-node="next"]')).toHaveAttribute("data-lit", "");
-    await expect(steps.locator(':scope > li[aria-current="step"]')).toHaveAttribute("data-node", "next");
-    const done = page.getByTestId("journey-done");
-    await expect(done).toContainText("다시 진단해서 다음 로드맵을 받아 보세요");
-    await done.getByRole("button", { name: "다시 진단하기" }).click();
-    await expect(page).toHaveURL(/\/diagnosis$/);
+    await expect(page.getByTestId("journey-total")).toHaveText(/^단계 1\//);
+    // 강의를 되돌리면 1단계가 다시 지금 할 단계
+    await page.getByTestId("roadmap-step").first().getByTestId("lecture-done").first().click();
+    await expect(page.getByTestId("journey-total")).toHaveText(/^단계 0\//);
+    expect(consoleErrors).toEqual([]);
   });
 
-  test("강의 카드의 '실습하기'는 실습 탭으로 바꾸고 그 미션 카드를 연다, 카드의 관련 강의 링크는 강의 카드로 돌아온다", async ({ page }) => {
-    await page.goto(`/result?${PRACTITIONER}`);
+  test("강의 카드의 '실습하기'는 실습 탭으로 바꾸고 그 실습 카드를 연다, 카드의 관련 강의 링크는 강의 카드로 돌아온다", async ({ page }) => {
+    await page.goto(`/result?${BEGINNER}`);
     await ready(page);
-    // 두 번째 이후 미션도 열리는지 보기 위해 마지막 '실습하기'
-    const link = page.getByTestId("lecture-practice-link").last();
+    const link = page.getByTestId("lecture-practice-link").first();
+    await expect(link).toHaveCount(1);
     const href = (await link.getAttribute("href"))!;
-    expect(href).toMatch(/^#mission-/);
+    expect(href).toMatch(/^#pcard-/);
+    const lectureId = (await link.evaluate((el) => el.closest('[id^="lecture-"]')!.id)).replace(/^lecture-/, "");
     await link.click();
     await expect(tab(page, "실습")).toHaveAttribute("aria-selected", "true");
-    const mission = page.locator(`[id="${href.slice(1)}"]`);
-    await expect(mission).toBeVisible();
-    await expect(mission).toBeInViewport();
+    const card = page.locator(`[id="${href.slice(1)}"]`);
+    await expect(card).toBeVisible();
+    await expect(card).toBeInViewport();
     await expect(page.getByTestId("result-panel-practice").getByTestId("deck-card").filter({ visible: true })).toHaveCount(1);
-    await expect(mission.getByTestId("prompt-box").first()).toBeVisible();
-    await expect(mission.getByText("이렇게 되면 성공")).toBeVisible();
-
-    const back = mission.getByTestId("deck-lecture-link");
-    const lectureHref = (await back.getAttribute("href"))!;
-    expect(lectureHref).toBe(`#lecture-${href.replace("#mission-", "")}`);
+    await expect(card.getByTestId("practice-success")).toBeVisible();
+    const back = card.locator(`a[data-testid="practice-lecture-link"][href="#lecture-${lectureId}"]`);
     await back.click();
     await expect(tab(page, "강의")).toHaveAttribute("aria-selected", "true");
-    await expect(page.locator(`[id="${lectureHref.slice(1)}"] article`)).toBeInViewport();
+    await expect(page.locator(`[id="lecture-${lectureId}"] article`)).toBeInViewport();
   });
 });
 

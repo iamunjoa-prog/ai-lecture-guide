@@ -1,0 +1,206 @@
+import type { Page } from "@playwright/test";
+import { expect, SAVED_KEY, test } from "./fixtures";
+import { axeCheck, cardsOf, expectNoOverflow } from "./helpers-saved";
+
+/** 과정 흐름: 과정 지도(잠금 없음) · 예전 l=developer 링크 · 느슨한 수료 · 수료 카드(공유·이미지) */
+const Q = "d=marketing&g=use_tools&ko=1&s=all";
+const BEGINNER = `/result?l=beginner&${Q}`;
+
+const journeyReady = (page: Page) => expect(page.locator('[data-testid="journey"][data-ready]')).toHaveCount(1);
+const savedState = (page: Page) => page.evaluate((k) => JSON.parse(localStorage.getItem(k) ?? "{}"), SAVED_KEY);
+const stepIndex = (order: number, n: number) => Math.min(order <= 1 ? 0 : order === 2 ? 1 : 2, n - 1);
+
+/** 입문 과정의 단계마다 강의 1개 + 실습 카드 1개를 끝낸 저장 상태를 넣는다 (느슨한 수료 규칙) */
+async function seedBeginnerComplete(page: Page, { practices = true } = {}) {
+  await page.goto(BEGINNER);
+  const stepIds = await page
+    .getByTestId("roadmap-step")
+    .evaluateAll((steps) => steps.map((s) => s.querySelector('[id^="lecture-"]')!.id.replace(/^lecture-/, "")));
+  const n = stepIds.length;
+  const cards = cardsOf("beginner");
+  const perStep = [...new Map(cards.map((c) => [stepIndex(c.order, n), c.id])).values()];
+  const now = new Date().toISOString();
+  const state = {
+    version: 3,
+    lectures: stepIds.map((id) => ({ id, status: "done", savedAt: now, updatedAt: now })),
+    missions: [],
+    skills: [],
+    terms: [],
+    theory: [],
+    theoryRead: [],
+    practiceDone: practices ? perStep.map((id) => ({ id, savedAt: now })) : [],
+    completedCourses: [],
+  };
+  await page.evaluate(([k, v]) => localStorage.setItem(k, v), [SAVED_KEY, JSON.stringify(state)] as const);
+  await page.reload();
+  await journeyReady(page);
+  return { steps: n, lectures: stepIds.length, practices: perStep.length };
+}
+
+test.describe("과정 지도", () => {
+  test("네 과정이 모두 열려 있고, 노드를 누르면 같은 진단으로 그 과정 로드맵이 열린다", async ({ page, consoleErrors }) => {
+    await page.goto(`/result?l=user&${Q}`);
+    const map = page.getByTestId("course-map");
+    await expect(map).toBeVisible();
+    const nodes = map.getByTestId("course-node");
+    await expect(nodes).toHaveCount(4);
+    await expect(nodes).toHaveText([/입문/, /활용/, /실무/, /심화/]);
+    await expect(nodes.nth(1)).toHaveAttribute("aria-current", "page");
+    await expect(nodes.nth(1)).toHaveAccessibleName("활용 과정, 지금 과정");
+    await expect(nodes.nth(2)).toHaveAccessibleName("실무 과정, 지금 과정을 마치면 추천해요");
+    await expect(page.getByTestId("course-map-hint")).toContainText("실무 과정 · 지금 과정을 마치면 추천해요");
+    // 잠금 없음: 수료하지 않아도 심화 과정이 열린다
+    await nodes.nth(3).click();
+    await page.waitForURL(/l=developer/);
+    expect(Object.fromEntries(new URL(page.url()).searchParams)).toEqual({ l: "developer", d: "marketing", g: "use_tools", ko: "1", s: "all" });
+    await expect(page.getByRole("heading", { level: 1 })).toContainText("심화 과정 맞춤 로드맵");
+    await expect(page.getByTestId("course-node").nth(3)).toHaveAttribute("aria-current", "page");
+    // 지금 과정을 내 학습함에 기억한다
+    await expect.poll(async () => (await savedState(page)).course?.current).toBe("developer");
+    expect(consoleErrors).toEqual([]);
+  });
+
+  test("예전 l=developer 링크는 심화 과정 로드맵(심화 실습 카드)으로 열린다", async ({ page }) => {
+    await page.goto("/result?l=developer&d=coding&g=build_agents&ko=0");
+    await expect(page.getByRole("heading", { level: 1 })).toContainText("심화 과정 맞춤 로드맵");
+    await expect(page.getByTestId("summary-toggle")).toHaveText(/심화 과정 · 코딩/);
+    await expect(page.getByTestId("course-node").nth(3)).toHaveAttribute("aria-current", "page");
+    await expect(page.getByTestId("course-map-hint")).toHaveCount(0);
+    const ids = await page.getByTestId("result-panel-practice").getByTestId("deck-card").evaluateAll((els) => els.map((e) => e.getAttribute("data-id")));
+    expect(ids).toEqual(cardsOf("developer").map((c) => c.id));
+  });
+});
+
+test.describe("느슨한 수료 규칙 → 수료 카드", () => {
+  test("단계마다 강의 1개 + 실습 1개면 단계 완료, 모든 단계를 마치면 과정 수료(기록·과정 지도 ✓·다음 과정 추천)", async ({ page }) => {
+    const seeded = await seedBeginnerComplete(page, { practices: false });
+    // 실습이 없으면 실습 카드가 있는 단계는 끝나지 않는다
+    await expect(page.getByTestId("journey-done")).toHaveCount(0);
+    await expect(page.getByTestId("journey-total")).not.toHaveText(`단계 ${seeded.steps}/${seeded.steps}`);
+
+    await seedBeginnerComplete(page);
+    const steps = page.getByTestId("journey-steps");
+    await expect(steps.locator(':scope > li[data-complete]')).toHaveCount(seeded.steps);
+    await expect(page.getByTestId("journey-total")).toHaveText(`단계 ${seeded.steps}/${seeded.steps}`);
+    const done = page.getByTestId("journey-done");
+    await expect(done).toContainText("입문 과정을 마쳤어요");
+    // 남은 강의·실습은 '더 하기(선택)'
+    await page.getByTestId("journey-step").first().click();
+    await expect(page.getByTestId("journey-rule").locator("[data-met]")).toHaveCount(2);
+    // 수료 기록 (처음 한 번)
+    await expect.poll(async () => (await savedState(page)).completedCourses?.length).toBe(1);
+    const rec = (await savedState(page)).completedCourses[0];
+    expect(rec).toMatchObject({ course: "beginner", lectures: seeded.lectures, practices: seeded.practices });
+    expect(rec.href).toMatch(/^\/result\?l=beginner/);
+    expect(rec.highlights.length).toBeGreaterThanOrEqual(1);
+    // 과정 지도: 입문 ✓, 활용은 '다음으로 추천해요'
+    await expect(page.getByTestId("course-node").first()).toHaveAccessibleName(/입문 과정, 지금 과정, 수료/);
+    await expect(page.locator('[data-course="beginner"][data-done]')).toHaveCount(1);
+    await expect(page.getByTestId("course-map-hint")).toContainText("활용 과정 · 다음으로 추천해요");
+    await expect(page.getByTestId("course-map-badge")).toHaveAttribute("href", "/complete?c=beginner");
+    // 다음 과정 보기
+    await expect(done.getByTestId("journey-next-course")).toHaveAttribute("href", /^\/result\?l=user&d=marketing/);
+  });
+
+  test("수료 카드: 배지 · 앱 이름 · 날짜 · 요약 · 해 본 것, [다음 과정 시작하기] [공유하기] [이미지로 저장], 내 학습함에서 다시 보기", async ({ page, consoleErrors }) => {
+    const seeded = await seedBeginnerComplete(page);
+    await page.getByTestId("journey-badge").click();
+    await expect(page).toHaveURL(/\/complete\?c=beginner$/);
+    const card = page.getByTestId("completion-card");
+    await expect(card).toBeVisible();
+    await expect(page.getByTestId("completion-title")).toHaveText("입문 과정 수료");
+    await expect(card).toContainText("AI 강의 길잡이");
+    await expect(page.getByTestId("completion-date")).toHaveText(/^\d{4}\. \d{1,2}\. \d{1,2}\.$/);
+    await expect(page.getByTestId("completion-summary")).toHaveText(new RegExp(`^강의 ${seeded.lectures}개 · 실습 ${seeded.practices}개`));
+    const hl = page.getByTestId("completion-highlights").getByRole("listitem");
+    expect(await hl.count()).toBeGreaterThanOrEqual(1);
+    expect(await hl.count()).toBeLessThanOrEqual(3);
+    // 화면 한 장(390×844)에 카드가 다 들어온다 (캡처하기 좋게)
+    const box = (await card.boundingBox())!;
+    expect(box.y + box.height).toBeLessThanOrEqual(844);
+    await expect(page.getByTestId("completion-share")).toBeVisible();
+    // 이미지로 저장 → PNG 내려받기
+    const [download] = await Promise.all([page.waitForEvent("download"), page.getByTestId("completion-image").click()]);
+    expect(download.suggestedFilename()).toBe("ai-lecture-guide-beginner-course.png");
+    // 내 학습함에서 다시 볼 수 있다
+    await page.goto("/saved");
+    await page.getByTestId("saved-badge").first().click();
+    await expect(page).toHaveURL(/\/complete\?c=beginner$/);
+    // 다음 과정 시작하기 → 같은 진단의 활용 과정
+    await page.getByTestId("completion-next").click();
+    await page.waitForURL(/\/result\?l=user/);
+    await expect(page.getByRole("heading", { level: 1 })).toContainText("활용 과정 맞춤 로드맵");
+    expect(consoleErrors).toEqual([]);
+  });
+
+  test.describe("공유", () => {
+    test.use({ permissions: ["clipboard-read", "clipboard-write"] });
+    test("Web Share API가 없으면 링크를 복사한다 (수료한 로드맵 주소)", async ({ page }) => {
+      await page.addInitScript(() => Object.defineProperty(navigator, "share", { value: undefined, configurable: true }));
+      await seedBeginnerComplete(page);
+      await page.goto("/complete?c=beginner");
+      await page.getByTestId("completion-share").click();
+      await expect(page.getByTestId("toast")).toHaveText("링크를 복사했어요");
+      expect(await page.evaluate(() => navigator.clipboard.readText())).toMatch(/^http:\/\/127\.0\.0\.1:\d+\/result\?l=beginner&/);
+    });
+    test("Web Share API가 있으면 제목·글·주소로 공유한다", async ({ page }) => {
+      await page.addInitScript(() => {
+        Object.defineProperty(navigator, "share", {
+          configurable: true,
+          value: (data: unknown) => {
+            (window as unknown as { __shared: unknown }).__shared = data;
+            return Promise.resolve();
+          },
+        });
+      });
+      await seedBeginnerComplete(page);
+      await page.goto("/complete?c=beginner");
+      await page.getByTestId("completion-share").click();
+      await expect.poll(() => page.evaluate(() => (window as unknown as { __shared?: { text: string; url: string } }).__shared?.text)).toBe(
+        "AI 강의 길잡이에서 입문 과정을 마쳤어요.",
+      );
+      expect(await page.evaluate(() => (window as unknown as { __shared: { url: string } }).__shared.url)).toMatch(/\/result\?l=beginner/);
+    });
+  });
+
+  test("수료 기록이 없으면 빈 안내", async ({ page }) => {
+    await page.goto("/complete?c=practitioner");
+    await expect(page.getByTestId("completion-empty")).toContainText("아직 실무 과정 수료 기록이 없어요");
+  });
+});
+
+test.describe("좁은 화면 · 320px", () => {
+  test.use({ viewport: { width: 320, height: 640 } });
+  test("과정 지도 · 실습 카드(앱 칩) · 수료 카드에 가로 넘침이 없다", async ({ page }) => {
+    await page.goto(`/result?l=practitioner&${Q}`);
+    await expectNoOverflow(page);
+    await page.goto(`/result?l=developer&${Q}#practice`);
+    await expect(page.getByTestId("result-panel-practice").getByTestId("card-deck")).toBeVisible();
+    await expectNoOverflow(page);
+    await seedBeginnerComplete(page);
+    await expectNoOverflow(page);
+    await page.goto("/complete?c=beginner");
+    await expect(page.getByTestId("completion-card")).toBeVisible();
+    await expectNoOverflow(page);
+  });
+});
+
+for (const scheme of ["light", "dark"] as const) {
+  test.describe(`axe · ${scheme} · 과정 흐름`, () => {
+    test.use({ colorScheme: scheme });
+    test("과정 지도(수료 표시) · 수료 카드 · 실습 카드(안 되는 앱 · 요금제 자세히)", async ({ page }) => {
+      await seedBeginnerComplete(page);
+      await page.waitForTimeout(600);
+      await axeCheck(page, `과정 지도/${scheme}`);
+      await page.goto("/complete?c=beginner");
+      await expect(page.getByTestId("completion-card")).toBeVisible();
+      await page.waitForTimeout(600);
+      await axeCheck(page, `수료 카드/${scheme}`);
+      await page.goto(`/result?l=developer&${Q}#practice`);
+      const cur = page.getByTestId("result-panel-practice").locator('[data-testid="deck-card"]:not([hidden])');
+      await cur.getByTestId("plan-basis").locator("summary").click();
+      await page.waitForTimeout(600);
+      await axeCheck(page, `심화 실습 카드/${scheme}`);
+    });
+  });
+}

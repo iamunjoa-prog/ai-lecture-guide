@@ -2,7 +2,7 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import { expect, RESULT_QUERY, SAVED_KEY, test } from "./fixtures";
-import { axeCheck, expectNoOverflow, GLOSSARY, lectureWithMissionAndSkill } from "./helpers-saved";
+import { axeCheck, CARDS, expectNoOverflow, GLOSSARY, lectureWithMissionAndSkill, PRACTICE } from "./helpers-saved";
 
 /** 내 학습함: 저장 버튼 · 배지 · /saved 탭 · 내보내기/가져오기 · 전체 삭제 · 저장 불가 */
 
@@ -91,20 +91,43 @@ test.describe("저장 버튼과 내 학습함", () => {
     // 스킬 진행도에 반영
     await page.getByRole("tab", { name: /^스킬/ }).click();
     await expect(page.getByTestId("skill-progress")).toContainText(/강의 1\/\d+ 다 봤어요/);
+    // 예전 강의별 실습 미션 넛지는 없다 (실습은 과정별 카드로 바뀌었다)
     await page.getByRole("tab", { name: /^강의/ }).click();
+    await expect(page.getByTestId("lecture-mission-nudge")).toHaveCount(0);
+    expect(videoId && skill.id).toBeTruthy();
+  });
 
-    await page.getByTestId("lecture-mission-nudge").click();
-    await expect(page.getByRole("tab", { name: /^실습/ })).toHaveAttribute("aria-selected", "true");
-    const mission = page.locator(`[data-testid="saved-mission"][data-video-id="${videoId}"]`);
-    await expect(mission).toBeVisible();
-    await expect(mission.getByRole("heading", { level: 3 })).toBeFocused();
-    await expect(mission.getByTestId("prompt-box").first()).toBeVisible(); // 펼쳐져 있다
-
-    await mission.getByRole("radio", { name: "완료" }).click();
-    const nudge = mission.getByTestId("mission-skill-nudge");
-    await expect(nudge).toBeVisible();
-    await expect(nudge.getByRole("link", { name: new RegExp(skill.name) })).toHaveAttribute("href", `/skills#${skill.id}`);
+  test("완료한 실습 카드 · 지금 과정 · 수료 배지가 내 학습함에 보인다 (예전 미션 기록은 남지만 보이지 않는다)", async ({ page }) => {
+    const card = CARDS[0];
+    const href = `/result?${RESULT_QUERY}`;
+    await page.goto("/");
+    await page.evaluate(
+      ([k, v]) => localStorage.setItem(k, v),
+      [
+        SAVED_KEY,
+        JSON.stringify({
+          version: 2,
+          missions: [{ videoId: PRACTICE[0].videoId, status: "done", savedAt: now, updatedAt: now }],
+          practiceDone: [{ id: card.id, savedAt: now }],
+          course: { current: "user", updatedAt: now },
+          completedCourses: [{ course: "beginner", completedAt: now, lectures: 2, practices: 2, concepts: 0, highlights: ["첫 대화"], href }],
+          lastDiagnosis: { href, savedAt: now },
+        }),
+      ] as const,
+    );
+    await page.goto("/saved");
     await expect(page.getByTestId("saved-summary")).toContainText("실습 1개 완료");
+    await expect(page.getByTestId("saved-courses")).toContainText("지금 과정 · 활용 과정");
+    await expect(page.getByTestId("saved-badge")).toContainText("입문 과정 수료");
+    // 배지 개수에 예전 미션·완료 기록은 들어가지 않는다
+    await expect(page.getByTestId("saved-count")).toHaveCount(0);
+    await page.getByRole("tab", { name: /^실습/ }).click();
+    const item = page.getByTestId("saved-practice");
+    await expect(item).toHaveCount(1);
+    await expect(item).toContainText(card.title);
+    await expect(item.getByRole("link", { name: /다시 해 보기/ })).toHaveAttribute("href", `/practice#pcard-${card.id}`);
+    await item.getByRole("button", { name: `완료 취소: ${card.title}` }).click();
+    await expect(page.getByRole("tabpanel")).toContainText("완료한 실습이 없어요");
   });
 
   test("용어 탭: 뜻 가리고 복습하기", async ({ page }) => {
@@ -138,7 +161,7 @@ test.describe("저장 버튼과 내 학습함", () => {
     await page.keyboard.press("ArrowRight");
     await expect(page.getByRole("tab", { name: /^실습/ })).toBeFocused();
     await expect(page.getByRole("tab", { name: /^실습/ })).toHaveAttribute("aria-selected", "true");
-    await expect(page.getByRole("tabpanel")).toContainText("저장한 실습이 없어요");
+    await expect(page.getByRole("tabpanel")).toContainText("완료한 실습이 없어요");
     await page.keyboard.press("End");
     await expect(page.getByRole("tab", { name: /^용어/ })).toHaveAttribute("aria-selected", "true");
     await page.getByRole("tab", { name: /^강의/ }).click();
@@ -157,7 +180,7 @@ test.describe("저장 버튼과 내 학습함", () => {
     const file = path.join(fs.mkdtempSync(path.join(os.tmpdir(), "aig-saved-")), "saved.json");
     await download.saveAs(file);
     const exported = JSON.parse(fs.readFileSync(file, "utf8"));
-    expect(exported.version).toBe(2);
+    expect(exported.version).toBe(3);
     expect(exported.lectures).toHaveLength(1);
 
     await page.getByRole("button", { name: "전체 삭제" }).click();
@@ -240,13 +263,14 @@ test.describe("좁은 화면", () => {
   test.use({ viewport: { width: 320, height: 640 } });
   test("320px: /saved 모든 탭에 가로 넘침이 없다", async ({ page }) => {
     const { state, videoId } = seed();
-    state.missions = [{ videoId, status: "done", savedAt: now, updatedAt: now }] as never;
+    (state as Record<string, unknown>).practiceDone = [{ id: CARDS[0].id, savedAt: now }];
+    (state as Record<string, unknown>).completedCourses = [{ course: "beginner", completedAt: now, lectures: 2, practices: 2, concepts: 0, highlights: ["첫 대화"] }];
+    void videoId;
     await page.goto("/");
     await page.evaluate(([k, v]) => localStorage.setItem(k, v), [SAVED_KEY, JSON.stringify(state)]);
     await page.goto("/saved");
     for (const t of ["강의", "실습", "스킬", "이론", "용어"]) {
       await page.getByRole("tab", { name: new RegExp(`^${t}`) }).click();
-      if (t === "실습") await page.getByRole("button", { name: "미션 보기" }).first().click();
       await expectNoOverflow(page);
     }
   });
@@ -257,14 +281,15 @@ for (const scheme of ["light", "dark"] as const) {
     test.use({ colorScheme: scheme });
     test("/saved 탭마다", async ({ page }) => {
       const { state, videoId } = seed();
-      state.missions = [{ videoId, status: "done", savedAt: now, updatedAt: now }] as never;
+      (state as Record<string, unknown>).practiceDone = [{ id: CARDS[0].id, savedAt: now }];
+    (state as Record<string, unknown>).completedCourses = [{ course: "beginner", completedAt: now, lectures: 2, practices: 2, concepts: 0, highlights: ["첫 대화"] }];
+    void videoId;
       await page.goto("/");
       await page.evaluate(([k, v]) => localStorage.setItem(k, v), [SAVED_KEY, JSON.stringify(state)]);
       await page.goto("/saved");
       await page.waitForTimeout(800);
       await axeCheck(page, `/saved 강의/${scheme}`);
       await page.getByRole("tab", { name: /^실습/ }).click();
-      await page.getByRole("button", { name: "미션 보기" }).first().click();
       await page.waitForTimeout(500);
       await axeCheck(page, `/saved 실습/${scheme}`);
       await page.getByRole("tab", { name: /^용어/ }).click();

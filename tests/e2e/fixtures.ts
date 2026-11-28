@@ -43,23 +43,21 @@ export const test = base.extend<Fixtures>({
 
 export { expect };
 
-/** 수준 질문 제목 (순서대로). 코딩을 '전혀 안 해요'면 aiCoding은 건너뛴다 */
+/** 수준 질문 제목 (순서대로, 4개) */
 export const LEVEL_TITLES = {
   frequency: "AI 챗봇, 얼마나 자주 쓰세요?",
   prompt: "AI에게 부탁할 때 어떻게 말하세요?",
   work: "AI를 어디까지 써 봤나요?",
-  connect: "AI를 다른 앱과 연결해 봤나요?",
-  coding: "코딩은 어디까지 해 봤나요?",
-  aiCoding: "코딩할 때 AI 도움을 받아 봤나요?",
+  build: "AI로 간단한 도구를 만들어 봤나요?",
 } as const;
 export const DOMAIN_TITLE = "어디에 AI를 쓰고 싶으세요?";
 export const GOAL_TITLE = "AI로 무엇을 하고 싶으세요?";
 export const STUDY_TITLE = "어떻게 배우는 게 편하세요?";
 
-/** 수준 질문의 가장 낮은 답 (코딩 '전혀 안 해요' → AI 코딩 질문 없음, 5개) */
-export const LEVEL_ANSWERS_LOW = [/^아직 거의 안 써 봤어요/, /^궁금한 걸 바로 물어봐요/, /^아직 안 써 봤어요/, /^아직 없어요/, /^전혀 안 해요/];
-/** 수준 질문 6개의 가장 높은 답 (→ developer) */
-export const LEVEL_ANSWERS_HIGH = [/^거의 매일 써요/, /^잘 되는 요청을 저장해/, /^AI에게 일을 통째로/, /^API를 코드로/, /^배포해 봤거나/, /^코딩 에이전트에게/];
+/** 수준 질문 4개의 가장 낮은 답 (→ 입문 과정) */
+export const LEVEL_ANSWERS_LOW = [/^아직 거의 안 써 봤어요/, /^궁금한 걸 바로 물어봐요/, /^아직 안 써 봤어요/, /^아직 없어요/];
+/** 수준 질문 4개의 가장 높은 답 (→ 실무 과정. 진단은 심화 과정을 정하지 않는다) */
+export const LEVEL_ANSWERS_HIGH = [/^거의 매일 써요/, /^잘 되는 요청을 저장해/, /^AI에게 일을 통째로/, /^직접 코딩하거나/];
 
 /** 단일 선택 수준 질문을 주어진 답(기본: 가장 낮은 답)으로 넘기고 분야 질문까지 간다 */
 export async function answerLevelQuestionsLow(page: Page, answers: RegExp[] = LEVEL_ANSWERS_LOW) {
@@ -121,6 +119,9 @@ export async function openSummary(page: Page) {
   await expect(toggle).toHaveAttribute("aria-expanded", "true");
   return page.getByRole("group", { name: "진단 요약" });
 }
+
+/** 실습 카드 앱·분야 기억 키 (src/lib/practice-cards-ui.ts와 같다) */
+export const PRACTICE_PREFS_KEY = "aig:practice:v1";
 
 /** 카드 덱 기억 저장 키 (src/lib/card-deck.ts와 같다) */
 export const DECK_KEY = "aig:deck:v1";
