@@ -10,29 +10,32 @@ import { ResultEmptyState } from "@/components/ResultEmptyState";
 import { StarterTerms } from "@/components/StarterTerms";
 import { ResultTabs, type ResultTab } from "@/components/ResultTabs";
 import { TheorySection } from "@/components/TheorySection";
-import { PracticeDeck, type PracticeDeckMission } from "@/components/PracticeDeck";
+import { PracticeCardDeck, type PracticeDeckEntry } from "@/components/PracticeCardDeck";
+import { PlanBasisBanner } from "@/components/PracticeCardView";
 import { PrepDeck } from "@/components/PrepDeck";
-import { deckKey, missionDeckOrder } from "@/lib/card-deck";
-import { credentialBadge, glossary, instructors, practice, skills, theory, thumbnailFor, videos } from "@/components/catalog";
-import { resolvePrompts } from "@/components/PracticeMissionBlock";
+import { CourseMap } from "@/components/CourseMap";
+import { deckKey } from "@/lib/card-deck";
+import { credentialBadge, glossary, instructors, practiceCards, skills, theory, thumbnailFor, videos } from "@/components/catalog";
 import { SkillsSection } from "@/components/SkillsSection";
 import { SiteHeaderBar } from "@/components/SiteHeaderBar";
 import { LectureDoneToggle, SaveToggle } from "@/components/saved/SaveToggle";
 import { RememberDiagnosis } from "@/components/saved/RememberDiagnosis";
 import { decodeDiagnosis, diagnosisHref, type SearchParamsRecord } from "@/lib/diagnosis-state";
-import { practiceById, weeklyMission } from "@/lib/practice";
+import { cardsForCourse, cardStepEntries, defaultCategory, practiceCardAnchorId } from "@/lib/practice-cards-ui";
+import { COURSE_LABELS, COURSES, courseHref, nextCourse } from "@/lib/course";
 import { indexVideos, selectSkills } from "@/lib/skills";
-import { DOMAIN_LABELS, GOAL_LABELS, LEVEL_LABELS, STUDY_STYLE_LABELS } from "@/lib/questions";
-import { isPracticeStyle, isTheoryStyle, prepTabLabel, styleLine, tabOrder, theoryCountFor, type ResultTabKey } from "@/lib/study-style";
+import { DOMAIN_LABELS, GOAL_LABELS, STUDY_STYLE_LABELS } from "@/lib/questions";
+import { isTheoryStyle, prepTabLabel, styleLine, tabOrder, theoryCountFor, type ResultTabKey } from "@/lib/study-style";
 import { buildConclusion } from "@/lib/conclusion";
 import { glossaryById, INITIAL_TERMS, selectStarterTerms, termsForVideo } from "@/lib/glossary";
 import { selectAffiliate, type AffiliateItem } from "@/lib/affiliate";
 import affiliateJson from "@data/affiliate.json";
-import { buildRoadmap, STEP_LABELS } from "@/lib/recommend";
+import { buildRoadmap } from "@/lib/recommend";
 import { findCoverageGaps } from "@/lib/coverage";
 import { lectureAnchorId, selectTheory } from "@/lib/theory";
 import { theoryHref } from "@/lib/glossary-tabs";
-import { journeyInputs, missionAnchorId, STEP_SUMMARIES, stepAnchorId, summaryLine } from "@/lib/journey";
+import { journeyInputs, STEP_SUMMARIES, stepAnchorId, summaryLine } from "@/lib/journey";
+import type { Level } from "@/types";
 
 export const metadata: Metadata = {
   title: "맞춤 학습 로드맵",
@@ -52,12 +55,14 @@ export default async function ResultPage({ searchParams }: { searchParams: Promi
   }
 
   const style = diagnosis.studyStyle;
-  const missionsById = practiceById(practice);
-  // 챗봇만으로 해볼 수 있는 실습이 있는 강의 (실습 위주 공부 방법의 동점 정리)
-  const easyPracticeIds = new Set(practice.filter((m) => !m.needsTool || m.needsTool === "chat").map((m) => m.videoId));
+  const course = diagnosis.level;
+  // 이 과정의 실습 2.0 카드 (순서대로). 강의와 분리되어 있고, 관련 강의는 '더 알고 싶다면'에만 잇는다
+  const courseCards = cardsForCourse(practiceCards, course);
+  // 실습 위주 공부 방법의 동점 정리: 이 과정 실습 카드의 관련 강의 먼저
+  const easyPracticeIds = new Set(courseCards.flatMap((c) => c.relatedLectureIds));
   const roadmap = buildRoadmap(diagnosis, videos, instructors, { easyPracticeIds });
   const coverageGaps = findCoverageGaps(diagnosis, videos);
-  const levelLabel = LEVEL_LABELS[diagnosis.level];
+  const levelLabel = COURSE_LABELS[course];
   const byId = glossaryById(glossary);
   const roadmapVideos = roadmap.steps.flatMap((st) => st.items.map((it) => it.video));
   const starterTerms = selectStarterTerms(diagnosis, glossary, roadmapVideos);
@@ -66,7 +71,7 @@ export default async function ResultPage({ searchParams }: { searchParams: Promi
   const affiliateItems = selectAffiliate(diagnosis, affiliateJson as unknown as AffiliateItem[], 2);
 
   const chipGroups: ResultHeroChipGroup[] = [
-    { label: "수준", chips: [{ label: levelLabel }] },
+    { label: "과정", chips: [{ label: levelLabel }] },
     {
       label: "분야",
       chips:
@@ -85,42 +90,49 @@ export default async function ResultPage({ searchParams }: { searchParams: Promi
   if (diagnosis.preferKorean) chipGroups.push({ label: "언어", chips: [{ label: "한국어 우선" }] });
   const conclusion = buildConclusion(diagnosis);
 
-  // 이번 주 실습 미션: 실습이 주인공이면 덱 순서(1단계 먼저)에서 끝내지 않은 첫 미션(PracticeDeck에서 정한다),
-  // 그 밖에는 1순위 목표에 맞는 미션 (lib/practice.ts weeklyMission)
-  const practiceStep = roadmap.steps.find((st) => st.label === STEP_LABELS.practice);
-  const goalWeekly = isPracticeStyle(style)
-    ? undefined
-    : weeklyMission(
-        diagnosis,
-        roadmapVideos,
-        missionsById,
-        (practiceStep?.items ?? []).map((it) => it.video.id),
-      );
   const resultHref = diagnosisHref(diagnosis);
 
   // 요즘 주목받는 AI 스킬: 입문자에게는 보여 주지 않는다 (기본 용어·개념·강의·실습에 집중)
-  const isBeginner = diagnosis.level === "beginner";
+  const isBeginner = course === "beginner";
   const pickedSkills = isBeginner ? [] : selectSkills(diagnosis, skills);
   const showSkills = pickedSkills.length > 0;
   const roadmapIds = new Set(roadmapVideos.map((v) => v.id));
   const hasPrep = starterTerms.length > 0 || theoryConcepts.length > 0;
 
-  // 내 학습 여정: 1단계 용어 = 준비 탭에서 처음 보이는 시작 전 용어
+  // 내 학습 여정: 1단계 용어 = 준비 탭에서 처음 보이는 시작 전 용어. 실습 카드·개념은 순서로 단계에 놓는다
   const journeySteps = journeyInputs(
     roadmap.steps,
-    new Set(missionsById.keys()),
+    courseCards,
     starterTerms.slice(0, INITIAL_TERMS).map((t) => t.id),
     theoryConcepts.map((c) => c.id),
   );
+  const next = nextCourse(course);
+  const courseHrefs = Object.fromEntries(COURSES.map((c) => [c, courseHref(diagnosis, c)])) as Record<Level, string>;
+  const titles: Record<string, string> = Object.fromEntries([
+    ...courseCards.map((c) => [c.id, c.title] as const),
+    ...roadmapVideos.map((v) => [v.id, v.title] as const),
+  ]);
 
-  // 탭 순서·기본 탭·여정 위치는 공부 방법이 정한다 (lib/study-style.ts)
+  // 탭 순서·기본 탭·여정 위치는 공부 방법이 정한다 (lib/study-style.ts). 과정 지도는 첫 탭 맨 위
   const order = tabOrder(style, false);
   const journeyHome: ResultTabKey = roadmap.steps.length === 0 ? "lectures" : order[0];
+  const courseMap = <CourseMap course={course} hrefs={courseHrefs} />;
   const journey =
-    roadmap.steps.length > 0 ? <LearningJourney level={diagnosis.level} steps={journeySteps} studyStyle={style} /> : null;
+    roadmap.steps.length > 0 ? (
+      <LearningJourney
+        course={course}
+        steps={journeySteps}
+        studyStyle={style}
+        resultHref={resultHref}
+        nextHref={next ? courseHrefs[next] : undefined}
+        titles={titles}
+      />
+    ) : null;
+  const practiceHubHref = `/practice?c=${course}`;
 
   const lecturesPanel = (
     <Slide tone="light" id="roadmap" className="scroll-mt-16" innerClassName="pb-10">
+      {journeyHome === "lectures" && courseMap}
       {roadmap.steps.length === 0 ? (
         <p className="mt-6 rounded-xl border border-border p-6 text-center text-fg-muted">
           아직 꼭 맞는 강의를 찾지 못했습니다. 다른 분야나 목표로 다시 진단해 보세요.
@@ -137,7 +149,7 @@ export default async function ResultPage({ searchParams }: { searchParams: Promi
               {coverageGaps
                 .map((g) => `‘${DOMAIN_LABELS[g.domain]} × ${GOAL_LABELS[g.goal]}’`)
                 .join(", ")}
-              에 맞는 {LEVEL_LABELS[diagnosis.level]}용 공식 강의는 아직 찾지 못했어요. 가장 가까운 강의로 채웠고, 검증된
+              에 맞는 {levelLabel}용 공식 강의는 아직 찾지 못했어요. 가장 가까운 강의로 채웠고, 검증된
               강의를 찾는 대로 추가할게요.
             </p>
           )}
@@ -158,7 +170,7 @@ export default async function ResultPage({ searchParams }: { searchParams: Promi
                 )}
                 <div className="mt-4 flex flex-col gap-4">
                   {step.items.map(({ video, instructor, reason }, idx) => {
-                    const mission = missionsById.get(video.id);
+                    const card = courseCards.find((c) => c.relatedLectureIds.includes(video.id));
                     return (
                       <div key={video.id} id={lectureAnchorId(video.id)} className="scroll-mt-20">
                         <LectureCard
@@ -186,10 +198,10 @@ export default async function ResultPage({ searchParams }: { searchParams: Promi
                           actions={
                             <>
                               <LectureDoneToggle videoId={video.id} title={video.title} />
-                              {mission && (
+                              {card && (
                                 <a
-                                  href={`#${missionAnchorId(video.id)}`}
-                                  aria-label={`실습하기: ${mission.title}`}
+                                  href={`#${practiceCardAnchorId(card.id)}`}
+                                  aria-label={`실습하기: ${card.title}`}
                                   className="inline-flex min-h-11 items-center gap-1 rounded-full px-2 text-[14px] font-semibold text-accent-ink"
                                   data-testid="lecture-practice-link"
                                 >
@@ -221,7 +233,7 @@ export default async function ResultPage({ searchParams }: { searchParams: Promi
         <CriteriaSheet className="mt-2" />
       </section>
       <p className="mt-6 flex flex-wrap gap-x-5 text-[13px] text-fg-muted">
-        <Link href={`/practice?l=${diagnosis.level}`} className="inline-flex min-h-11 items-center underline underline-offset-4">
+        <Link href={practiceHubHref} className="inline-flex min-h-11 items-center underline underline-offset-4">
           실습 모음
         </Link>
         <Link href="/glossary" className="inline-flex min-h-11 items-center underline underline-offset-4">
@@ -242,46 +254,55 @@ export default async function ResultPage({ searchParams }: { searchParams: Promi
     </Slide>
   );
 
-  // 실습 탭: '오늘의 실습' 카드 덱(기본) ↔ 전체 목록. 순서 = 로드맵 단계 순서 (lib/card-deck.ts)
-  const deckMissions: PracticeDeckMission[] = missionDeckOrder(roadmap.steps, (id) => missionsById.has(id)).map((e) => {
-    const mission = missionsById.get(e.videoId)!;
-    const video = roadmapVideos.find((v) => v.id === e.videoId)!;
-    return {
-      mission,
-      prompts: resolvePrompts(mission, diagnosis.domains),
-      lecture: { id: video.id, title: video.title },
-      stepNumber: e.stepNumber,
-      stepLabel: e.stepLabel,
-    };
-  });
+  // 실습 탭: 이 과정의 실습 카드 덱(기본) ↔ 전체 목록. 순서 = 카드 순서(1→1단계, 2→2단계, 3·4→3단계)
+  const roadmapIds0 = new Set(roadmapVideos.map((v) => v.id));
+  const videoById = new Map(videos.map((v) => [v.id, v]));
+  const entries: PracticeDeckEntry[] = cardStepEntries(
+    courseCards,
+    roadmap.steps.map((st) => st.label),
+  ).map((e, i, all) => ({
+    ...e,
+    lectures: e.card.relatedLectureIds
+      .map((id) => videoById.get(id))
+      .filter((v) => v !== undefined)
+      .map((v) =>
+        roadmapIds0.has(v.id)
+          ? { id: v.id, title: v.title, href: `#${lectureAnchorId(v.id)}` }
+          : { id: v.id, title: v.title, href: v.url, external: true },
+      ),
+    next: all[i + 1] ? { id: all[i + 1].card.id, title: all[i + 1].card.title } : undefined,
+  }));
   const prepLabel = prepTabLabel(style);
 
   const practicePanel = (
     <Slide tone="light" innerClassName="pb-12">
-      {deckMissions.length === 0 ? (
+      {journeyHome === "practice" && courseMap}
+      {entries.length === 0 ? (
         <>
           {journeyHome === "practice" && journey}
-          <p className="mt-6 text-[15px] leading-relaxed text-fg-muted">이 로드맵에는 아직 실습 미션이 없어요. 강의부터 시작해 보세요.</p>
+          <p className="mt-6 text-[15px] leading-relaxed text-fg-muted">이 과정의 실습 카드는 아직 준비 중이에요. 강의부터 시작해 보세요.</p>
         </>
       ) : (
-        <PracticeDeck
-          storageKey={deckKey("practice", resultHref)}
-          missions={deckMissions}
-          pinWeekly={isPracticeStyle(style)}
-          goalWeeklyId={goalWeekly?.video.id}
-          prominent={isPracticeStyle(style)}
-          practiceHubHref={`/practice?l=${diagnosis.level}`}
-          links={[
-            { href: "#lectures", label: "강의 탭에서 관련 강의 보기" },
-            ...(hasPrep ? [{ href: "#prep", label: `${prepLabel} 탭에서 용어·개념 읽기` }] : []),
-          ]}
-          journey={journeyHome === "practice" ? journey : undefined}
-        />
+        <>
+          <PlanBasisBanner advanced={course === "developer"} className="mt-5" />
+          <PracticeCardDeck
+            storageKey={deckKey("practice", resultHref)}
+            entries={entries}
+            courseLabel={levelLabel}
+            defaultCategory={defaultCategory(diagnosis.domains)}
+            hubHref={practiceHubHref}
+            links={[
+              { href: "#lectures", label: "강의 탭에서 관련 강의 보기" },
+              ...(hasPrep ? [{ href: "#prep", label: `${prepLabel} 탭에서 용어·개념 읽기` }] : []),
+            ]}
+            journey={journeyHome === "practice" ? journey : undefined}
+          />
+        </>
       )}
       <div className="mt-8 border-t border-border pt-4">
-        <p className="text-[14px] leading-relaxed text-fg-muted">로드맵 밖의 실습도 수준·목표·도구별로 골라 해 볼 수 있어요.</p>
+        <p className="text-[14px] leading-relaxed text-fg-muted">다른 과정의 실습도 생활 분야·앱별로 골라 해 볼 수 있어요.</p>
         <Link
-          href={`/practice?l=${diagnosis.level}`}
+          href={practiceHubHref}
           className="mt-1 inline-flex min-h-11 items-center gap-1.5 rounded-full text-[15px] font-semibold text-accent-ink"
           data-testid="practice-all-link"
         >
@@ -330,16 +351,18 @@ export default async function ResultPage({ searchParams }: { searchParams: Promi
       glossaryHref={`/glossary?l=${diagnosis.level}`}
       theoryHref={theoryHref({ level: diagnosis.level })}
       links={[
-        ...(missionsById.size > 0 && deckMissions.length > 0 ? [{ href: "#practice", label: "실습 탭에서 직접 해 보기" }] : []),
+        ...(entries.length > 0 ? [{ href: "#practice", label: "실습 탭에서 직접 해 보기" }] : []),
         { href: "#lectures", label: "강의 탭에서 강의 보기" },
       ]}
       list={prepList}
       journey={prepJourney}
+      before={journeyHome === "prep" ? courseMap : undefined}
     />
   ) : (
     <>
       {prepJourney && (
         <Slide tone="light" innerClassName="pb-4">
+          {courseMap}
           {prepJourney}
         </Slide>
       )}
@@ -383,7 +406,7 @@ export default async function ResultPage({ searchParams }: { searchParams: Promi
           eyebrow="진단 완료"
           title={
             <>
-              <span className="text-accent">{levelLabel}</span> 맞춤 학습 로드맵
+              <span className="text-accent">{levelLabel}</span> 맞춤 로드맵
             </>
           }
           conclusion={conclusion}
