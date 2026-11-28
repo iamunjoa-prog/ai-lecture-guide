@@ -6,10 +6,10 @@
  * 답은 `DiagnosisAnswers`(질문 id → 선택한 옵션 id 배열)로 모아서
  * `buildDiagnosis(answers)`에 넘기면 `DiagnosisResult`가 나온다.
  *
- * 진단 v3 (2026-11-28)
- *  - 수준 질문 6개: 사용 빈도 → 요청(프롬프트) 방식 → 활용 깊이 → 연결·API → 코딩 → AI 코딩.
+ * 진단 v4 (2026-11-28, 과정 = 수준)
+ *  - 질문 7개: 수준 4개(사용 빈도 → 요청 방식 → 활용 깊이 → AI로 도구 만들기) · 분야 · 목표 · 공부 방법.
+ *    수준 답은 시작할 과정(입문 · 활용 · 실무)만 정한다. 심화 과정은 실무 다음 과정으로, 과정 지도에서 연다.
  *    선택지는 "~해 봤어요" 같은 구체적인 행동이고, 위에서 아래로 갈수록 더 깊은 경험이다.
- *    코딩을 '전혀 안 해요'면 AI 코딩 질문은 건너뛴다(`visibleQuestions`).
  *  - 질문마다 '용어 한 입'(hints) 1~2개: 진단하면서 용어를 하나씩 배운다.
  *  - 목표는 최대 4개 다중 선택, 고른 순서 = 우선순위. "아직 잘 모르겠어요"는 단독 선택.
  *  - 마지막: 공부 방법(단일 선택) + 그 아래 '한국어 강의 먼저' 체크(예전 언어 질문을 합침).
@@ -130,12 +130,11 @@ export interface QuestionOption<V extends string = string> {
 }
 
 /**
- * 수준 판정 신호
- *  - api  : AI API를 코드로 직접 불러 봤다
- *  - code : 직접 프로그램을 만들 수 있다 (만들기·배포·직업)
- *  - ship : 만든 것을 배포했거나 개발이 직업이다
+ * 시작 과정 판정 신호
+ *  - delegate : AI에게 여러 단계 일을 통째로 맡겨 봤다 (에이전트·자동화)
+ *  - build    : AI와 작은 도구를 만들어 봤거나 직접 코딩한다
  */
-export type LevelSignal = "api" | "code" | "ship";
+export type LevelSignal = "delegate" | "build";
 
 /** 수준 질문 옵션: 점수와(선택) 신호 태그를 가진다. */
 export interface LevelOption extends QuestionOption {
@@ -184,7 +183,7 @@ export type Question = LevelQuestion | DomainQuestion | GoalQuestion | StudyQues
 export type DiagnosisAnswers = Record<string, string[] | undefined>;
 
 // ---------------------------------------------------------------------------
-// ① 수준 질문 (최대 6개, 코딩을 안 하면 5개)
+// ① 수준 질문 4개 → 시작할 과정 (입문 · 활용 · 실무. 심화는 진단으로 정하지 않는다)
 // ---------------------------------------------------------------------------
 
 /**
@@ -194,11 +193,12 @@ export type DiagnosisAnswers = Record<string, string[] | undefined>;
 const PICK_DEEPEST = "여러 개면 가장 아래 것을 골라 주세요.";
 
 /**
- * 화면 한 장에 들어가도록 짧게 쓴다 (진단 v3, 2026-11-28 · SPEC.md §1 "한 화면 규칙").
- *  - 제목 ≤ 20자(390px에서 2줄 이내), 보조 설명은 한 줄이거나 없음
- *  - 선택지 라벨 ≤ 18자, 설명 ≤ 22자(겹치는 설명은 뺀다)
+ * 진단 v4 (2026-11-28, 과정 = 수준). 대상은 20대 후반~50대 초반의 비전문가(사회초년생~주부)다.
+ * 코딩·API를 묻던 질문 3개(연결·API, 코딩, AI 코딩)는 없애고 "AI로 도구를 만들어 봤나요" 하나로 합쳤다.
+ * 화면 한 장 규칙(SPEC.md §1 "한 화면 규칙")은 그대로:
+ *  - 제목 ≤ 20자, 보조 설명은 한 줄이거나 없음, 선택지 라벨 ≤ 18자, 설명 ≤ 22자
  *  - 용어 한 입: 처음엔 1개만 보이고 나머지는 '용어 더 보기', 설명 ≤ 40자
- *  - 선택지는 질문당 5개 이하 (활용 깊이: 에이전트+자동화를 하나로, 코딩: 배포+직업을 하나로 합쳤다)
+ *  - 선택지는 질문당 5개 이하
  */
 export const LEVEL_QUESTIONS: LevelQuestion[] = [
   {
@@ -247,88 +247,48 @@ export const LEVEL_QUESTIONS: LevelQuestion[] = [
       { id: "none", label: "아직 안 써 봤어요", points: 0 },
       { id: "basic", label: "요약·번역·글 다듬기", points: 1 },
       { id: "files", label: "내 자료를 올려 정리시켜요", description: "예: PDF 요약, 엑셀 정리", points: 2 },
-      { id: "multi", label: "일마다 다른 AI 도구를 써요", description: "예: 글은 챗봇, 회의록은 다른 앱", points: 3 },
-      // 예전 'agent'(4점)와 'workflow'(5점)를 합쳤다: 둘 다 "여러 단계 일을 AI에게 통째로 맡김"
-      { id: "agent", label: "AI에게 일을 통째로 맡겨요", description: "에이전트·자동화로 여러 단계 일까지", points: 4 },
+      // 예전 '여러 도구'(3)와 '앱 연결'(연결 질문 1점)을 합쳤다: 둘 다 대화를 넘어 여러 앱과 함께 쓰는 단계
+      { id: "multi", label: "여러 앱과 함께 써요", description: "예: 메일·캘린더 연결", points: 3 },
+      // 예전 '에이전트·자동화'(4)와 '노코드 자동화'(연결 질문 3점)를 합쳤다
+      { id: "agent", label: "AI에게 일을 통째로 맡겨요", description: "에이전트·자동화로 여러 단계 일까지", points: 5, signals: ["delegate"] },
     ],
   },
   {
-    id: "lv_connect",
+    id: "lv_build",
     step: "level",
     type: "single",
-    title: "AI를 다른 앱과 연결해 봤나요?",
-    subtitle: PICK_DEEPEST,
+    title: "AI로 간단한 도구를 만들어 봤나요?",
+    subtitle: "코드를 돌려 본 것도 괜찮아요.",
     hints: [
-      { term: "API", text: "프로그램끼리 정보와 기능을 주고받는 통로예요.", glossaryId: "api" },
-      { term: "노코드 자동화", text: "코딩 없이 클릭만으로 반복 업무를 자동화하는 거예요.", glossaryId: "no-code-automation" },
+      { term: "코딩 에이전트", text: "코드를 읽고 고치고 실행까지 하는 AI예요. 예: Claude Code", glossaryId: "coding-agent" },
     ],
     options: [
       { id: "none", label: "아직 없어요", points: 0 },
-      { id: "app", label: "챗봇에 메일·캘린더를 연결", description: "챗봇 안에서 앱을 불러 써 봤어요", points: 1 },
-      { id: "nocode", label: "자동화 도구로 앱을 이어 봤어요", description: "예: Zapier, Make, n8n", points: 3 },
-      { id: "api", label: "API를 코드로 불러 봤어요", description: "API 키로 내 프로그램에서 호출", points: 5, signals: ["api"] },
-    ],
-  },
-  {
-    id: "lv_coding",
-    step: "level",
-    type: "single",
-    title: "코딩은 어디까지 해 봤나요?",
-    subtitle: PICK_DEEPEST,
-    hints: [
-      { term: "배포", text: "만든 프로그램을 인터넷에 올려 남도 쓰게 하는 일이에요." },
-    ],
-    options: [
-      { id: "none", label: "전혀 안 해요", points: 0 },
-      { id: "ai_run", label: "AI가 짜 준 코드를 돌려 봤어요", points: 1 },
-      { id: "read", label: "코드를 조금 읽고 고쳐요", points: 2 },
-      { id: "build", label: "직접 프로그램을 만들어요", points: 4, signals: ["code"] },
-      // 예전 'deploy'(6점)와 'pro'(7점)를 합쳤다: 둘 다 code+ship 신호라 수준 판정이 같다
-      { id: "ship", label: "배포해 봤거나 개발이 직업", description: "다른 사람이 쓰게 만들어 봤어요", points: 6, signals: ["code", "ship"] },
-    ],
-  },
-  {
-    id: "lv_ai_coding",
-    step: "level",
-    type: "single",
-    title: "코딩할 때 AI 도움을 받아 봤나요?",
-    hints: [
-      { term: "코딩 에이전트", text: "코드를 읽고 고치고 실행까지 하는 AI예요. 예: Claude Code", glossaryId: "coding-agent" },
-      { term: "AI 코딩 도구", text: "코드 화면에서 AI가 다음 코드를 제안해요. 예: Cursor" },
-    ],
-    options: [
-      { id: "none", label: "안 써 봤어요", points: 0 },
-      { id: "paste", label: "챗봇 코드를 붙여 넣어 봤어요", points: 1 },
-      { id: "assistant", label: "AI 코딩 도구를 써 봤어요", description: "예: Copilot, Cursor", points: 2 },
-      { id: "agent", label: "코딩 에이전트에게 맡겨 봤어요", description: "예: Claude Code, Codex", points: 3 },
+      { id: "ran", label: "AI가 짜 준 코드를 돌려 봤어요", points: 1 },
+      { id: "tool", label: "AI와 작은 도구를 만들어 봤어요", description: "예: 계산기, 정리용 시트", points: 3, signals: ["build"] },
+      { id: "code", label: "직접 코딩하거나 개발이 직업", description: "AI 없이도 프로그램을 만들어요", points: 4, signals: ["build"] },
     ],
   },
 ];
 
 /**
- * 코딩을 전혀 안 하는 사람에게는 'AI 코딩' 질문을 묻지 않는다 (0점 = '안 써 봤어요'와 같다).
- * 비개발자(대부분의 사용자)는 질문이 하나 줄어든다.
- */
-export const AI_CODING_QUESTION_ID = "lv_ai_coding";
-const CODING_QUESTION_ID = "lv_coding";
-
-/**
- * 수준 판정 (SPEC.md §1 "수준 판정" 참고). 총점 최대 24점.
+ * 시작 과정 판정 (SPEC.md §1 "시작 과정 판정"). 총점 최대 15점.
+ * 진단은 입문 · 활용 · 실무 중 하나만 정한다. 심화 과정(developer)은 실무 다음 과정이고,
+ * 과정 지도에서 언제든 열 수 있다(진단 결과로는 나오지 않는다).
  *
- *  1. developer : `code` 신호 + (총점 ≥ 15 또는 `api` 신호)
- *                 → 직접 만들 수 있고(만들기·배포·직업), AI를 깊이 쓰거나 API를 불러 본 사람
- *  2. practitioner : 총점 ≥ 10, 또는 `ship` 신호(배포 경험·현업 개발자)
- *                 → 코딩 없이도 자동화·에이전트·연결 경험으로 도달할 수 있다
- *  3. user      : 총점 ≥ 3
- *  4. beginner  : 그 외
- *
- * 코딩 신호 없이는 developer가 될 수 없다(노코드 파워 유저의 상한은 practitioner).
+ *  1. practitioner : `build` 신호(AI와 도구를 만들어 봤거나 직접 코딩) 또는 `delegate` 신호 + 총점 ≥ 8
+ *                    → 대화만으로는(빈도·요청·활용 최대 3+3+3 = 9점, 그리고 delegate 없음) 실무에 닿지 않는다
+ *  2. user         : 총점 ≥ 3
+ *  3. beginner     : 그 외
  */
 export const LEVEL_THRESHOLDS = {
-  developer: 15,
-  practitioner: 10,
+  /** delegate 신호와 함께 이 점수 이상이면 실무 */
+  practitioner: 8,
   user: 3,
 } as const;
+
+/** 진단이 정할 수 있는 시작 과정 (심화는 없다) */
+export const STARTING_LEVELS: readonly Level[] = ["beginner", "user", "practitioner"];
 
 /** 수준 질문 답을 질문 id → 옵션 id(단일 문자열)로 받는다. 배열 형태(DiagnosisAnswers)도 허용. */
 export type LevelAnswers = Record<string, string | string[] | undefined>;
@@ -354,12 +314,12 @@ export function levelSignals(answers: LevelAnswers): Set<LevelSignal> {
   return new Set(pickLevelOptions(answers).flatMap((o) => o.signals ?? []));
 }
 
+/** 시작 과정. 늘 STARTING_LEVELS 안의 값(developer는 나오지 않는다) */
 export function scoreToLevel(answers: LevelAnswers): Level {
   const total = levelScore(answers);
   const signals = levelSignals(answers);
   const T = LEVEL_THRESHOLDS;
-  if (signals.has("code") && (total >= T.developer || signals.has("api"))) return "developer";
-  if (total >= T.practitioner || signals.has("ship")) return "practitioner";
+  if (signals.has("build") || (signals.has("delegate") && total >= T.practitioner)) return "practitioner";
   if (total >= T.user) return "user";
   return "beginner";
 }
@@ -447,21 +407,19 @@ export const STUDY_QUESTION: StudyQuestion = {
   options: STUDY_OPTIONS,
 };
 
-/** 화면 순서대로 정렬된 전체 질문 목록 (코딩을 안 하면 'AI 코딩'은 건너뛴다: `visibleQuestions`) */
+/** 화면 순서대로 정렬된 전체 질문 목록 (7개: 수준 4 · 분야 · 목표 · 공부 방법) */
 export const DIAGNOSIS_QUESTIONS: Question[] = [...LEVEL_QUESTIONS, DOMAIN_QUESTION, GOAL_QUESTION, STUDY_QUESTION];
 
-/** 지금 답 기준으로 보여 줄 질문 목록. 코딩 답이 '전혀 안 해요'면 AI 코딩 질문을 뺀다 */
-export function visibleQuestions(answers: DiagnosisAnswers): Question[] {
-  const coding = answers[CODING_QUESTION_ID]?.[0];
-  return DIAGNOSIS_QUESTIONS.filter((q) => q.id !== AI_CODING_QUESTION_ID || coding !== "none");
+/** 지금 답 기준으로 보여 줄 질문 목록. 진단 v4부터는 건너뛰는 질문이 없어 늘 전체 목록이다 (예전 호출 호환) */
+export function visibleQuestions(_answers: DiagnosisAnswers = {}): Question[] {
+  void _answers;
+  return DIAGNOSIS_QUESTIONS;
 }
 
-/** 전체 질문 수 (최대) */
+/** 전체 질문 수 */
 export const QUESTION_COUNT = DIAGNOSIS_QUESTIONS.length;
-/** 코딩을 안 하는 사람의 질문 수 (최소) */
-export const QUESTION_COUNT_MIN = QUESTION_COUNT - 1;
-/** 랜딩 "질문 8~9개" */
-export const QUESTION_COUNT_TEXT = `${QUESTION_COUNT_MIN}~${QUESTION_COUNT}`;
+/** 랜딩 "질문 7개" */
+export const QUESTION_COUNT_TEXT = `${QUESTION_COUNT}`;
 /** 질문 하나에 드는 시간 어림값(초). 선택지 읽기 + 용어 한 입 */
 export const SECONDS_PER_QUESTION = 10;
 /** 예상 소요 시간(분, 반올림, 최소 1). 랜딩 "약 N분"·"N분 진단" */

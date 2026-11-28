@@ -1,0 +1,280 @@
+[
+  {
+    "id": "first-chat",
+    "course": "beginner",
+    "order": 1,
+    "kind": "try",
+    "title": "AI와 첫 대화로 오늘 할 일 해결하기",
+    "minutes": 5,
+    "outcome": "AI에게 처음으로 말을 걸고, 오늘 바로 쓸 수 있는 답을 받아 봐요.",
+    "apps": ["chatgpt", "claude", "gemini"],
+    "appGuides": {
+      "chatgpt": { "path": "컴퓨터: chatgpt.com / 휴대폰: ChatGPT 앱 → 아래 입력창. 로그인하면 대화가 저장돼요.", "available": true },
+      "claude": { "path": "컴퓨터: claude.ai / 휴대폰: Claude 앱 → 로그인 → 아래 입력창", "available": true, "note": "만 18세 이상만 쓸 수 있어요." },
+      "gemini": { "path": "컴퓨터: gemini.google.com / 휴대폰: Gemini 앱 → 구글 계정으로 로그인 → 아래 입력창", "available": true }
+    },
+    "steps": ["고른 앱을 열고 입력창을 찾아요.", "아래 '보낼 말'을 내 상황에 맞게 고쳐서 보내요.", "답을 받으면 \"더 짧게 해 주세요\"라고 한 번 더 보내요."],
+    "examples": {
+      "work": { "send": "오늘 할 일이에요: [거래처 메일 답장, 회의 자료 정리, 출장비 정산]. 급한 순서로 줄 세우고, 일마다 걸리는 시간을 적어 주세요." },
+      "family": { "send": "이번 주말에 [시부모님]이 오세요. [토요일 점심, 일요일 오전]에 할 일을 시간표로 짜 주세요." },
+      "home": { "send": "오늘 할 집안일이에요: [빨래, 화장실 청소, 장보기]. 2시간 안에 끝나게 순서를 정해 주세요." },
+      "travel": { "send": "[다음 달 제주 2박 3일] 여행 전에 오늘 해 둘 일을 5개만 알려 주세요." },
+      "kids": { "send": "[초등 3학년] 아이가 오늘 [수학 숙제와 독서록]이 있어요. 저녁 7시부터 9시까지 쉬는 시간을 넣어서 계획을 짜 주세요." },
+      "money": { "send": "이번 달 할 돈 관련 일이에요: [관리비 확인, 카드값 정리]. 처리 순서와 체크리스트를 만들어 주세요. 투자 추천은 하지 말아 주세요." },
+      "career": { "send": "이번 주에 [자격증 공부, 이력서 고치기]를 하고 싶어요. 하루 30분씩 할 수 있게 요일별로 나눠 주세요." }
+    },
+    "success": "번호가 붙은 순서 목록이 나오고, 다시 부탁했을 때 더 짧은 답이 나와요.",
+    "cautions": ["AI는 틀릴 수 있어요. 날짜·시간·가격은 꼭 다시 확인하세요.", "이름·주소·전화번호는 적지 않아도 충분해요."],
+    "help": {
+      "chatgpt": "https://help.openai.com/en/articles/6783457",
+      "claude": "https://support.claude.com/en/articles/8114491",
+      "gemini": "https://support.google.com/gemini/answer/13275745"
+    },
+    "relatedLectureIds": ["0vZ_UVLhSQQ", "EWvNQjAaOHw"],
+    "sourcesChecked": [{ "claim": "앱별 시작 화면", "url": "https://help.openai.com/en/articles/6783457", "checked": "원문 확인" }]
+  },
+  {
+    "id": "photo-ask",
+    "course": "beginner",
+    "order": 2,
+    "kind": "try",
+    "title": "사진·문서 올려서 물어보기",
+    "minutes": 7,
+    "outcome": "종이·사진·문서를 옮겨 적지 않아도, 찍어서 올리면 AI가 읽고 정리해 줘요.",
+    "apps": ["chatgpt", "claude", "gemini"],
+    "appGuides": {
+      "chatgpt": { "path": "입력창의 + → 사진 및 파일 추가(Add photos & files)", "available": true },
+      "claude": { "path": "입력창 왼쪽 아래 + → 파일 또는 사진 추가(Add files or photos)", "available": true },
+      "gemini": { "path": "입력창의 파일 추가(Add files) → 파일 업로드(Upload files)", "available": true }
+    },
+    "steps": ["올릴 사진이나 문서를 준비해요.", "고른 앱에서 파일을 올려요.", "아래 '보낼 말'을 함께 보내요."],
+    "examples": {
+      "work": { "send": "(회의 자료 PDF) 이 자료를 다섯 줄로 요약하고, 제가 해야 할 일만 따로 뽑아 주세요.", "check": "요약에 나온 숫자 2개를 원본과 맞춰 보세요." },
+      "family": { "send": "(부모님 약 봉투 사진) 약 이름과 먹는 시간을 표로 정리해 주세요.", "check": "약 이름과 시간을 약 봉투와 하나씩 맞춰 보세요." },
+      "home": { "send": "(냉장고 안 사진) 보이는 재료로 오늘 저녁 반찬 3가지를 추천해 주세요." },
+      "travel": { "send": "(외국 식당 메뉴판 사진) 한국어로 번역하고, 맵거나 견과류가 든 메뉴를 표시해 주세요." },
+      "kids": { "send": "(가정통신문 사진) 날짜, 준비물, 내야 할 서류만 목록으로 뽑아 주세요." }
+    },
+    "success": "사진 속 글자가 표나 목록으로 정리되어 나오고, 원본과 숫자가 맞아요.",
+    "cautions": ["사진 속 주민번호·카드번호·주소·얼굴은 가리고 올리세요.", "약 복용은 AI 말만 믿지 말고 약사·의사에게 확인하세요."],
+    "help": {
+      "chatgpt": "https://help.openai.com/en/articles/8555545",
+      "claude": "https://support.claude.com/en/articles/8241126",
+      "gemini": "https://support.google.com/gemini/answer/14903178"
+    },
+    "relatedLectureIds": ["EWvNQjAaOHw"],
+    "sourcesChecked": [{ "claim": "파일 올리기 메뉴", "url": "https://support.claude.com/en/articles/8241126", "checked": "원문 확인" }]
+  },
+  {
+    "id": "safe-check",
+    "course": "beginner",
+    "order": 3,
+    "kind": "safety",
+    "title": "AI 답 확인하고 내 정보 지키기",
+    "minutes": 10,
+    "outcome": "내 대화가 AI 학습에 쓰이지 않게 끄고, AI 답을 믿기 전에 확인하는 습관을 들여요.",
+    "apps": ["chatgpt", "claude", "gemini"],
+    "appGuides": {
+      "chatgpt": { "path": "프로필 → 설정 → 데이터 제어(Data controls) → \"모두를 위한 모델 개선\" 끄기", "available": true },
+      "claude": { "path": "왼쪽 아래 내 이름 → 설정(Settings) → 개인정보(Privacy) → \"AI 모델 개선에 참여\" 끄기", "available": true },
+      "gemini": { "path": "설정(Settings) → 기록(History) → 채팅 내용 체크 해제 → 끄기(Turn off)", "available": true, "note": "기록을 끄면 메일·일정 연결 같은 기능을 못 써요." }
+    },
+    "steps": ["설정에서 학습 사용을 꺼요.", "개인정보를 뺀 질문을 보내요.", "답의 출처를 물어보고 하나를 직접 눌러 봐요."],
+    "examples": {
+      "work": { "send": "(거래처 이름·연락처는 빼고) 납품이 늦어진다고 사과하는 메일을 써 주세요. 확실하지 않은 부분은 \"확실하지 않음\"이라고 표시해 주세요." },
+      "family": { "send": "(부모님 성함·병원 이름은 빼고) [70대] 부모님이 무릎 수술 후 집에서 조심할 점을 알려 주세요. 출처 기관 이름도 알려 주세요." }
+    },
+    "success": "학습 사용이 '꺼짐'으로 보이고, AI가 출처와 \"확실하지 않음\" 표시를 붙여 답해요.",
+    "cautions": ["출처 주소는 AI가 지어낼 수도 있으니 꼭 눌러 보세요.", "학습을 꺼도 대화는 안전 확인을 위해 한동안 보관될 수 있어요."],
+    "help": {
+      "chatgpt": "https://help.openai.com/en/articles/7730893",
+      "claude": "https://privacy.claude.com/en/articles/12109829",
+      "gemini": "https://support.google.com/gemini/answer/13278892"
+    },
+    "relatedLectureIds": ["PLf2m23nhTg1NjL3-jL3s0qZCYzO07ZQPv"],
+    "sourcesChecked": [{ "claim": "학습 사용 끄기 메뉴", "url": "https://help.openai.com/en/articles/7730893", "checked": "원문 확인" }]
+  },
+  {
+    "id": "about-me",
+    "course": "user",
+    "order": 1,
+    "kind": "setup",
+    "title": "나에 대해 알려 두기",
+    "minutes": 5,
+    "outcome": "매번 \"저는 이런 사람이에요\"라고 설명하지 않아도, AI가 나에게 맞춰 답해 줍니다.",
+    "apps": ["chatgpt", "claude", "gemini"],
+    "appGuides": {
+      "chatgpt": { "path": "설정 → 개인 맞춤 설정(Personalization) → 맞춤형 지침", "available": true },
+      "claude": { "path": "왼쪽 아래 내 이름 → 설정 → Your Claude → Claude 지침", "available": true },
+      "gemini": { "path": "설정 및 도움말 → 개인 맥락(Personal context) → Gemini 지침", "available": true }
+    },
+    "steps": ["고른 앱의 설정 화면을 열어요.", "아래 '보낼 말'을 내 상황에 맞게 고쳐 붙여 넣고 저장해요.", "새 대화에서 짧게 물어보고, 답이 맞춰져 나오는지 봐요."],
+    "examples": {
+      "work": { "send": "저는 [중소기업 인사팀 대리]예요. 공손하지만 간결한 메일 말투를 원해요.", "check": "새 대화에서 \"휴가 신청 메일 써 줘\"라고만 보내 보세요.", "success": "공손하고 짧은 메일이 나와요." },
+      "family": { "send": "저는 [70대 부모님]을 챙기고 있어요. 건강·병원 이야기는 쉬운 말로 설명하고, 꼭 확인할 점은 따로 표시해 주세요.", "check": "새 대화에서 \"건강검진 전에 챙길 것 알려 줘\"라고만 보내 보세요.", "success": "쉬운 말 설명과 '꼭 확인할 점'이 따로 나와요." },
+      "home": { "send": "저는 [4인 가족] 살림을 맡고 있어요. 평일 저녁은 30분 안에 만들 수 있는 요리를 좋아해요. 장보기 목록은 표로 정리해 주세요.", "check": "새 대화에서 \"이번 주 저녁 메뉴 추천해 줘\"라고만 보내 보세요.", "success": "30분 요리와 장보기 표가 나와요." },
+      "travel": { "send": "저는 [부모님과 아이]가 함께하는 가족 여행을 자주 가요. 많이 걷지 않는 일정이 좋고, 일정은 시간표로 정리해 주세요.", "check": "새 대화에서 \"부산 1박 2일 일정 짜 줘\"라고만 보내 보세요." },
+      "kids": { "send": "[초등 3학년] 아이를 키워요. 설명은 아이 눈높이로, 예시는 일상에서 들어 주세요." },
+      "money": { "send": "가계부를 정리하는 중이에요. 투자 추천은 하지 말고, 지출 정리와 용어 설명만 해 주세요." },
+      "career": { "send": "저는 [이직을 준비하는 5년 차 사무직]이에요. 이력서·면접 이야기는 구체적인 예시와 함께 짧게 답해 주세요." }
+    },
+    "success": "내 상황을 다시 말하지 않았는데도 답이 맞춰져 나와요.",
+    "cautions": ["주소, 전화번호, 주민번호, 카드번호 같은 정보는 넣지 마세요.", "적은 내용은 언제든 설정에서 고치거나 지울 수 있어요."],
+    "help": {
+      "chatgpt": "https://help.openai.com/en/articles/8096356",
+      "claude": "https://support.claude.com/en/articles/10185728",
+      "gemini": "https://support.google.com/gemini/answer/16413516"
+    },
+    "relatedLectureIds": ["OfUn6HjwXhI"],
+    "sourcesChecked": [{ "claim": "맞춤형 지침 메뉴", "url": "https://help.openai.com/en/articles/8096356", "checked": "원문 확인" }]
+  },
+  {
+    "id": "skill-save",
+    "course": "user",
+    "order": 2,
+    "kind": "setup",
+    "title": "자주 하는 일을 스킬로 저장하기",
+    "minutes": 10,
+    "outcome": "매번 똑같이 부탁하던 일을 '스킬'(저장해 두는 일하는 방법)로 만들어, 어느 대화에서든 꺼내 써요.",
+    "apps": ["chatgpt", "claude", "gemini"],
+    "appGuides": {
+      "chatgpt": { "path": "회사·학교용 요금제: 사이드바 플러그인(Plugins) → 스킬(Skills) → 추가(Add)", "available": false, "note": "개인 요금제(무료·Go·Plus·Pro)에는 스킬 기능이 없어요.", "alternative": "개인 요금제라면 '프로젝트' 지침에 같은 내용을 넣어 두세요. 비슷하게 쓸 수 있어요." },
+      "claude": { "path": "설정 → 기능(Capabilities)에서 파일 만들기 켜기 → 사용자 지정(Customize) → 스킬(Skills) → + → 스킬 만들기", "available": true },
+      "gemini": { "path": "사이드바 사용자 지정(Customize) → 스킬(Skills) → 만들기(Create) → 이름·설명·지시 입력", "available": true, "note": "만 18세 이상만 쓸 수 있어요." }
+    },
+    "steps": ["스킬 만드는 곳을 찾아요.", "아래 '보낼 말'을 고쳐서 스킬 지시로 넣어요.", "새 대화에서 / 를 누르고 스킬을 골라 재료만 보내요."],
+    "examples": {
+      "work": { "send": "회의 메모를 주면 ①결정된 것 ②할 일(담당자·마감) ③다음 회의 안건으로 나눠 표로 정리해요. 스킬 이름: [회의록 정리]" },
+      "family": { "send": "내용을 주면 어르신도 읽기 쉽게 세 줄 이내 공지로 바꾸고, 날짜·시간·장소를 맨 위에 써요. 스킬 이름: [가족 단톡방 공지]" },
+      "home": { "send": "이번 주 메뉴를 주면 재료를 채소·고기·양념으로 나눈 장보기 표를 만들어요. 스킬 이름: [주간 장보기]" }
+    },
+    "success": "길게 설명하지 않아도 저장한 형식대로 결과가 나와요.",
+    "cautions": ["다른 사람이 만든 스킬 파일은 믿을 수 있는 곳에서 받은 것만 올리세요.", "개인정보는 스킬에 넣지 마세요."],
+    "help": {
+      "chatgpt": "https://help.openai.com/en/articles/20001066",
+      "claude": "https://support.claude.com/en/articles/12512180",
+      "gemini": "https://support.google.com/gemini/answer/17094296"
+    },
+    "relatedLectureIds": ["bjdBVZa66oU"],
+    "sourcesChecked": [{ "claim": "ChatGPT 스킬은 업무용 요금제만", "url": "https://help.openai.com/en/articles/20001066", "checked": "원문 확인" }]
+  },
+  {
+    "id": "connect-mail",
+    "course": "practitioner",
+    "order": 1,
+    "kind": "connect",
+    "title": "메일·캘린더 연결하기",
+    "minutes": 10,
+    "outcome": "메일함과 달력을 AI에 연결하면, 복사·붙여넣기 없이 \"오늘 온 메일 정리해 줘\"가 돼요.",
+    "apps": ["chatgpt", "claude", "gemini"],
+    "appGuides": {
+      "chatgpt": { "path": "설정 → 플러그인(Plugins) → Gmail 또는 Google Calendar → 연결(Connect) → 구글 로그인", "available": true, "note": "요금제·지역에 따라 안 보일 수 있어요." },
+      "claude": { "path": "사용자 지정(Customize) → 커넥터(Connectors) → Gmail, Google Calendar 연결 → 구글 로그인", "available": true },
+      "gemini": { "path": "사용자 지정(Customize) → 커넥터(Connectors) → Google Workspace 연결", "available": true, "note": "설정 → 기록(History)이 켜져 있어야 해요." }
+    },
+    "steps": ["고른 앱에서 메일·달력을 연결해요.", "먼저 '읽기만' 하는 부탁을 보내요.", "일정 하나를 넣어 보고, 확인 창을 읽은 뒤 승인해요."],
+    "examples": {
+      "work": { "send": "오늘 받은 메일 중 답장이 필요한 것 [3개]만 골라 한 줄씩 요약해 주세요. 보내지는 마세요." },
+      "family": { "send": "이번 달 달력에서 가족 행사와 병원 예약만 날짜순으로 보여 주세요." },
+      "travel": { "send": "항공권·호텔 예약 확인 메일을 찾아 날짜별 일정표를 만들어 주세요. 예약번호는 빼고요." }
+    },
+    "success": "답에 실제 메일·일정이 출처로 붙어 나오고, 달력 앱에 새 일정이 보여요.",
+    "cautions": ["처음엔 읽기만 시키세요. 보내기·삭제는 확인 창을 꼭 읽고 직접 누르세요.", "공용 컴퓨터에서는 연결하지 마세요."],
+    "help": {
+      "chatgpt": "https://help.openai.com/en/articles/11487775",
+      "claude": "https://support.claude.com/en/articles/10166901",
+      "gemini": "https://support.google.com/gemini/answer/15229592"
+    },
+    "relatedLectureIds": ["_jjSS0qGFbI"],
+    "sourcesChecked": [{ "claim": "커넥터 연결 메뉴", "url": "https://support.claude.com/en/articles/10166901", "checked": "원문 확인" }]
+  },
+  {
+    "id": "automate-routine",
+    "course": "practitioner",
+    "order": 3,
+    "kind": "automate",
+    "title": "반복 업무 자동화하기",
+    "minutes": 15,
+    "outcome": "\"매일 아침 8시에 오늘 일정 정리\"처럼 반복되는 일을 한 번 설정하면 AI가 알아서 해 줘요.",
+    "apps": ["chatgpt", "claude", "gemini"],
+    "appGuides": {
+      "chatgpt": { "path": "사이드바 예약됨(Scheduled) → 새 작업(New task), 또는 대화에서 \"매일 아침 8시에 …해 줘\"", "available": true, "note": "무료는 3개까지, 시간은 대략만 정할 수 있어요." },
+      "claude": { "path": "대화에서 \"매주 월요일 오전 9시에 …\"라고 부탁, 또는 예약됨(Scheduled) → 새 작업(New task)", "available": false, "note": "유료(Pro 이상) 요금제에서만 돼요.", "alternative": "무료라면 ChatGPT나 Gemini의 예약 기능을 쓰거나, 매일 같은 시간에 직접 같은 말을 보내 보세요." },
+      "gemini": { "path": "대화에서 \"매일 아침 7시에 …해 줘\" → 사이드바 예약됨(Scheduled)에서 멈춤·수정", "available": true, "note": "기록(History)이 켜져 있어야 해요." }
+    },
+    "steps": ["예약 기능이 있는 곳을 찾아요.", "아래 '보낼 말'을 고쳐서 보내요.", "예약 목록에 작업이 보이는지 확인해요."],
+    "examples": {
+      "work": { "send": "평일 아침 [8시]에 오늘 일정과 답장할 메일 3개를 요약해 알려 주세요." },
+      "family": { "send": "매주 [일요일 저녁]에 다음 주 가족 일정과 챙길 생일·기념일을 알려 주세요." },
+      "kids": { "send": "매일 저녁 [7시]에 [초등 3학년] 수준 수학 문제 3개를 내 주세요." }
+    },
+    "success": "정한 시간에 알림이 오고, 열어 보면 부탁한 형식으로 정리돼 있어요.",
+    "cautions": ["자동으로 '보내기·삭제'하는 작업은 만들지 마세요.", "예약 작업도 요금제 사용량을 써요."],
+    "help": {
+      "chatgpt": "https://help.openai.com/en/articles/10291617",
+      "claude": "https://support.claude.com/en/articles/13854387",
+      "gemini": "https://support.google.com/gemini/answer/16316416"
+    },
+    "relatedLectureIds": ["tYOI-WoLS_o"],
+    "sourcesChecked": [{ "claim": "예약 작업 요금제", "url": "https://support.claude.com/en/articles/13854387", "checked": "원문 확인" }]
+  },
+  {
+    "id": "agent-small-app",
+    "course": "developer",
+    "order": 1,
+    "kind": "build",
+    "title": "코딩 에이전트로 작은 앱 만들기",
+    "minutes": 30,
+    "outcome": "말로 설명만 하면 코딩 에이전트가 브라우저에서 열리는 작은 앱을 만들어 줘요.",
+    "apps": ["claude_code", "codex", "gemini_cli"],
+    "appGuides": {
+      "claude_code": { "path": "빈 폴더에서 터미널 열기 → 공식 설치 명령 실행 → 폴더에서 claude → 로그인", "available": true, "note": "Claude 유료 구독 또는 Claude Console 계정이 필요해요." },
+      "codex": { "path": "ChatGPT 데스크톱 앱의 Codex, 또는 터미널에서 npm install -g @openai/codex → 폴더에서 codex → ChatGPT로 로그인", "available": true },
+      "gemini_cli": { "path": "npm install -g @google/gemini-cli → GEMINI_API_KEY 설정 → 폴더에서 gemini", "available": false, "note": "개인 계정은 Gemini CLI 대신 다른 CLI로 바뀌었다고 안내돼요(검색 확인).", "alternative": "유료 Gemini API 키가 있으면 그대로 쓸 수 있어요. 없으면 Claude Code나 Codex로 해 보세요." }
+    },
+    "steps": ["새 빈 폴더를 만들고 그 폴더에서 에이전트를 시작해요.", "아래 '보낼 말'을 보내고, 계획을 먼저 확인해요.", "index.html을 브라우저로 열고 하나만 더 고쳐 달라고 해요."],
+    "examples": {
+      "work": { "send": "이 폴더에 index.html 파일 하나로 된 [연차 계산기]를 만들어 주세요. 서버 없이 브라우저에서 열리게, 데이터는 브라우저에만 저장하고, 글씨는 크게, 한국어로 해 주세요. 만들기 전에 계획을 먼저 보여 주세요." },
+      "home": { "send": "이 폴더에 index.html 파일 하나로 된 [냉장고 유통기한 관리표]를 만들어 주세요. 서버 없이 브라우저에서 열리게, 데이터는 브라우저에만 저장해 주세요. 만들기 전에 계획을 먼저 보여 주세요." },
+      "money": { "send": "이 폴더에 index.html 파일 하나로 된 [가계부]를 만들어 주세요. 날짜·항목·금액을 넣으면 월별 합계를 보여 주고, 데이터는 브라우저에만 저장해 주세요. 만들기 전에 계획을 먼저 보여 주세요." }
+    },
+    "success": "브라우저에서 앱이 열리고, 입력한 값이 새로고침 뒤에도 남아 있어요.",
+    "cautions": ["꼭 새 빈 폴더에서 시작하세요.", "에이전트가 명령 실행·파일 수정 허락을 물으면 읽고 누르세요."],
+    "help": {
+      "claude_code": "https://code.claude.com/docs/en/quickstart",
+      "codex": "https://help.openai.com/en/articles/11369540",
+      "gemini_cli": "https://geminicli.com/docs/get-started/"
+    },
+    "relatedLectureIds": ["6eBSHbLKuN0"],
+    "sourcesChecked": [{ "claim": "Claude Code 시작", "url": "https://code.claude.com/docs/en/quickstart", "checked": "원문 확인" }]
+  },
+  {
+    "id": "api-first-call",
+    "course": "developer",
+    "order": 2,
+    "kind": "setup",
+    "title": "API 키 만들고 첫 요청 보내기",
+    "minutes": 20,
+    "outcome": "API 키(내 프로그램이 AI를 부를 때 쓰는 비밀번호)를 안전하게 만들고, 터미널에서 첫 요청을 보내요.",
+    "apps": ["claude_code", "codex", "gemini_cli"],
+    "appGuides": {
+      "claude_code": { "path": "platform.claude.com(Claude Console) → API 키 만들기 → 설정에서 지출 한도 정하기", "available": true },
+      "codex": { "path": "platform.openai.com → API 키(API keys) → 새 키 만들기 → 프로젝트 설정에서 지출 한도 정하기", "available": true },
+      "gemini_cli": { "path": "Google AI Studio → API 키 받기(Get API key) → 지출(Spend) 페이지에서 월 한도 정하기", "available": true }
+    },
+    "steps": ["키를 만들고 지출 한도부터 정해요.", "키를 환경 변수로 넣어요.", "공식 빠른 시작의 예시로 아래 질문을 보내요."],
+    "examples": {
+      "work": { "send": "신입 사원 첫 주 교육 일정을 [다섯 줄]로 짜 주세요." },
+      "travel": { "send": "여행 짐 싸기 체크리스트 [10개]를 주세요." }
+    },
+    "success": "터미널에 답 글이 보이고, 사용량 화면에 요청 1건이 찍혀요.",
+    "cautions": ["키는 절대 남에게 보내지 말고, 채팅·코드·스크린숏에 넣지 마세요.", "지출 한도는 꼭 먼저 정하세요."],
+    "help": {
+      "claude_code": "https://platform.claude.com/docs/en/get-started",
+      "codex": "https://developers.openai.com/api/docs/quickstart",
+      "gemini_cli": "https://ai.google.dev/gemini-api/docs/quickstart"
+    },
+    "relatedLectureIds": ["ysPbXH0LpIE"],
+    "sourcesChecked": [{ "claim": "API 빠른 시작", "url": "https://platform.claude.com/docs/en/get-started", "checked": "원문 확인" }]
+  }
+]

@@ -50,15 +50,6 @@ test.describe("이미지·영상 제작 분야", () => {
     expect(await page.locator("article").count()).toBeGreaterThanOrEqual(3);
   });
 
-  test("/practice 분야 선택에 이미지·영상 제작이 있고 ?d=creative로 문구가 바뀐다", async ({ page }) => {
-    await page.goto("/practice");
-    const select = page.getByTestId("domain-select");
-    await expect(select.locator("option", { hasText: "이미지·영상 제작" })).toHaveCount(1);
-    await select.selectOption("creative");
-    await expect(page).toHaveURL(/\/practice\?d=creative$/);
-    await page.reload();
-    await expect(page.getByTestId("domain-select")).toHaveValue("creative");
-  });
 });
 
 /** CTA 영역: 불투명 배경, 안내 문구는 CTA 안, 바로 그 자리에 선택지 글자가 겹쳐 그려지지 않는다 */
@@ -120,13 +111,13 @@ for (const scheme of ["light", "dark"] as const) {
         await page.goto("/diagnosis");
         await chooseSingle(page, /^아직 거의 안 써 봤어요/, LEVEL_TITLES.prompt);
         await chooseSingle(page, /^궁금한 걸 바로 물어봐요/, LEVEL_TITLES.work);
-        await chooseSingle(page, /^아직 안 써 봤어요/, LEVEL_TITLES.connect);
+        await chooseSingle(page, /^아직 안 써 봤어요/, LEVEL_TITLES.build);
         // 선택지가 가장 많은 '활용 깊이' 질문으로 돌아온다 (이미 답해서 '다음' CTA가 보인다)
         await page.getByRole("button", { name: "이전 단계로" }).click();
         await expect(page.getByRole("heading", { level: 1 })).toHaveText(LEVEL_TITLES.work);
         await expectCtaOpaqueAndClear(page, { helper: false });
         await expectLastOptionClear(page, "radio");
-        await chooseSingle(page, /^아직 안 써 봤어요/, LEVEL_TITLES.connect);
+        await chooseSingle(page, /^아직 안 써 봤어요/, LEVEL_TITLES.build);
       });
     });
   }

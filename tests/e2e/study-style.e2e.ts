@@ -34,9 +34,11 @@ test.describe("공부 방법별 결과 탭", () => {
       expect(await tabNames(page)).toEqual(c.tabs);
       await expect(page.getByRole("tab", { selected: true })).toHaveText(c.selected);
       await expect(page.getByTestId(`result-panel-${c.panel}`)).toBeVisible();
-      // 내 학습 여정은 기본 탭 안에 하나만
+      // 과정 지도와 내 학습 여정은 기본 탭 안에 하나만
       await expect(page.getByTestId("journey")).toHaveCount(1);
       await expect(page.getByTestId(`result-panel-${c.panel}`).getByTestId("journey")).toHaveCount(1);
+      await expect(page.getByTestId("course-map")).toHaveCount(1);
+      await expect(page.getByTestId(`result-panel-${c.panel}`).getByTestId("course-map")).toHaveCount(1);
       await expect(page.getByTestId("style-note")).toBeVisible();
       // 진단 요약 칩에 공부 방법
       await expect(await openSummary(page)).toContainText("공부 방법");
@@ -75,14 +77,14 @@ test.describe("공부 방법별 결과 탭", () => {
     await expect(page).toHaveURL(/#lectures$/);
   });
 
-  test("실습 위주: 첫 화면에 오늘의 실습 카드(1단계, 이번 주 미션), 여정의 '이 단계 실습 보기'는 그 단계 첫 카드로", async ({ page }) => {
+  test("실습 위주: 첫 화면에 과정 실습 카드(1단계), 여정의 '이 단계 실습 보기'는 그 단계 첫 카드로", async ({ page }) => {
     await page.goto(`/result?${BASE}&s=practice`);
     const panel = page.getByTestId("result-panel-practice");
     const deck = panel.getByTestId("card-deck");
-    await expect(deck.getByTestId("deck-counter")).toBeInViewport();
+    await expect(deck.getByTestId("deck-counter")).toBeVisible();
     const first = deck.getByTestId("deck-card").first();
     await expect(first).toBeVisible();
-    await expect(first).toContainText("이번 주 미션 · 1단계");
+    await expect(first).toContainText("1단계 · 기초 다지기");
     await expect(panel.getByTestId("journey-hint")).toContainText("완료했어요");
     // 다른 카드로 옮긴 뒤 여정의 '이 단계 실습 보기'를 누르면 1단계 첫 카드로 돌아온다
     await expect(page.getByTestId("result-tabs")).toHaveAttribute("data-ready", "");
@@ -97,11 +99,11 @@ test.describe("공부 방법별 결과 탭", () => {
     await expect(first).toBeInViewport();
   });
 
-  test("개념 위주: 개념 덱이 첫 화면, 개념 4개가 먼저(이번 주 개념), '읽었어요'가 여정 진행에 들어간다", async ({ page }) => {
+  test("개념 위주: 개념 덱이 첫 탭, 개념 4개가 먼저(이번 주 개념), '읽었어요'가 실습을 대신해 단계 조건을 채운다", async ({ page }) => {
     await page.goto(`/result?${BASE}&s=theory`);
     const panel = page.getByTestId("result-panel-prep");
     const deck = panel.getByTestId("card-deck");
-    await expect(deck.getByTestId("deck-counter")).toBeInViewport();
+    await expect(deck.getByTestId("deck-counter")).toBeVisible();
     // 덱 순서: 개념 4개 → 용어
     const kinds = await deck
       .getByTestId("deck-card")
@@ -112,12 +114,13 @@ test.describe("공부 방법별 결과 탭", () => {
     await expect(panel.getByTestId("weekly-concept")).toHaveCount(0);
     await expect(deck.getByTestId("deck-card").first()).toContainText("이번 주 개념");
     await expect(page.getByTestId("journey")).toHaveAttribute("data-ready", "");
-    const before = await page.getByTestId("journey-total").innerText();
+    const rule = page.getByTestId("journey-rule");
+    await expect(rule.locator("[data-met]")).toHaveCount(0);
+    await expect(rule).toContainText("실습 또는 3분 이론 1개");
     await deck.getByTestId("deck-complete").click();
-    await expect(page.getByTestId("journey-total")).not.toHaveText(before);
-    await expect(page.getByTestId("journey-total")).toHaveText(/완료 1\//);
+    await expect(rule.locator("[data-met]")).toHaveCount(1);
     const saved = await page.evaluate((k) => JSON.parse(localStorage.getItem(k) ?? "{}"), SAVED_KEY);
-    expect(saved.version).toBe(2);
+    expect(saved.version).toBe(3);
     expect(saved.theoryRead).toHaveLength(1);
     // 다음 카드(두 번째 개념)가 이번 주 개념이 된다
     await expect(deck.getByTestId("deck-card").nth(1)).toBeVisible();
@@ -128,7 +131,7 @@ test.describe("공부 방법별 결과 탭", () => {
     await expect(panel.getByTestId("theory-concept")).toHaveCount(4);
   });
 
-  test("예전 v1 저장(version 1)도 그대로 읽히고 v2로 올라간다", async ({ page }) => {
+  test("예전 v1 저장(version 1)도 그대로 읽히고 v3로 올라간다", async ({ page }) => {
     await page.addInitScript((k) => {
       if (!localStorage.getItem(k)) {
         localStorage.setItem(k, JSON.stringify({ version: 1, lectures: [], missions: [], skills: [], terms: [{ id: "llm", savedAt: "2026-11-01T00:00:00.000Z" }], theory: [] }));
@@ -137,9 +140,9 @@ test.describe("공부 방법별 결과 탭", () => {
     await page.goto(`/result?${BASE}&s=theory`);
     await expect(page.getByTestId("journey")).toHaveAttribute("data-ready", "");
     await page.getByTestId("result-panel-prep").getByTestId("deck-complete").click();
-    await expect(page.getByTestId("journey-total")).toHaveText(/완료 1\//);
+    await expect(page.getByTestId("journey-rule").locator("[data-met]")).toHaveCount(1);
     const saved = await page.evaluate((k) => JSON.parse(localStorage.getItem(k) ?? "{}"), SAVED_KEY);
-    expect(saved.version).toBe(2);
+    expect(saved.version).toBe(3);
     expect(saved.terms).toHaveLength(1);
   });
 });
@@ -174,10 +177,10 @@ test.describe("진단: 공부 방법 화면", () => {
   });
 });
 
-/** 진단 화면을 처음부터 끝까지 돌며 각 화면에서 fn을 부른다 (코딩은 '읽고 고쳐요'로 AI 코딩 질문까지 9개) */
+/** 진단 화면을 처음부터 끝까지 돌며 각 화면에서 fn을 부른다 (7개) */
 async function walk(page: Page, fn: (kind: "single" | "multi", title: string) => Promise<void>) {
   await page.goto("/diagnosis");
-  const answers = [/^거의 매일/, /^상황과 조건/, /^요약·번역/, /^아직 없어요/, /^코드를 조금 읽고/, /^안 써 봤어요/];
+  const answers = [/^거의 매일/, /^상황과 조건/, /^요약·번역/, /^AI가 짜 준 코드를/];
   const titles = Object.values(LEVEL_TITLES);
   for (let i = 0; i < answers.length; i++) {
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(titles[i]);

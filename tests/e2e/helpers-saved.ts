@@ -7,6 +7,20 @@ import { expect, type Page } from "@playwright/test";
 const read = <T,>(f: string): T => JSON.parse(fs.readFileSync(path.join(process.cwd(), "data", f), "utf8")) as T;
 export const SKILLS = read<{ id: string; name: string; lectureIds: string[]; levels: string[]; firstStep: { label: string; prompt: string } }[]>("skills.json");
 export const PRACTICE = read<{ videoId: string; title: string }[]>("practice.json");
+/** 실습 2.0 카드 (병합 전에는 픽스처, 병합 뒤에는 콘텐츠 파일. 개수·id는 데이터에서 읽는다) */
+export const CARDS = read<
+  {
+    id: string;
+    course: string;
+    order: number;
+    title: string;
+    apps: string[];
+    appGuides: Record<string, { path: string; available: boolean; note?: string; alternative?: string }>;
+    examples: Record<string, { send?: string }>;
+    relatedLectureIds: string[];
+  }[]
+>("practice-cards.json");
+export const cardsOf = (course: string) => CARDS.filter((c) => c.course === course).sort((a, b) => a.order - b.order || (a.id < b.id ? -1 : 1));
 export const VIDEOS = read<{ id: string; title: string }[]>("videos.json");
 export const GLOSSARY = read<{ id: string; term: string; short: string }[]>("glossary.json");
 

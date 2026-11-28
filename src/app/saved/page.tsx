@@ -2,7 +2,9 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { SiteFooterLinks } from "@/components/SiteFooterLinks";
 import { SiteHeaderBar } from "@/components/SiteHeaderBar";
-import { glossary, instructors, knownIdLists, practice, skills, theory, videos } from "@/components/catalog";
+import { glossary, instructors, knownIdLists, practiceCards, skills, theory, videos } from "@/components/catalog";
+import { COURSE_LABELS } from "@/lib/course";
+import { cardMetaLine } from "@/lib/practice-cards-ui";
 import { SavedHeroStatus, SavedView, type SavedCatalog } from "@/components/saved/SavedView";
 import { Slide } from "@/components/ui";
 
@@ -30,7 +32,9 @@ function buildCatalog(): SavedCatalog {
         { id: v.id, title: v.title, instructorName: name(v.instructorId), url: v.url, durationLabel: durationLabel(v.durationMin) },
       ]),
     ),
-    missions: Object.fromEntries(practice.map((m) => [m.videoId, m])),
+    practices: Object.fromEntries(
+      practiceCards.map((c) => [c.id, { id: c.id, title: c.title, meta: cardMetaLine(c, COURSE_LABELS[c.course]) }]),
+    ),
     skills: skills.map((s) => ({ id: s.id, name: s.name, tagline: s.tagline, lectureIds: s.lectureIds })),
     terms: Object.fromEntries(
       glossary.map((t) => [t.id, { id: t.id, term: t.term, termEn: t.termEn, short: t.short, detail: t.detail }]),
@@ -49,7 +53,7 @@ export default function SavedPage() {
           <p className="eyebrow text-stage-muted">My shelf</p>
           <h1 className="display mt-4 text-[clamp(36px,11vw,52px)] text-stage-fg">내 학습함</h1>
           <p className="mt-5 text-[17px] leading-relaxed text-stage-muted">
-            저장한 강의와 실습을 이어서 해 보세요. 로그인 없이 이 브라우저에만 저장돼요.
+            저장한 강의와 완료한 실습, 수료한 과정을 모아 봐요. 로그인 없이 이 브라우저에만 저장돼요.
           </p>
           <SavedHeroStatus />
         </div>

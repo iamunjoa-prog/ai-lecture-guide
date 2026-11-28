@@ -36,6 +36,7 @@ export function PrepDeck({
   links,
   list,
   journey,
+  before,
 }: {
   storageKey: string;
   style: StudyStyle;
@@ -49,6 +50,8 @@ export function PrepDeck({
   links: DeckLink[];
   list: ReactNode;
   journey?: ReactNode;
+  /** 덱 위 (과정 지도: 개념이 첫 탭일 때) */
+  before?: ReactNode;
 }) {
   const { state, ready, available } = useSaved();
   const loaded = ready && available;
@@ -96,6 +99,7 @@ export function PrepDeck({
 
   const frame = (children: ReactNode) => (
     <Slide tone="light" innerClassName="pb-10">
+      {before}
       {children}
     </Slide>
   );

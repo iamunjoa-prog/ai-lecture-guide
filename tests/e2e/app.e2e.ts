@@ -34,10 +34,8 @@ test.describe("진단", () => {
     // 단일 선택은 고르면 자동으로 다음 질문으로 넘어간다
     await chooseSingle(page, /^거의 매일 써요/, Q.prompt);
     await chooseSingle(page, /^잘 되는 요청을 저장해/, Q.work);
-    await chooseSingle(page, /^일마다 다른 AI 도구를 써요/, Q.connect);
-    await chooseSingle(page, /^API를 코드로 불러 봤어요/, Q.coding);
-    await chooseSingle(page, /^배포해 봤거나 개발이 직업/, Q.aiCoding);
-    await chooseSingle(page, /^AI 코딩 도구를 써 봤어요/, Q.domains);
+    await chooseSingle(page, /^여러 앱과 함께 써요/, Q.build);
+    await chooseSingle(page, /^직접 코딩하거나 개발이 직업/, Q.domains);
 
     // 다중 선택: 아무것도 안 고르면 다음으로 못 간다
     const next = page.getByRole("button", { name: "다음", exact: true });
@@ -49,8 +47,8 @@ test.describe("진단", () => {
 
     // 뒤로 가도 이전 답이 남아 있다
     await page.getByRole("button", { name: "이전 단계로" }).click();
-    await expect(h1).toHaveText(Q.aiCoding);
-    await expect(page.getByRole("radio", { name: /^AI 코딩 도구를 써 봤어요/ })).toHaveAttribute("aria-checked", "true");
+    await expect(h1).toHaveText(Q.build);
+    await expect(page.getByRole("radio", { name: /^직접 코딩하거나 개발이 직업/ })).toHaveAttribute("aria-checked", "true");
     await page.getByRole("button", { name: "다음", exact: true }).click();
     await expect(h1).toHaveText(Q.domains);
     await expect(page.getByRole("checkbox", { name: /^코딩/ })).toHaveAttribute("aria-checked", "true");
@@ -93,13 +91,13 @@ test.describe("진단", () => {
     await page.waitForURL(/\/result\?/, { timeout: 10_000 });
     const url = new URL(page.url());
     expect(Object.fromEntries(url.searchParams)).toEqual({
-      l: "developer",
+      l: "practitioner",
       d: "coding,automation,data",
       g: "build_agents,use_tools",
       ko: "0",
       s: "practice",
     });
-    await expect(page.getByRole("heading", { level: 1 })).toContainText("개발자 맞춤 학습 로드맵");
+    await expect(page.getByRole("heading", { level: 1 })).toContainText("실무 과정 맞춤 로드맵");
     expect(await page.locator("article").count()).toBeGreaterThanOrEqual(3);
     expect(consoleErrors).toEqual([]);
   });
@@ -114,7 +112,7 @@ test.describe("진단", () => {
 test.describe("결과", () => {
   test("강의 카드마다 강사·추천 사유·얻을 것 3가지·유튜브 새 탭 링크가 있다", async ({ page, consoleErrors }) => {
     await page.goto(`/result?${RESULT_QUERY}`);
-    await expect(page.getByRole("heading", { level: 1 })).toContainText("맞춤 학습 로드맵");
+    await expect(page.getByRole("heading", { level: 1 })).toContainText("맞춤 로드맵");
     const cards = page.locator("article");
     const n = await cards.count();
     expect(n).toBeGreaterThanOrEqual(3);
