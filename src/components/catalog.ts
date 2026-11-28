@@ -8,8 +8,9 @@ import videosJson from "@data/videos.json";
 import glossaryJson from "@data/glossary.json";
 import theoryJson from "@data/theory.json";
 import practiceJson from "@data/practice.json";
+import practiceCardsJson from "@data/practice-cards.json";
 import skillsJson from "@data/skills.json";
-import type { CredentialType, GlossaryTerm, Instructor, TheoryConcept, Video } from "@/types";
+import type { CredentialType, GlossaryTerm, Instructor, PracticeCard, TheoryConcept, Video } from "@/types";
 import type { PracticeMission } from "@/lib/practice";
 import type { TrendingSkill } from "@/lib/skills";
 
@@ -17,7 +18,10 @@ export const instructors = instructorsJson as unknown as Instructor[];
 export const videos = videosJson as unknown as Video[];
 export const glossary = glossaryJson as unknown as GlossaryTerm[];
 export const theory = theoryJson as unknown as TheoryConcept[];
+/** 예전 강의별 실습 미션 (화면에는 더 보이지 않는다. 내 학습함 정리용 id만 쓴다) */
 export const practice = practiceJson as unknown as PracticeMission[];
+/** 실습 2.0 카드 (과정별, 강의와 분리) */
+export const practiceCards = practiceCardsJson as unknown as PracticeCard[];
 export const skills = skillsJson as unknown as TrendingSkill[];
 
 /** 내 학습함 정리용: 지금 데이터에 있는 id 목록 (클라이언트로 넘길 때는 배열로) */
@@ -27,6 +31,7 @@ export interface KnownIdLists {
   skills: string[];
   terms: string[];
   theory: string[];
+  practiceCards: string[];
 }
 export function knownIdLists(): KnownIdLists {
   return {
@@ -35,6 +40,7 @@ export function knownIdLists(): KnownIdLists {
     skills: skills.map((s) => s.id),
     terms: glossary.map((t) => t.id),
     theory: theory.map((c) => c.id),
+    practiceCards: practiceCards.map((c) => c.id),
   };
 }
 

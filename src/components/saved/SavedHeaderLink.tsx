@@ -14,6 +14,7 @@ export function toKnownIds(lists: KnownIdLists): KnownIds {
     skills: new Set(lists.skills),
     terms: new Set(lists.terms),
     theory: new Set(lists.theory),
+    practiceCards: new Set(lists.practiceCards),
   };
 }
 

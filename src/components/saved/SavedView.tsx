@@ -2,12 +2,12 @@
 
 import Link from "next/link";
 import { useId, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
-import { Button, cn, IconArrowRight, IconChevronDown, IconInfo, IconX } from "@/components/ui";
+import { Button, cn, IconArrowRight, IconInfo, IconX } from "@/components/ui";
 import type { KnownIdLists } from "@/components/catalog";
-import { MissionActions, PracticeMissionBody, resolvePrompts } from "@/components/PracticeMissionBlock";
+import { completionDateLabel, completionHref, COURSE_LABELS, courseHref } from "@/lib/course";
 import { decodeDiagnosis } from "@/lib/diagnosis-state";
-import type { PracticeMission } from "@/lib/practice";
 import { theoryHref } from "@/lib/glossary-tabs";
+import { practiceCardAnchorId } from "@/lib/practice-cards-ui";
 import {
   emptySaved,
   exportFileName,
@@ -15,19 +15,14 @@ import {
   LECTURE_STATUS_LABELS,
   LECTURE_STATUSES,
   mergeSaved,
-  MISSION_STATUS_LABELS,
-  MISSION_STATUSES,
-  missionOf,
   parseSaved,
   pruneSaved,
   removeLecture,
-  removeMission,
+  removeRef,
   setLectureStatus,
-  setMissionStatus,
   skillProgress,
   summarizeSaved,
   type LectureStatus,
-  type MissionStatus,
   type SavedState,
 } from "@/lib/saved";
 import { focusSegmentedOnMount, Segmented } from "./Segmented";
@@ -65,9 +60,16 @@ export interface SavedTheoryInfo {
   title: string;
   summary: string;
 }
+export interface SavedPracticeInfo {
+  id: string;
+  title: string;
+  /** "입문 과정 · 써보기 · 약 5분" */
+  meta: string;
+}
 export interface SavedCatalog {
   lectures: Record<string, SavedLectureInfo>;
-  missions: Record<string, PracticeMission>;
+  /** 실습 2.0 카드 */
+  practices: Record<string, SavedPracticeInfo>;
   skills: SavedSkillInfo[];
   terms: Record<string, SavedTermInfo>;
   theory: Record<string, SavedTheoryInfo>;
@@ -98,12 +100,13 @@ export function SavedHeroStatus() {
       <p className="text-[16px] font-medium text-stage-fg tabular-nums">
         {available ? (
           <>
-            강의 {sum.lecturesDone}/{sum.lectures} 완료 · 실습 {sum.missionsDone}개 완료
+            강의 {sum.lecturesDone}/{sum.lectures} 완료 · 실습 {sum.practicesDone}개 완료
           </>
         ) : (
           UNAVAILABLE_MESSAGE
         )}
       </p>
+      {available && <CourseShelf state={state} />}
       <div className="mt-3">
         {href ? (
           <Link
@@ -127,6 +130,46 @@ export function SavedHeroStatus() {
   );
 }
 
+/** 지금 과정 + 수료한 과정 (무대 위) */
+function CourseShelf({ state }: { state: SavedState }) {
+  const href = state.lastDiagnosis?.href;
+  const d = href ? decodeDiagnosis(href.slice(href.indexOf("?"))) : null;
+  const current = state.course?.current;
+  if (!current && state.completedCourses.length === 0) return null;
+  return (
+    <div className="mt-4" data-testid="saved-courses">
+      {current && (
+        <p className="text-[15px] text-stage-muted">
+          지금 과정 ·{" "}
+          {d ? (
+            <Link href={courseHref(d, current)} className="font-semibold text-stage-fg underline underline-offset-4">
+              {COURSE_LABELS[current]}
+            </Link>
+          ) : (
+            <span className="font-semibold text-stage-fg">{COURSE_LABELS[current]}</span>
+          )}
+        </p>
+      )}
+      {state.completedCourses.length > 0 && (
+        <ul className="mt-2 flex flex-wrap gap-2" aria-label="수료한 과정">
+          {state.completedCourses.map((c) => (
+            <li key={c.course}>
+              <Link
+                href={completionHref(c.course)}
+                className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-accent px-4 text-[14px] font-semibold text-stage-fg"
+                data-testid="saved-badge"
+              >
+                {COURSE_LABELS[c.course]} 수료
+                <span className="font-normal text-stage-muted">{completionDateLabel(c.completedAt)}</span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}
+
 // ---------------------------------------------------------------------------
 // 본문
 // ---------------------------------------------------------------------------
@@ -140,19 +183,12 @@ export function SavedView({ catalog }: { catalog: SavedCatalog }) {
   const state = useMemo(() => pruneSaved(snap.state, known), [snap.state, known]);
 
   const [tab, setTab] = useState<TabId>("lectures");
-  const [focusMission, setFocusMission] = useState<string | null>(null);
   const tabRefs = useRef<Record<string, HTMLButtonElement | null>>({});
   const uid = useId();
 
-  const domains = useMemo(() => {
-    const href = state.lastDiagnosis?.href;
-    const d = href ? decodeDiagnosis(href.slice(href.indexOf("?"))) : null;
-    return d?.domains ?? [];
-  }, [state.lastDiagnosis?.href]);
-
   const counts: Record<TabId, number> = {
     lectures: state.lectures.length,
-    missions: state.missions.length,
+    missions: state.practiceDone.length,
     skills: state.skills.length,
     theory: state.theory.length,
     terms: state.terms.length,
@@ -169,15 +205,6 @@ export function SavedView({ catalog }: { catalog: SavedCatalog }) {
     e.preventDefault();
     setTab(TABS[next].id);
     tabRefs.current[TABS[next].id]?.focus();
-  };
-
-  /** '다 봤어요' 강의 → 실습 탭에서 그 미션을 펼친다 (없으면 '해볼 예정'으로 저장) */
-  const goMission = (videoId: string) => {
-    if (!missionOf(state, videoId)) {
-      if (!applySaved((s) => setMissionStatus(s, videoId, "todo", nowIso()))) return;
-    }
-    setFocusMission(videoId);
-    setTab("missions");
   };
 
   const emptyCta = state.lastDiagnosis ? { href: state.lastDiagnosis.href, label: "결과 보기" } : { href: "/diagnosis", label: "진단하기" };
@@ -249,9 +276,9 @@ export function SavedView({ catalog }: { catalog: SavedCatalog }) {
             data-testid={`panel-${t.id}`}
           >
             {!ready || t.id !== tab ? null : t.id === "lectures" ? (
-              <LecturesPanel state={state} catalog={catalog} onGoMission={goMission} emptyCta={emptyCta} />
+              <LecturesPanel state={state} catalog={catalog} emptyCta={emptyCta} />
             ) : t.id === "missions" ? (
-              <MissionsPanel state={state} catalog={catalog} domains={domains} focusId={focusMission} />
+              <PracticesPanel state={state} catalog={catalog} />
             ) : t.id === "skills" ? (
               <SkillsPanel state={state} catalog={catalog} />
             ) : t.id === "theory" ? (
@@ -298,12 +325,10 @@ const LECTURE_OPTIONS = LECTURE_STATUSES.map((v) => ({ value: v, label: LECTURE_
 function LecturesPanel({
   state,
   catalog,
-  onGoMission,
   emptyCta,
 }: {
   state: SavedState;
   catalog: SavedCatalog;
-  onGoMission: (videoId: string) => void;
   emptyCta: { href: string; label: string };
 }) {
   if (state.lectures.length === 0) {
@@ -331,7 +356,6 @@ function LecturesPanel({
               {items.map((l) => {
                 const info = catalog.lectures[l.id];
                 if (!info) return null;
-                const hasMission = Boolean(catalog.missions[l.id]);
                 return (
                   <li key={l.id} className="border-b border-border py-4" data-testid="saved-lecture">
                     <div className="flex items-start gap-2">
@@ -366,17 +390,6 @@ function LecturesPanel({
                       focusKey={`lecture:${l.id}`}
                       className="mt-3"
                     />
-                    {l.status === "done" && hasMission && (
-                      <button
-                        type="button"
-                        onClick={() => onGoMission(l.id)}
-                        className={cn(linkCls, "mt-1")}
-                        data-testid="lecture-mission-nudge"
-                      >
-                        이 강의 실습하러 가기
-                        <IconArrowRight size={16} strokeWidth={2} />
-                      </button>
-                    )}
                   </li>
                 );
               })}
@@ -392,147 +405,47 @@ function LecturesPanel({
 // 실습
 // ---------------------------------------------------------------------------
 
-const MISSION_OPTIONS = MISSION_STATUSES.map((v) => ({ value: v, label: MISSION_STATUS_LABELS[v] }));
-
-function MissionsPanel({
-  state,
-  catalog,
-  domains,
-  focusId,
-}: {
-  state: SavedState;
-  catalog: SavedCatalog;
-  domains: Parameters<typeof resolvePrompts>[1];
-  focusId: string | null;
-}) {
-  if (state.missions.length === 0) {
+/** 완료한 실습 카드 (실습 2.0). 예전 강의별 미션은 더 보이지 않는다 */
+function PracticesPanel({ state, catalog }: { state: SavedState; catalog: SavedCatalog }) {
+  const items = [...state.practiceDone].reverse().filter((r) => catalog.practices[r.id]);
+  if (items.length === 0) {
     return (
       <EmptyState
-        title="저장한 실습이 없어요"
-        desc="강의 없이 바로 해볼 수 있는 실습이 많아요. 실습 모음에서 마음에 드는 실습을 저장해 보세요."
+        title="완료한 실습이 없어요"
+        desc="실습 카드에서 '완료했어요'를 누르면 여기에 모여요. 강의 없이 바로 해 볼 수 있어요."
         cta={{ href: "/practice", label: "실습 모음에서 골라 보기" }}
       />
     );
   }
-  const ordered = [...state.missions.filter((m) => m.status === "todo"), ...state.missions.filter((m) => m.status === "done")];
   return (
     <ul className="border-t border-border">
-      {ordered.map((m) => {
-        const mission = catalog.missions[m.videoId];
-        if (!mission) return null;
+      {items.map((r) => {
+        const info = catalog.practices[r.id];
         return (
-          <SavedMissionItem
-            key={m.videoId}
-            mission={mission}
-            status={m.status}
-            lecture={catalog.lectures[m.videoId]}
-            prompts={resolvePrompts(mission, domains)}
-            relatedSkills={catalog.skills.filter((s) => s.lectureIds.includes(m.videoId))}
-            focus={focusId === m.videoId}
-          />
+          <li key={r.id} className="border-b border-border py-4" data-testid="saved-practice" data-id={r.id}>
+            <div className="flex items-start gap-2">
+              <div className="min-w-0 flex-1">
+                <p className="text-[13px] text-fg-muted">{info.meta}</p>
+                <h3 className="mt-0.5 text-[16px] leading-snug font-semibold tracking-[-0.015em] text-fg">{info.title}</h3>
+                <p className="mt-0.5 text-[13px] text-fg-muted">완료 · {completionDateLabel(r.savedAt)}</p>
+              </div>
+              <button
+                type="button"
+                aria-label={`완료 취소: ${info.title}`}
+                onClick={() => applySaved((s) => removeRef(s, "practiceDone", r.id), "완료 표시를 지웠어요")}
+                className="-mt-2 -mr-2 inline-flex size-11 shrink-0 items-center justify-center rounded-full text-fg-muted transition-colors duration-200 hover:bg-surface-2 hover:text-fg"
+              >
+                <IconX size={18} />
+              </button>
+            </div>
+            <Link href={`/practice#${practiceCardAnchorId(r.id)}`} className={cn(linkCls, "mt-1")}>
+              다시 해 보기
+              <IconArrowRight size={16} strokeWidth={2} />
+            </Link>
+          </li>
         );
       })}
     </ul>
-  );
-}
-
-function SavedMissionItem({
-  mission,
-  status,
-  lecture,
-  prompts,
-  relatedSkills,
-  focus,
-}: {
-  mission: PracticeMission;
-  status: MissionStatus;
-  lecture?: SavedLectureInfo;
-  prompts: { label: string; text: string }[];
-  relatedSkills: SavedSkillInfo[];
-  focus: boolean;
-}) {
-  const [open, setOpen] = useState(focus);
-  const uid = useId();
-  const headingRef = useRef<HTMLHeadingElement | null>(null);
-  const focused = useRef(false);
-  // 강의 탭에서 넘어왔으면 이 미션으로 스크롤하고 제목에 포커스 (처음 한 번)
-  const setHeading = (el: HTMLHeadingElement | null) => {
-    headingRef.current = el;
-    if (el && focus && !focused.current) {
-      focused.current = true;
-      requestAnimationFrame(() => {
-        el.focus();
-        el.scrollIntoView({ block: "start" });
-      });
-    }
-  };
-  const setStatus = (v: MissionStatus) => {
-    focusSegmentedOnMount(`mission:${mission.videoId}`);
-    applySaved((s) => setMissionStatus(s, mission.videoId, v, nowIso()), v === "done" ? "실습 완료! 잘하셨어요" : "해볼 예정으로 바꿨어요");
-  };
-  return (
-    <li className="scroll-mt-24 border-b border-border py-4" data-testid="saved-mission" data-video-id={mission.videoId}>
-      <div className="flex items-start gap-2">
-        <div className="min-w-0 flex-1">
-          <h3
-            ref={setHeading}
-            tabIndex={-1}
-            className="scroll-mt-24 text-[16px] leading-snug font-semibold tracking-[-0.015em] text-fg"
-          >
-            {mission.title}
-          </h3>
-          {lecture && <p className="mt-0.5 text-[13px] text-fg-muted">강의 · {lecture.title}</p>}
-        </div>
-        <button
-          type="button"
-          aria-label={`목록에서 빼기: ${mission.title}`}
-          onClick={() => applySaved((s) => removeMission(s, mission.videoId), "목록에서 뺐어요")}
-          className="-mt-2 -mr-2 inline-flex size-11 shrink-0 items-center justify-center rounded-full text-fg-muted transition-colors duration-200 hover:bg-surface-2 hover:text-fg"
-        >
-          <IconX size={18} />
-        </button>
-      </div>
-      <Segmented
-        label={`실습 상태: ${mission.title}`}
-        options={MISSION_OPTIONS}
-        value={status}
-        onChange={setStatus}
-        focusKey={`mission:${mission.videoId}`}
-        className="mt-3 max-w-[260px]"
-      />
-      {status === "done" && relatedSkills.length > 0 && (
-        <div className="mt-3 rounded-md bg-accent-soft px-4 py-3" data-testid="mission-skill-nudge">
-          <p className="text-[13px] font-semibold text-accent-soft-fg">이 실습과 이어지는 스킬</p>
-          <ul className="mt-1">
-            {relatedSkills.slice(0, 2).map((s) => (
-              <li key={s.id} className="flex items-center justify-between gap-2">
-                <Link href={`/skills#${s.id}`} className="inline-flex min-h-11 min-w-0 items-center gap-1.5 text-[15px] font-semibold text-accent-soft-fg">
-                  <span className="min-w-0">{s.name}</span>
-                  <IconArrowRight size={16} strokeWidth={2} />
-                </Link>
-                <SaveToggle kind="skill" id={s.id} label={`스킬 저장: ${s.name}`} />
-              </li>
-            ))}
-          </ul>
-        </div>
-      )}
-      <button
-        type="button"
-        aria-expanded={open}
-        aria-controls={`${uid}-body`}
-        onClick={() => setOpen((v) => !v)}
-        className="mt-2 flex min-h-11 w-full items-center justify-between text-[14px] font-medium text-fg"
-      >
-        <span>{open ? "미션 접기" : "미션 보기"}</span>
-        <span aria-hidden="true" className={cn("flex text-fg-muted transition-transform duration-300", open && "rotate-180")}>
-          <IconChevronDown size={18} />
-        </span>
-      </button>
-      <div id={`${uid}-body`} hidden={!open} className="pt-1 pb-2">
-        <PracticeMissionBody mission={mission} prompts={prompts} />
-        <MissionActions videoId={mission.videoId} className="mt-4" />
-      </div>
-    </li>
   );
 }
 
