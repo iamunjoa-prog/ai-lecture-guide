@@ -97,6 +97,39 @@ export type StudyStyle =
   | "practice_theory" // 실습 + 이론
   | "all"; // 강의·실습·이론 다 조합
 
+/** 실습 2.0: 앱 선택 */
+export type PracticeApp = "chatgpt" | "claude" | "gemini" | "claude_code" | "codex" | "gemini_cli";
+
+/** 실습 2.0: 생활 분야 */
+export type LifeCategory =
+  | "work" // 업무
+  | "family" // 가족
+  | "home" // 살림
+  | "travel" // 여행
+  | "kids" // 자녀교육
+  | "money" // 재테크 (정리·공부·비교만, 투자 조언 금지)
+  | "career"; // 커리어·자기계발
+
+/** 실습 2.0 카드 (강의와 분리된 과정별 실습). 과정 = Level, 심화 과정 = "developer" */
+export interface PracticeCard {
+  id: string; // kebab-case
+  course: Level; // 이 실습이 속한 과정
+  order: number; // 과정 안 순서 1~4 (로드맵 단계와 맞춤: 1→기초, 2→실전, 3·4→한 단계 더)
+  kind: "try" | "safety" | "setup" | "build" | "connect" | "automate" | "research";
+  title: string;
+  minutes: number; // 예상 소요 시간
+  outcome: string; // 이 실습으로 얻는 것 (한 문장)
+  apps: PracticeApp[]; // 고를 수 있는 앱 (입문~실무: chatgpt/claude/gemini, 심화: claude_code/codex/gemini_cli)
+  appGuides: Partial<Record<PracticeApp, { path: string; available: boolean; note?: string; alternative?: string }>>; // ① 가는 길
+  steps: string[]; // 공통 진행 순서 3~5개 (①②③ 설명)
+  examples: Partial<Record<LifeCategory, { send?: string; check?: string; success?: string }>>; // 분야별 ② 보낼 말 · ③ 확인 · ✅ 성공
+  success: string; // 기본 성공 기준
+  cautions: string[]; // ⚠️ 주의
+  help: Partial<Record<PracticeApp, string>>; // 공식 도움말 URL
+  relatedLectureIds: string[]; // 더 알고 싶다면 (선택)
+  sourcesChecked: { claim: string; url: string; checked: "원문 확인" | "검색 확인" }[];
+}
+
 /** 진단 결과 */
 export interface DiagnosisResult {
   level: Level;
