@@ -256,12 +256,7 @@ export function filterHubCards<T extends { card: PracticeCard }>(items: readonly
 
 // ---------------------------------------------------------------------------
 // 요금제 기준 (오너 결정: 실습은 유료 요금제 기준으로 안내한다)
-// 콘텐츠 브랜치의 src/lib/practice-cards.ts `PLAN_BASIS`와 이름·내용이 같다. 병합 뒤에는 그쪽을 다시 내보내도 된다.
+// 정의는 src/lib/practice-cards.ts 한 곳에 있다.
 // ---------------------------------------------------------------------------
 
-export const PLAN_BASIS = {
-  label: "유료 요금제 기준",
-  detail:
-    "이 실습은 유료 요금제(ChatGPT Plus · Claude Pro · Google AI Pro) 기준으로 안내해요. 무료 요금제에서는 일부 기능이 없거나 횟수·길이가 제한될 수 있어요.",
-  advanced: "심화 과정은 앱 구독과 별도로 API 사용료가 들 수 있어요. 시작 전에 사용 한도(지출 한도)를 꼭 정해 두세요.",
-} as const;
+export { PLAN_BASIS } from "./practice-cards";
