@@ -8,11 +8,14 @@ import { DIAGNOSIS_MINUTES, LEVEL_QUESTIONS, QUESTION_COUNT, QUESTION_COUNT_TEXT
 
 const STEPS = [
   {
-    title: "지금 수준을 진단합니다",
-    desc: `AI 사용 경험, 요청하는 방법, 자동화·코딩 경험을 묻는 ${LEVEL_QUESTIONS.length}개 문항으로 수준을 판단합니다. 낯선 용어는 질문 아래에서 바로 풀어 드려요.`,
+    title: "시작할 과정을 정합니다",
+    desc: `AI를 얼마나, 어떻게 써 봤는지 묻는 ${LEVEL_QUESTIONS.length}개 문항으로 입문 · 활용 · 실무 중 시작할 과정을 정합니다. 낯선 용어는 질문 아래에서 바로 풀어 드려요.`,
   },
-  { title: "분야와 목표를 고릅니다", desc: "업무 자동화, 마케팅, 코딩 등 관심 분야와 이루고 싶은 목표를 알려 주세요." },
-  { title: "순서대로 정리해 드립니다", desc: "기초부터 실전, 다음 단계까지 들을 순서에 맞춰 유튜브 강의를 배치합니다." },
+  { title: "분야와 목표를 고릅니다", desc: "업무 자동화, 마케팅, 교육 등 관심 분야와 이루고 싶은 목표를 알려 주세요." },
+  {
+    title: "과정마다 강의와 실습을 이어 갑니다",
+    desc: "입문 → 활용 → 실무 → 심화 과정마다 들을 강의와 따라 할 실습을 순서대로 정리합니다. 다음 과정은 언제든 열어 볼 수 있어요.",
+  },
 ];
 
 export default function Home() {

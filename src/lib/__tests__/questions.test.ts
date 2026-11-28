@@ -26,12 +26,11 @@ import {
   UNSURE_ID,
 } from "../questions";
 import {
-  AI_CODING_QUESTION_ID,
   COPY_LIMITS,
   KOREAN_TOGGLE,
   OPTION_HINT_MAX_CHARS,
-  QUESTION_COUNT_MIN,
   QUESTION_COUNT_TEXT,
+  STARTING_LEVELS,
   STUDY_OPTIONS,
   STUDY_QUESTION,
   STUDY_STYLE_LABELS,
@@ -43,21 +42,18 @@ import type { GlossaryTerm, Level } from "../../types";
 const glossaryIds = new Set((realGlossary as GlossaryTerm[]).map((t) => t.id));
 const len = (s: string) => [...s].length;
 
-/** 수준 질문 6개의 답을 순서대로 받는다 (빈도, 요청, 활용 깊이, 연결·API, 코딩, AI 코딩) */
-const A = (freq: string, prompt: string, work: string, connect: string, coding: string, aiCoding: string) => ({
+/** 수준 질문 4개의 답을 순서대로 받는다 (빈도, 요청, 활용 깊이, AI로 도구 만들기) */
+const A = (freq: string, prompt: string, work: string, build: string) => ({
   lv_frequency: freq,
   lv_prompt: prompt,
   lv_work: work,
-  lv_connect: connect,
-  lv_coding: coding,
-  lv_ai_coding: aiCoding,
+  lv_build: build,
 });
-const base = A("never", "simple", "none", "none", "none", "none");
+const base = A("never", "simple", "none", "none");
 
 describe("질문지 구조", () => {
-  it("수준 질문은 6개 이하, 질문당 선택지 5개 이하(한 화면), 옵션 id는 질문 안에서 고유", () => {
-    expect(LEVEL_QUESTIONS.length).toBeGreaterThanOrEqual(4);
-    expect(LEVEL_QUESTIONS.length).toBeLessThanOrEqual(6);
+  it("수준 질문은 4개, 질문당 선택지 5개 이하(한 화면), 옵션 id는 질문 안에서 고유", () => {
+    expect(LEVEL_QUESTIONS.length).toBe(4);
     for (const q of LEVEL_QUESTIONS) {
       expect(q.options.length, q.id).toBeLessThanOrEqual(5);
       const ids = q.options.map((o) => o.id);
@@ -71,9 +67,13 @@ describe("질문지 구조", () => {
       for (let i = 1; i < pts.length; i++) expect(pts[i], `${q.id}/${q.options[i].id}`).toBeGreaterThan(pts[i - 1]);
     }
   });
-  it("수준 질문 순서: 빈도 → 요청 → 활용 깊이 → 연결·API → 코딩 → AI 코딩", () => {
-    expect(LEVEL_QUESTIONS.map((q) => q.id)).toEqual(["lv_frequency", "lv_prompt", "lv_work", "lv_connect", "lv_coding", "lv_ai_coding"]);
-    expect(LEVEL_MAX_SCORE).toBe(24);
+  it("수준 질문 순서: 빈도 → 요청 → 활용 깊이 → AI로 도구 만들기 (코딩·API 질문은 하나로 합쳤다)", () => {
+    expect(LEVEL_QUESTIONS.map((q) => q.id)).toEqual(["lv_frequency", "lv_prompt", "lv_work", "lv_build"]);
+    expect(LEVEL_QUESTIONS.at(-1)?.title).toBe("AI로 간단한 도구를 만들어 봤나요?");
+    expect(LEVEL_MAX_SCORE).toBe(15);
+  });
+  it("비전문가 대상: API·배포·SDK 같은 개발 용어를 선택지에 쓰지 않는다", () => {
+    for (const q of LEVEL_QUESTIONS) for (const o of q.options) expect(`${o.label} ${o.description ?? ""}`).not.toMatch(/API|배포|SDK|Copilot|Cursor/);
   });
   it("선택지는 자기 평가가 아니라 행동 문장이다 ('잘해요'·'능숙' 같은 말을 쓰지 않는다)", () => {
     for (const q of LEVEL_QUESTIONS) for (const o of q.options) expect(o.label).not.toMatch(/잘해요|능숙|전문가 수준|고수/);
@@ -139,22 +139,16 @@ describe("한 화면 규칙 (진단 v3)", () => {
     expect(DOMAIN_OPTIONS).toHaveLength(8);
     expect(GOAL_OPTIONS).toHaveLength(5);
   });
-  it("질문 순서: 수준 6 → 분야 → 목표 → 공부 방법 (언어는 공부 방법 화면의 체크로 합쳤다)", () => {
-    expect(DIAGNOSIS_QUESTIONS.map((q) => q.step)).toEqual(["level", "level", "level", "level", "level", "level", "domain", "goal", "study"]);
+  it("질문 순서: 수준 4 → 분야 → 목표 → 공부 방법 = 7개 (언어는 공부 방법 화면의 체크로 합쳤다)", () => {
+    expect(DIAGNOSIS_QUESTIONS.map((q) => q.step)).toEqual(["level", "level", "level", "level", "domain", "goal", "study"]);
     expect(DIAGNOSIS_QUESTIONS.at(-1)).toBe(STUDY_QUESTION);
-    expect(QUESTION_COUNT).toBe(9);
-    expect(QUESTION_COUNT_MIN).toBe(8);
-    expect(QUESTION_COUNT_TEXT).toBe("8~9");
+    expect(QUESTION_COUNT).toBe(7);
+    expect(QUESTION_COUNT_TEXT).toBe("7");
     expect(KOREAN_TOGGLE).toMatchObject({ id: "preferKorean", defaultOn: true });
   });
-  it("코딩을 '전혀 안 해요'면 AI 코딩 질문을 건너뛴다 (답이 없거나 다른 답이면 묻는다)", () => {
-    const ids = (a: Record<string, string[]>) => visibleQuestions(a).map((q) => q.id);
-    expect(ids({})).toContain(AI_CODING_QUESTION_ID);
-    expect(ids({ lv_coding: ["none"] })).not.toContain(AI_CODING_QUESTION_ID);
-    expect(ids({ lv_coding: ["none"] })).toHaveLength(QUESTION_COUNT_MIN);
-    expect(ids({ lv_coding: ["ai_run"] })).toContain(AI_CODING_QUESTION_ID);
-    // 건너뛰면 0점 = '안 써 봤어요'와 같다
-    expect(levelScore({ ...base, lv_ai_coding: undefined })).toBe(levelScore(base));
+  it("건너뛰는 질문이 없다 (visibleQuestions는 늘 전체)", () => {
+    expect(visibleQuestions({}).map((q) => q.id)).toEqual(DIAGNOSIS_QUESTIONS.map((q) => q.id));
+    expect(visibleQuestions({ lv_build: ["none"] })).toHaveLength(QUESTION_COUNT);
   });
   it("공부 방법: 5개 · URL 값과 같은 id · 짧은 이름", () => {
     expect(STUDY_OPTIONS.map((o) => o.id)).toEqual([...STUDY_STYLES]);
@@ -204,14 +198,15 @@ describe("용어 한 입", () => {
   });
 });
 
-describe("scoreToLevel — 경계값", () => {
+describe("scoreToLevel — 시작 과정 (입문 · 활용 · 실무만)", () => {
   it("전부 최저 → beginner (0점)", () => {
     expect(levelScore(base)).toBe(0);
     expect(scoreToLevel(base)).toBe("beginner");
   });
-  it("빈 답/모르는 옵션은 0점", () => {
+  it("빈 답/모르는 옵션은 0점, 예전 질문 id(lv_coding 등)는 무시", () => {
     expect(scoreToLevel({})).toBe("beginner");
     expect(levelScore({ lv_frequency: "???" })).toBe(0);
+    expect(scoreToLevel({ lv_coding: "ship", lv_connect: "api", lv_ai_coding: "agent" })).toBe("beginner");
   });
   it("2점 beginner, 3점 user", () => {
     const two = { ...base, lv_frequency: "weekly" };
@@ -221,70 +216,67 @@ describe("scoreToLevel — 경계값", () => {
     expect(levelScore(three)).toBe(LEVEL_THRESHOLDS.user);
     expect(scoreToLevel(three)).toBe("user");
   });
-  it("9점 user, 10점 practitioner (코딩 없이도)", () => {
-    const nine = A("daily", "saved", "multi", "none", "none", "none");
+  it("대화형 사용만으로는(최대 9점, 코드를 돌려 본 것까지 10점) 실무에 닿지 않는다", () => {
+    const nine = A("daily", "saved", "multi", "none");
     expect(levelScore(nine)).toBe(9);
     expect(scoreToLevel(nine)).toBe("user");
-    const ten = A("daily", "saved", "multi", "app", "none", "none");
-    expect(levelScore(ten)).toBe(LEVEL_THRESHOLDS.practitioner);
-    expect(scoreToLevel(ten)).toBe("practitioner");
+    const ten = A("daily", "saved", "multi", "ran");
+    expect(levelScore(ten)).toBe(10);
+    expect(scoreToLevel(ten)).toBe("user");
   });
-  it("코딩 신호가 있어도 14점이면 practitioner, 15점이면 developer", () => {
-    const fourteen = A("daily", "saved", "multi", "app", "build", "none");
-    expect(levelScore(fourteen)).toBe(14);
-    expect(scoreToLevel(fourteen)).toBe("practitioner");
-    const fifteen = { ...fourteen, lv_ai_coding: "paste" };
-    expect(levelScore(fifteen)).toBe(LEVEL_THRESHOLDS.developer);
-    expect(scoreToLevel(fifteen)).toBe("developer");
+  it("'AI에게 통째로 맡김'(delegate) + 8점 이상이면 실무, 7점이면 활용", () => {
+    const seven = A("sometimes", "detailed", "agent", "none");
+    expect(levelScore(seven)).toBe(7);
+    expect(scoreToLevel(seven)).toBe("user");
+    const eight = A("weekly", "detailed", "agent", "none");
+    expect(levelScore(eight)).toBe(LEVEL_THRESHOLDS.practitioner);
+    expect(scoreToLevel(eight)).toBe("practitioner");
   });
-  it("코딩 신호 없이는 최고점이어도 developer가 아니다 (노코드 상한 = practitioner)", () => {
-    const max = A("daily", "saved", "agent", "api", "read", "agent");
-    expect(levelScore(max)).toBe(20);
-    expect(scoreToLevel(max)).toBe("practitioner");
+  it("AI와 도구를 만들어 봤거나 직접 코딩하면(build) 점수와 무관하게 실무", () => {
+    expect(scoreToLevel({ ...base, lv_build: "tool" })).toBe("practitioner");
+    expect(scoreToLevel({ ...base, lv_build: "code" })).toBe("practitioner");
+    expect(scoreToLevel({ ...base, lv_build: "ran" })).toBe("beginner");
   });
-  it("API 직접 호출 + 코드 작성 → 총점과 무관하게 developer", () => {
-    const a = { ...base, lv_connect: "api", lv_coding: "build" };
-    expect(levelScore(a)).toBe(9);
-    expect(scoreToLevel(a)).toBe("developer");
-  });
-  it("API만 있으면 override 없음, 배포·현업 개발은 최소 practitioner", () => {
-    expect(scoreToLevel({ ...base, lv_connect: "api" })).toBe("user"); // 5
-    expect(scoreToLevel({ ...base, lv_coding: "build" })).toBe("user"); // 4
-    expect(scoreToLevel({ ...base, lv_coding: "ship" })).toBe("practitioner"); // 6, ship (배포·현업 개발을 합친 선택지)
+  it("가능한 모든 답 조합에서 심화(developer)는 나오지 않는다", () => {
+    const [q1, q2, q3, q4] = LEVEL_QUESTIONS;
+    const seen = new Set<Level>();
+    for (const a of q1.options)
+      for (const b of q2.options)
+        for (const c of q3.options)
+          for (const d of q4.options) seen.add(scoreToLevel(A(a.id, b.id, c.id, d.id)));
+    expect([...seen].sort()).toEqual([...STARTING_LEVELS].sort());
+    expect(seen.has("developer")).toBe(false);
+    expect(scoreToLevel(A("daily", "saved", "agent", "code"))).toBe("practitioner"); // 최고점 15
   });
   it("배열 형태 답도 받는다", () => {
-    expect(scoreToLevel({ lv_connect: ["api"], lv_coding: ["ship"] })).toBe("developer");
+    expect(scoreToLevel({ lv_build: ["code"] })).toBe("practitioner");
   });
 });
 
 /**
- * 페르소나 표: 현실적인 사람들이 맞는 수준에 도착하는지.
- * (근거는 SPEC.md §1 "수준 판정"에도 같은 표로 적어 두었다)
+ * 페르소나 표: 대상(20대 후반~50대 초반 비전문가)이 맞는 시작 과정에 도착하는지.
+ * 개발자 페르소나는 이제 실무 과정에서 시작한다(심화는 과정 지도에서 연다). SPEC.md §1 "시작 과정 판정"과 같은 표.
  */
 const PERSONAS: { name: string; answers: ReturnType<typeof A>; score: number; level: Level }[] = [
-  { name: "처음 써 보는 직장인", answers: A("never", "simple", "none", "none", "none", "none"), score: 0, level: "beginner" },
-  { name: "가끔 궁금한 것만 물어보는 대학생", answers: A("sometimes", "simple", "basic", "none", "none", "none"), score: 2, level: "beginner" },
-  { name: "주 몇 번 요약·번역에 쓰는 사무직", answers: A("weekly", "detailed", "basic", "none", "none", "none"), score: 4, level: "user" },
-  { name: "매일 챗봇으로 문서 쓰는 마케터", answers: A("daily", "structured", "files", "none", "none", "none"), score: 7, level: "user" },
-  { name: "요청 양식·여러 도구를 쓰지만 연결·자동화는 안 해 본 파워 유저", answers: A("daily", "saved", "multi", "none", "none", "none"), score: 9, level: "user" },
-  { name: "워크플로 자동화를 만든 기획자 (코딩 없음)", answers: A("weekly", "detailed", "agent", "nocode", "none", "none"), score: 10, level: "practitioner" },
-  { name: "에이전트에게 조사·보고서를 맡기는 컨설턴트", answers: A("daily", "structured", "agent", "app", "none", "none"), score: 10, level: "practitioner" },
-  { name: "AI로 간단한 코드를 짜서 돌려 본 비개발자", answers: A("weekly", "detailed", "files", "none", "ai_run", "paste"), score: 7, level: "user" },
-  { name: "코딩 에이전트로 앱을 만들어 보는 비개발자 (배포 전)", answers: A("daily", "structured", "multi", "app", "ai_run", "agent"), score: 13, level: "practitioner" },
-  { name: "노코드 자동화·에이전트를 다 써 본 비개발자", answers: A("daily", "saved", "agent", "nocode", "read", "agent"), score: 18, level: "practitioner" },
-  { name: "배포까지 해 본 사이드 프로젝트러", answers: A("weekly", "structured", "multi", "app", "ship", "assistant"), score: 16, level: "developer" },
-  { name: "배포는 해 봤지만 AI는 가볍게 쓰는 사람", answers: A("sometimes", "simple", "basic", "none", "ship", "paste"), score: 9, level: "practitioner" },
-  { name: "AI를 거의 안 쓰는 현업 개발자", answers: A("sometimes", "simple", "basic", "none", "ship", "none"), score: 8, level: "practitioner" },
-  { name: "코딩 에이전트를 쓰는 현업 개발자", answers: A("daily", "structured", "multi", "none", "ship", "agent"), score: 17, level: "developer" },
-  { name: "AI API를 불러 본 코딩하는 학생", answers: A("weekly", "detailed", "basic", "api", "build", "paste"), score: 14, level: "developer" },
-  { name: "코딩은 하지만 AI는 가끔 쓰는 학생", answers: A("sometimes", "simple", "basic", "none", "build", "paste"), score: 7, level: "user" },
-  { name: "튜토리얼 따라 API를 불러 본 비개발 기획자", answers: A("weekly", "structured", "multi", "api", "ai_run", "paste"), score: 14, level: "practitioner" },
+  { name: "처음 써 보는 사회초년생", answers: A("never", "simple", "none", "none"), score: 0, level: "beginner" },
+  { name: "가끔 궁금한 것만 물어보는 대학생", answers: A("sometimes", "simple", "basic", "none"), score: 2, level: "beginner" },
+  { name: "아이 숙제·가계부에 가끔 쓰는 주부", answers: A("sometimes", "detailed", "files", "none"), score: 4, level: "user" },
+  { name: "주 몇 번 요약·번역에 쓰는 사무직", answers: A("weekly", "detailed", "basic", "none"), score: 4, level: "user" },
+  { name: "매일 챗봇으로 문서 쓰는 마케터", answers: A("daily", "structured", "files", "none"), score: 7, level: "user" },
+  { name: "요청 양식·여러 앱을 쓰지만 맡겨 본 적은 없는 파워 유저", answers: A("daily", "saved", "multi", "none"), score: 9, level: "user" },
+  { name: "에이전트를 한 번 써 본 가끔 사용자", answers: A("sometimes", "simple", "agent", "none"), score: 6, level: "user" },
+  { name: "AI가 짜 준 코드를 돌려 본 비개발자", answers: A("weekly", "detailed", "files", "ran"), score: 6, level: "user" },
+  { name: "워크플로 자동화를 만든 기획자 (코딩 없음)", answers: A("weekly", "detailed", "agent", "none"), score: 8, level: "practitioner" },
+  { name: "에이전트에게 조사·보고서를 맡기는 컨설턴트", answers: A("daily", "structured", "agent", "none"), score: 10, level: "practitioner" },
+  { name: "AI와 작은 도구를 만들어 본 비개발자", answers: A("weekly", "structured", "files", "tool"), score: 9, level: "practitioner" },
+  { name: "AI를 거의 안 쓰는 현업 개발자", answers: A("sometimes", "simple", "basic", "code"), score: 6, level: "practitioner" },
+  { name: "코딩 에이전트를 쓰는 현업 개발자", answers: A("daily", "structured", "agent", "code"), score: 14, level: "practitioner" },
 ];
 
 describe("페르소나 표", () => {
-  it(`페르소나 ${PERSONAS.length}명, 네 수준이 모두 나온다`, () => {
+  it(`페르소나 ${PERSONAS.length}명, 시작 과정 세 개가 모두 나오고 심화는 없다`, () => {
     expect(PERSONAS.length).toBeGreaterThanOrEqual(10);
-    expect(new Set(PERSONAS.map((p) => p.level))).toEqual(new Set(LEVELS));
+    expect(new Set(PERSONAS.map((p) => p.level))).toEqual(new Set(STARTING_LEVELS));
   });
   it.each(PERSONAS.map((p) => [p.name, p] as const))("%s", (_name, p) => {
     expect(levelScore(p.answers)).toBe(p.score);
@@ -357,8 +349,8 @@ describe("buildDiagnosis", () => {
     expect(buildDiagnosis({ ...ok, goal: ["unsure", "use_tools"] })).toBeNull();
     expect(buildDiagnosis({ ...ok, preferKorean: ["maybe"], study: ["all"] })).toBeNull();
   });
-  it("수준은 6개 질문 답으로 정한다", () => {
-    const answers = Object.fromEntries(Object.entries(A("daily", "structured", "multi", "none", "ship", "agent")).map(([k, v]) => [k, [v]]));
-    expect(buildDiagnosis({ ...answers, domains: ["coding"], goal: ["build_agents"], preferKorean: ["no"], study: ["all"] })?.level).toBe("developer");
+  it("수준은 4개 질문 답으로 정한다 (개발자도 실무 과정에서 시작)", () => {
+    const answers = Object.fromEntries(Object.entries(A("daily", "structured", "multi", "code")).map(([k, v]) => [k, [v]]));
+    expect(buildDiagnosis({ ...answers, domains: ["coding"], goal: ["build_agents"], preferKorean: ["no"], study: ["all"] })?.level).toBe("practitioner");
   });
 });

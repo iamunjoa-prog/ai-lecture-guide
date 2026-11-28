@@ -1,7 +1,7 @@
 /**
  * 진단 결론 (결과 화면 상단의 짧은 두 줄). 순수 함수, 템플릿 기반.
  *
- *  1줄: 지금 수준에서 이미 할 수 있는 것 (수준별)
+ *  1줄: 이 과정이 어떤 과정인지 (과정별)
  *  2줄: 1순위 목표 기준으로 가장 쓸모 있는 다음 한 걸음 (수준 × 목표)
  *
  * 과장 없이, 쉬운 말로. 결과마다 같은 입력이면 같은 문장이 나온다.
@@ -15,11 +15,12 @@ export interface Conclusion {
   next: string;
 }
 
+/** 과정 소개 (과정 = 수준. 과정 지도로 다른 과정을 열어도 맞는 말이 되도록 '이 과정'을 말한다) */
 export const CONCLUSION_NOW: Record<Level, string> = {
-  beginner: "AI와 이제 막 친해지는 단계예요. 지금은 편하게 물어보는 것만으로도 충분해요.",
-  user: "AI에게 묻고, 글을 정리하고 다듬는 데는 이미 익숙하세요.",
-  practitioner: "AI를 업무에 꾸준히 쓰고 계세요.",
-  developer: "코드로 AI를 직접 불러 쓰고 만들 수 있는 단계예요.",
+  beginner: "입문 과정은 AI와 이제 막 친해지는 과정이에요. 편하게 물어보는 것부터 해요.",
+  user: "활용 과정은 AI에게 묻고 글을 다듬는 데 익숙한 분을 위한 과정이에요.",
+  practitioner: "실무 과정은 AI를 일과 생활에 꾸준히 쓰는 분을 위한 과정이에요.",
+  developer: "심화 과정은 API·코딩 에이전트로 AI를 직접 다루는 과정이에요.",
 };
 
 export const CONCLUSION_NEXT: Record<Level, Record<Goal, string>> = {

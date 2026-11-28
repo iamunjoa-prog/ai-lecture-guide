@@ -178,6 +178,9 @@ function joinGoals(goals: Goal[]): string {
   return `${head.join(", ")} ${q(last)}`;
 }
 
+/** 추천 사유에 쓰는 사람 이름. 심화 과정은 진단으로 정하지 않고 과정 지도에서 여는 과정이라 '개발자' 대신 과정으로 부른다 */
+const REASON_LEVEL_LABELS: Record<Level, string> = { ...LEVEL_LABELS, developer: "심화 과정 학습자" };
+
 /** "~하고 싶은" 형태의 목표 수식어 */
 const GOAL_PHRASES: Record<Goal, string> = {
   understand: "AI 개념을 제대로 이해하고 싶은",
@@ -204,7 +207,7 @@ export function buildReason(
   step: StepKind = "practice",
 ): string {
   const s = scoreBreakdown(diagnosis, video);
-  const level = LEVEL_LABELS[diagnosis.level];
+  const level = REASON_LEVEL_LABELS[diagnosis.level];
   const sentences: string[] = [];
   // 맞은 목표 중 우선순위가 가장 높은 것
   const topGoal = s.matchedGoals[0];
