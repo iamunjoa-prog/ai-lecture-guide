@@ -4,15 +4,11 @@ import realPractice from "../../../data/practice.json";
 import realTheory from "../../../data/theory.json";
 import realVideos from "../../../data/videos.json";
 import {
-  defaultTab,
   isPracticeStyle,
   isTheoryStyle,
   journeyTarget,
-  prepTabLabel,
   conceptSubstitutes,
   PROGRESS_HINTS,
-  styleLine,
-  tabOrder,
   theoryCountFor,
 } from "../study-style";
 import { buildJourney, journeyInputs, stepDetailLine, stepRuleLine, type JourneyStepInput } from "../journey";
@@ -25,43 +21,9 @@ import type { Instructor, StudyStyle, TheoryConcept, Video } from "../../types";
 
 const NOW = "2026-11-28T00:00:00.000Z";
 
-describe("탭 순서 · 기본 탭", () => {
-  it("공부 방법별 첫 탭(기본 탭)", () => {
-    expect(defaultTab("lectures")).toBe("lectures");
-    expect(defaultTab("all")).toBe("lectures");
-    expect(defaultTab("practice")).toBe("practice");
-    expect(defaultTab("theory")).toBe("prep");
-    expect(defaultTab("practice_theory")).toBe("practice");
-  });
-  it("실습+개념은 실습 → 개념 → 강의", () => {
-    expect(tabOrder("practice_theory", false)).toEqual(["practice", "prep", "lectures"]);
-    expect(tabOrder("theory", false)).toEqual(["prep", "lectures", "practice"]);
-  });
-  it("스킬은 늘 마지막, 없으면(입문자) 탭 3개. 모든 탭이 한 번씩", () => {
-    for (const st of STUDY_STYLES) {
-      const withSkills = tabOrder(st, true);
-      expect(withSkills.at(-1)).toBe("skills");
-      expect(new Set(withSkills).size).toBe(4);
-      expect(tabOrder(st, false)).toHaveLength(3);
-      expect(tabOrder(st, false)).not.toContain("skills");
-      expect(tabOrder(st, false)[0]).toBe(defaultTab(st));
-    }
-  });
-  it("개념이 주인공이면 준비 탭 이름이 '개념'", () => {
-    expect(prepTabLabel("theory")).toBe("개념");
-    expect(prepTabLabel("practice_theory")).toBe("개념");
-    for (const st of ["lectures", "practice", "all"] as const) expect(prepTabLabel(st)).toBe("준비");
-  });
-});
-
 describe("문구", () => {
-  it("공부 방법마다 히어로 한 줄과 진행 안내가 있다 (짧게)", () => {
-    for (const st of STUDY_STYLES) {
-      expect([...styleLine(st)].length, st).toBeLessThanOrEqual(40);
-      expect(PROGRESS_HINTS[st]).toBeTruthy();
-    }
-    expect(styleLine("practice")).toContain("실습");
-    expect(styleLine("theory")).toContain("개념");
+  it("공부 방법마다 진행 안내가 있다", () => {
+    for (const st of STUDY_STYLES) expect(PROGRESS_HINTS[st], st).toBeTruthy();
   });
   it("분류 함수", () => {
     expect(STUDY_STYLES.filter(isPracticeStyle)).toEqual(["practice", "practice_theory"]);

@@ -123,9 +123,9 @@ describe("표시 문구", () => {
     expect(stepAccessibleName(j.steps[2], false)).toBe("3단계 한 단계 더, 강의 남음");
   });
   it("요약 한 줄", () => {
-    expect(summaryLine("입문 과정", [], 1)).toBe("입문 과정 · 분야 미정 · 목표 1개");
-    expect(summaryLine("응용 과정", ["업무 자동화"], 2)).toBe("응용 과정 · 업무 자동화 · 목표 2개");
-    expect(summaryLine("심화 과정", ["코딩", "데이터 분석"], 3)).toBe("심화 과정 · 코딩 외 1 · 목표 3개");
+    expect(summaryLine([], 1, "골고루")).toBe("분야 미정 · 목표 1개 · 골고루");
+    expect(summaryLine(["업무 자동화"], 2, "실습 위주")).toBe("업무 자동화 · 목표 2개 · 실습 위주");
+    expect(summaryLine(["코딩", "데이터 분석"], 3, "개념 위주")).toBe("코딩 외 1 · 목표 3개 · 개념 위주");
   });
   it("앵커 id", () => {
     expect(stepAnchorId(2)).toBe("step-2");
