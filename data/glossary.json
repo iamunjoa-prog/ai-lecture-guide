@@ -361,6 +361,24 @@
     ]
   },
   {
+    "id": "memory",
+    "term": "메모리",
+    "termEn": "Memory",
+    "level": "user",
+    "goals": [
+      "use_tools",
+      "build_agents"
+    ],
+    "short": "AI가 대화에서 알게 된 나에 대한 내용을 기억해 두는 기능",
+    "detail": "메모리는 AI가 나의 취향, 하는 일, 원하는 답변 방식 같은 내용을 기억해 두었다가 새 대화에서도 활용하는 기능입니다. 단골 가게 사장님이 내 입맛을 기억해 두는 것과 비슷합니다. 기억한 내용은 설정에서 보고 고치거나 지울 수 있고, 잠깐 기억 없이 쓰고 싶으면 임시 채팅을 쓰면 됩니다.",
+    "example": "메모리에 채식한다고 알려 두니 메뉴 추천이 늘 채식으로 나와요.",
+    "related": [
+      "system-prompt",
+      "project-knowledge",
+      "privacy-security"
+    ]
+  },
+  {
     "id": "custom-assistant",
     "term": "맞춤 AI 비서 (커스텀 어시스턴트)",
     "termEn": "Custom Assistants",
@@ -464,6 +482,24 @@
     "related": [
       "workflow",
       "workflow-automation",
+      "ai-agent"
+    ]
+  },
+  {
+    "id": "automation",
+    "term": "자동화 (예약 작업)",
+    "termEn": "Automation",
+    "level": "user",
+    "goals": [
+      "use_tools",
+      "build_agents"
+    ],
+    "short": "정해 둔 시간이나 조건에 맞춰 일이 알아서 실행되게 하는 것",
+    "detail": "자동화는 반복되는 일을 사람이 매번 하지 않아도 정해 둔 시간이나 조건에 맞춰 실행되게 만드는 것입니다. AI 앱의 예약 작업 기능을 쓰면 “매일 아침 8시에 오늘 일정 정리”처럼 정기적인 일을 AI에게 맡길 수 있습니다. 알람 시계를 맞춰 두는 것과 비슷합니다.",
+    "example": "매주 월요일 아침마다 이번 주 할 일 요약을 받도록 예약해 두었어요.",
+    "related": [
+      "workflow-automation",
+      "no-code-automation",
       "ai-agent"
     ]
   },
@@ -762,6 +798,24 @@
       "vibe-coding",
       "instruction-file",
       "agent-loop"
+    ]
+  },
+  {
+    "id": "cli",
+    "term": "CLI (명령줄 도구)",
+    "termEn": "Command Line Interface",
+    "level": "practitioner",
+    "goals": [
+      "build_agents",
+      "build_products"
+    ],
+    "short": "마우스 대신 글자로 된 명령어를 입력해 프로그램을 쓰는 방식",
+    "detail": "CLI는 버튼을 누르는 대신 터미널이라는 창에 명령어를 입력해 프로그램을 쓰는 방식입니다. 메뉴판 그림을 누르는 대신 주문 내용을 정확한 말로 전하는 것과 비슷합니다. Claude Code, Codex 같은 코딩 에이전트도 터미널에서 CLI로 실행합니다.",
+    "example": "터미널에 claude라고 입력하면 Claude Code가 실행돼요.",
+    "related": [
+      "coding-agent",
+      "api",
+      "sdk"
     ]
   },
   {

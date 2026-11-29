@@ -8,7 +8,7 @@ const PRACTITIONER = "l=practitioner&d=automation&g=use_tools,build_agents&ko=1"
 const BY_LEVEL = {
   beginner: { q: BEGINNER, course: "입문 과정" },
   user: { q: "l=user&d=marketing&g=use_tools&ko=1", course: "활용 과정" },
-  practitioner: { q: PRACTITIONER, course: "실무 과정" },
+  practitioner: { q: PRACTITIONER, course: "응용 과정" },
   developer: { q: "l=developer&d=coding&g=build_agents&ko=0", course: "심화 과정" },
 } as const;
 
@@ -184,7 +184,7 @@ test.describe("짧은 히어로", () => {
 
   test("결론 두 줄 · 요약 한 줄(펼치면 칩) · 공유 · 다시 진단, 바닥 고정 줄과 바로 보기 버튼은 없다", async ({ page, consoleErrors }) => {
     await page.goto(`/result?${PRACTITIONER}`);
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText("실무 과정 맞춤 로드맵");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("응용 과정 맞춤 로드맵");
     await expect(page.getByRole("region", { name: "진단 결론" })).toBeVisible();
     await expect(page.getByTestId("hero-teaser")).toHaveCount(0);
     await expect(page.getByRole("link", { name: "추천 강의 바로 보기" })).toHaveCount(0);
@@ -200,7 +200,7 @@ test.describe("짧은 히어로", () => {
     expect(stickyBottom).toBe(0);
 
     const toggle = page.getByTestId("summary-toggle");
-    await expect(toggle).toHaveText(/^진단 요약: 실무 과정 · 업무 자동화 · 목표 2개$/);
+    await expect(toggle).toHaveText(/^진단 요약: 응용 과정 · 업무 자동화 · 목표 2개$/);
     await expect(toggle).toHaveAttribute("aria-expanded", "false");
     await expect(page.getByTestId("diagnosis-summary")).toBeHidden();
     const summary = await openSummary(page);

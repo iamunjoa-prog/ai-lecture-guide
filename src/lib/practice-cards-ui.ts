@@ -8,7 +8,7 @@
  *    기억한 분야 → 진단 분야에서 고른 기본 분야 → 업무 → 카드의 첫 분야 순으로 고른다
  *  - ② 보낼 말 · ③ 확인 · ✅ 성공: 고른 분야의 예시, 확인·성공이 없으면 카드 공통 문구(steps 마지막 · success)
  */
-import type { Domain, Level, LifeCategory, PracticeApp, PracticeCard } from "../types";
+import type { Domain, Level, LifeCategory, PracticeApp, PracticeCard, PracticeCondition } from "../types";
 import { isCourse, stepIndexForOrder } from "./course";
 
 export const PRACTICE_APPS: readonly PracticeApp[] = ["chatgpt", "claude", "gemini", "claude_code", "codex", "gemini_cli"];
@@ -24,6 +24,12 @@ export const APP_LABELS: Record<PracticeApp, string> = {
   gemini_cli: "Gemini CLI",
 };
 
+/** /practice 필터의 AI 서비스 묶음 (오너 요청서 §7): 일반 AI 서비스 · 개발 및 코딩 도구 */
+export const APP_GROUPS: readonly { id: "general" | "dev"; label: string; apps: readonly PracticeApp[]; hasAll: boolean }[] = [
+  { id: "general", label: "일반 AI 서비스", apps: CHAT_APPS, hasAll: true },
+  { id: "dev", label: "개발 및 코딩 도구 (심화 학습용)", apps: CODE_APPS, hasAll: false },
+];
+
 export const LIFE_CATEGORIES: readonly LifeCategory[] = ["work", "family", "home", "travel", "kids", "money", "career"];
 
 export const CATEGORY_LABELS: Record<LifeCategory, string> = {
@@ -37,14 +43,90 @@ export const CATEGORY_LABELS: Record<LifeCategory, string> = {
 };
 
 export const KIND_LABELS: Record<PracticeCard["kind"], string> = {
-  try: "써보기",
+  try: "직접 써보기",
   safety: "안전",
-  setup: "세팅하기",
+  setup: "설정하기",
   build: "만들기",
   connect: "연결하기",
   automate: "자동화",
-  research: "조사",
+  research: "정보 찾기",
 };
+
+/** 학습 단계(과정) 제목과 한 줄 설명 (오너 요청서 §4) */
+export const STEP_INFO: Record<Level, { title: string; description: string }> = {
+  beginner: { title: "입문 과정", description: "AI를 처음 사용하는 분을 위한 실습이에요." },
+  user: { title: "활용 과정", description: "AI를 나에게 맞게 설정하고 일상생활에서 활용하는 방법을 배워요." },
+  practitioner: { title: "응용 과정", description: "AI에게 일을 맡기고 시간과 노력을 줄이는 방법을 배워요." },
+  developer: { title: "심화 과정", description: "AI를 활용해 프로그램을 만들고 다른 도구와 연결하는 방법을 배워요." },
+};
+
+/** "STEP 01. 입문 과정" (순서는 COURSES 기준 1부터) */
+export function stepHeading(course: Level, index: number): string {
+  return `STEP ${String(index + 1).padStart(2, "0")}. ${STEP_INFO[course].title}`;
+}
+
+/** /practice 맨 위 문구 (오너 요청서 §2) */
+export const PRACTICE_PAGE_COPY = {
+  title: "따라 하면서 배우는 AI",
+  description: [
+    "AI에게 처음 질문하는 것부터 나만의 도구를 만드는 것까지, 하나씩 직접 따라 해 보세요.",
+    "내가 사용하는 AI와 관심 분야를 선택하면 나에게 맞는 실습 방법을 확인할 수 있어요.",
+  ],
+  planNotice: "무료 AI 서비스로도 시작할 수 있어요. 일부 실습은 유료 요금제나 추가 설정이 필요하며, 필요한 조건은 실습별로 안내해 드려요.",
+} as const;
+
+/** 이용 조건 배지 (오너 요청서 §9). 데이터에 있는 것만 보여 준다(단정 금지) */
+export const CONDITION_LABELS: Record<PracticeCondition, string> = {
+  free: "무료 이용 가능",
+  paid: "유료 요금제 필요",
+  partly_paid: "일부 유료 기능 포함",
+  pc: "PC 환경 권장",
+  setup: "추가 설정 필요",
+  api_cost: "별도 API 이용료 발생 가능",
+};
+const CONDITION_ORDER: readonly PracticeCondition[] = ["free", "partly_paid", "paid", "pc", "setup", "api_cost"];
+
+/** 심화 과정 카드에 늘 붙는 안내 */
+export const ADVANCED_COST_NOTE = "유료 AI 구독료와 API 이용료는 별개일 수 있어요.";
+
+/** 고른 앱의 이용 조건 (정해진 순서, 중복·모르는 값 제외). 없으면 빈 배열 */
+export function conditionsOf(card: Pick<PracticeCard, "appGuides">, app: PracticeApp): PracticeCondition[] {
+  const raw = card.appGuides[app]?.conditions;
+  if (!Array.isArray(raw)) return [];
+  return CONDITION_ORDER.filter((c) => raw.includes(c));
+}
+
+/** 제목 아래 설명 (없으면 얻는 것) */
+export const summaryOf = (card: Pick<PracticeCard, "summary" | "outcome">): string => card.summary?.trim() || card.outcome;
+
+/** "실습을 마치면" 결과물: 고른 분야의 result → 카드 result → 성공 기준 */
+export function resultOf(card: Pick<PracticeCard, "result" | "examples" | "success">, category: LifeCategory | null): string {
+  return (category ? card.examples[category]?.result?.trim() : undefined) || card.result?.trim() || card.success;
+}
+
+/** 메모리 · 프로젝트 · 스킬 비교 (오너 요청서 §8, 문구 그대로) */
+export const CONCEPT_COMPARE: readonly { key: "memory" | "project" | "skill"; title: string; what: string; example: string }[] = [
+  { key: "memory", title: "메모리", what: "나에 대해 기억하는 것", example: "나의 취향, 관심사, 선호하는 답변 방식" },
+  { key: "project", title: "프로젝트", what: "특정 주제를 위한 전용 작업 공간", example: "가족여행 계획방, 자녀교육 관리방" },
+  { key: "skill", title: "스킬", what: "반복해서 사용할 수 있는 일하는 방법", example: "주간 보고서 작성법, 영어 번역 규칙" },
+];
+/** 용어집 id 후보 (앞에서부터 처음 있는 것). 용어집에 없으면 링크 없이 보여 준다 */
+export const CONCEPT_TERM_CANDIDATES: Record<"memory" | "project" | "skill", readonly string[]> = {
+  memory: ["memory"],
+  project: ["project", "project-knowledge"],
+  skill: ["skills", "skill"],
+};
+export function conceptTermIds(glossaryIds: ReadonlySet<string>): Partial<Record<"memory" | "project" | "skill", string>> {
+  const out: Partial<Record<"memory" | "project" | "skill", string>> = {};
+  for (const k of Object.keys(CONCEPT_TERM_CANDIDATES) as (keyof typeof CONCEPT_TERM_CANDIDATES)[]) {
+    const id = CONCEPT_TERM_CANDIDATES[k].find((c) => glossaryIds.has(c));
+    if (id) out[k] = id;
+  }
+  return out;
+}
+
+/** 용어집 링크 (해시로 용어 탭이 열린다) */
+export const glossaryTermHref = (id: string) => `/glossary#${id}`;
 
 /** 재테크 예시에 늘 붙이는 안내 (투자 조언이 아니다) */
 export const MONEY_NOTE = "투자 판단은 본인 몫이고, AI 답은 꼭 확인하세요.";
@@ -254,9 +336,5 @@ export function filterHubCards<T extends { card: PracticeCard }>(items: readonly
 }
 
 
-// ---------------------------------------------------------------------------
-// 요금제 기준 (오너 결정: 실습은 유료 요금제 기준으로 안내한다)
-// 정의는 src/lib/practice-cards.ts 한 곳에 있다.
-// ---------------------------------------------------------------------------
-
+// 예전 "유료 요금제 기준" 문구(PLAN_BASIS)는 더 이상 화면에 쓰지 않는다. 실습별 이용 조건은 appGuides[app].conditions.
 export { PLAN_BASIS } from "./practice-cards";

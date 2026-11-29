@@ -16,10 +16,10 @@ import type { Level } from "@/types";
 
 export const metadata: Metadata = {
   title: "용어집",
-  description: "AI 강의를 듣기 전에 알아두면 좋은 용어와 3분 이론(핵심 개념)을 입문·활용·실무·심화 과정별로 쉽게 정리했습니다.",
+  description: "AI 강의를 듣기 전에 알아두면 좋은 용어와 3분 이론(핵심 개념)을 입문·활용·응용·심화 과정별로 쉽게 정리했습니다.",
 };
 
-const NAV_LABELS = { beginner: "입문", user: "활용", practitioner: "실무", developer: "심화" } as const;
+const NAV_LABELS = { beginner: "입문", user: "활용", practitioner: "응용", developer: "심화" } as const;
 
 /** 탭 안 맨 위 '과정별 바로가기' */
 function LevelShortcuts({ tab, levels }: { tab: GlossaryTab; levels: Level[] }) {
@@ -114,7 +114,7 @@ export default async function GlossaryPage({ searchParams }: { searchParams: Pro
           <p className="eyebrow text-stage-muted">Glossary</p>
           <h1 className="display mt-4 text-[clamp(36px,11vw,52px)] text-stage-fg">용어집</h1>
           <p className="mt-5 text-[17px] leading-relaxed text-stage-muted">
-            AI 강의를 듣기 전에 알아두면 좋은 용어와 3분 이론을 입문·활용·실무·심화 과정별로 정리했습니다.
+            AI 강의를 듣기 전에 알아두면 좋은 용어와 3분 이론을 입문·활용·응용·심화 과정별로 정리했습니다.
           </p>
         </div>
       </Slide>

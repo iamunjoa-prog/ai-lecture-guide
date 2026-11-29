@@ -8,7 +8,7 @@
  *
  * 진단 v4 (2026-11-28, 과정 = 수준)
  *  - 질문 7개: 수준 4개(사용 빈도 → 요청 방식 → 활용 깊이 → AI로 도구 만들기) · 분야 · 목표 · 공부 방법.
- *    수준 답은 시작할 과정(입문 · 활용 · 실무)만 정한다. 심화 과정은 실무 다음 과정으로, 과정 지도에서 연다.
+ *    수준 답은 시작할 과정(입문 · 활용 · 응용)만 정한다. 심화 과정은 응용 다음 과정으로, 과정 지도에서 연다.
  *    선택지는 "~해 봤어요" 같은 구체적인 행동이고, 위에서 아래로 갈수록 더 깊은 경험이다.
  *  - 질문마다 '용어 한 입'(hints) 1~2개: 진단하면서 용어를 하나씩 배운다.
  *  - 목표는 최대 4개 다중 선택, 고른 순서 = 우선순위. "아직 잘 모르겠어요"는 단독 선택.
@@ -61,7 +61,7 @@ export const isStudyStyle = (v: unknown): v is StudyStyle =>
 export const LEVEL_LABELS: Record<Level, string> = {
   beginner: "입문 과정",
   user: "활용 과정",
-  practitioner: "실무 과정",
+  practitioner: "응용 과정",
   developer: "심화 과정",
 };
 
@@ -184,7 +184,7 @@ export type Question = LevelQuestion | DomainQuestion | GoalQuestion | StudyQues
 export type DiagnosisAnswers = Record<string, string[] | undefined>;
 
 // ---------------------------------------------------------------------------
-// ① 수준 질문 4개 → 시작할 과정 (입문 · 활용 · 실무. 심화는 진단으로 정하지 않는다)
+// ① 수준 질문 4개 → 시작할 과정 (입문 · 활용 · 응용. 심화는 진단으로 정하지 않는다)
 // ---------------------------------------------------------------------------
 
 /**
@@ -274,16 +274,16 @@ export const LEVEL_QUESTIONS: LevelQuestion[] = [
 
 /**
  * 시작 과정 판정 (SPEC.md §1 "시작 과정 판정"). 총점 최대 15점.
- * 진단은 입문 · 활용 · 실무 중 하나만 정한다. 심화 과정(developer)은 실무 다음 과정이고,
+ * 진단은 입문 · 활용 · 응용 중 하나만 정한다. 심화 과정(developer)은 응용 다음 과정이고,
  * 과정 지도에서 언제든 열 수 있다(진단 결과로는 나오지 않는다).
  *
  *  1. practitioner : `build` 신호(AI와 도구를 만들어 봤거나 직접 코딩) 또는 `delegate` 신호 + 총점 ≥ 8
- *                    → 대화만으로는(빈도·요청·활용 최대 3+3+3 = 9점, 그리고 delegate 없음) 실무에 닿지 않는다
+ *                    → 대화만으로는(빈도·요청·활용 최대 3+3+3 = 9점, 그리고 delegate 없음) 응용에 닿지 않는다
  *  2. user         : 총점 ≥ 3
  *  3. beginner     : 그 외
  */
 export const LEVEL_THRESHOLDS = {
-  /** delegate 신호와 함께 이 점수 이상이면 실무 */
+  /** delegate 신호와 함께 이 점수 이상이면 응용 */
   practitioner: 8,
   user: 3,
 } as const;

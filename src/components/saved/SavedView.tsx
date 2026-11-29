@@ -412,7 +412,7 @@ function PracticesPanel({ state, catalog }: { state: SavedState; catalog: SavedC
     return (
       <EmptyState
         title="완료한 실습이 없어요"
-        desc="실습 카드에서 '완료했어요'를 누르면 여기에 모여요. 강의 없이 바로 해 볼 수 있어요."
+        desc="실습 카드에서 '실습 완료'를 누르면 여기에 모여요. 강의 없이 바로 해 볼 수 있어요."
         cta={{ href: "/practice", label: "실습으로 배우기" }}
       />
     );

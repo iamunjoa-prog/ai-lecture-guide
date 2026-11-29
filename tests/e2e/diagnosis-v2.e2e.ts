@@ -67,7 +67,7 @@ test.describe("용어 한 입", () => {
     await expect(page.getByText("5 / 7")).toBeVisible();
   });
 
-  test("진단은 심화 과정을 정하지 않는다: 가장 높은 답도 실무 과정에서 시작", async ({ page }) => {
+  test("진단은 심화 과정을 정하지 않는다: 가장 높은 답도 응용 과정에서 시작", async ({ page }) => {
     await answerLevelQuestionsLow(page, LEVEL_ANSWERS_HIGH);
     await page.getByRole("checkbox", { name: /^코딩/ }).click();
     await page.getByRole("button", { name: "다음", exact: true }).click();
@@ -75,7 +75,7 @@ test.describe("용어 한 입", () => {
     await submitStudy(page);
     await page.waitForURL(/\/result\?/, { timeout: 10_000 });
     expect(new URL(page.url()).searchParams.get("l")).toBe("practitioner");
-    await expect(page.getByRole("heading", { level: 1 })).toContainText("실무 과정 맞춤 로드맵");
+    await expect(page.getByRole("heading", { level: 1 })).toContainText("응용 과정 맞춤 로드맵");
   });
 });
 
@@ -145,13 +145,13 @@ test.describe("목표 다중 선택", () => {
       ko: "1",
       s: "all",
     });
-    await expect(page.getByRole("heading", { level: 1 })).toContainText("실무 과정 맞춤 로드맵");
+    await expect(page.getByRole("heading", { level: 1 })).toContainText("응용 과정 맞춤 로드맵");
     const conclusion = page.getByRole("region", { name: "진단 결론" });
     await expect(conclusion).toBeVisible();
-    await expect(conclusion).toContainText("실무 과정은 AI를 일과 생활에 꾸준히 쓰는 분을 위한 과정이에요.");
+    await expect(conclusion).toContainText("응용 과정은 AI를 일과 생활에 꾸준히 쓰는 분을 위한 과정이에요.");
     await expect(conclusion).toContainText("다음 단계는 자주 하는 일을 AI에게 맡기는 흐름을 만들어 보는 거예요.");
     // 요약은 한 줄로 접혀 있고, 누르면 칩이 펼쳐진다
-    await expect(page.getByTestId("summary-toggle")).toHaveText(/실무 과정 · 업무 자동화 · 목표 2개/);
+    await expect(page.getByTestId("summary-toggle")).toHaveText(/응용 과정 · 업무 자동화 · 목표 2개/);
     const summary = await openSummary(page);
     await expect(summary).toContainText("업무 도구로 쓰기");
     await expect(summary).toContainText("나만의 에이전트 만들기");

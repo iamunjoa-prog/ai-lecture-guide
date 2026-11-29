@@ -119,16 +119,45 @@ export interface PracticeCard {
   title: string;
   minutes: number; // 예상 소요 시간
   outcome: string; // 이 실습으로 얻는 것 (한 문장)
-  apps: PracticeApp[]; // 고를 수 있는 앱 (입문~실무: chatgpt/claude/gemini, 심화: claude_code/codex/gemini_cli)
-  appGuides: Partial<Record<PracticeApp, { path: string; available: boolean; note?: string; alternative?: string }>>; // ① 가는 길
+  apps: PracticeApp[]; // 고를 수 있는 앱 (입문~응용: chatgpt/claude/gemini, 심화: claude_code/codex/gemini_cli)
+  appGuides: Partial<
+    Record<
+      PracticeApp,
+      {
+        path: string;
+        available: boolean;
+        note?: string;
+        alternative?: string;
+        /** 이 앱에서 이 실습의 이용 조건. 확인하지 못했으면 비워 둔다(단정 금지). */
+        conditions?: PracticeCondition[];
+      }
+    >
+  >; // ① 가는 길
   steps: string[]; // 공통 진행 순서 3~5개 (①②③ 설명)
-  examples: Partial<Record<LifeCategory, { send?: string; check?: string; success?: string }>>; // 분야별 ② 보낼 말 · ③ 확인 · ✅ 성공
+  examples: Partial<Record<LifeCategory, { send?: string; check?: string; success?: string; result?: string }>>; // 분야별 ② 보낼 말 · ③ 확인 · ✅ 성공 · 실습을 마치면(선택)
   success: string; // 기본 성공 기준
   cautions: string[]; // ⚠️ 주의
   help: Partial<Record<PracticeApp, string>>; // 공식 도움말 URL
   relatedLectureIds: string[]; // 더 알고 싶다면 (선택)
   sourcesChecked: { claim: string; url: string; checked: "원문 확인" | "검색 확인" }[];
+  // ---- 실습 페이지 개선 (2026-11-29 요청서) — 모두 선택 필드, 없으면 기존 필드로 대체 ----
+  summary?: string; // 제목 바로 아래 설명 (사용 목적·활용 결과 중심)
+  result?: string; // "실습을 마치면" 결과물 (짧게)
+  learn?: string; // 1. 무엇을 배우나요?
+  prerequisites?: string[]; // 2. 시작하기 전에 무엇이 필요한가요?
+  troubleshooting?: { problem: string; fix: string }[]; // 막히기 쉬운 곳과 해결 방법
+  otherUses?: string[]; // 6. 다른 상황에도 활용해 보세요
+  termIds?: string[]; // 연결할 용어집 GlossaryTerm.id
 }
+
+/** 실습 이용 조건 배지 */
+export type PracticeCondition =
+  | "free" // 무료 이용 가능
+  | "paid" // 유료 요금제 필요
+  | "partly_paid" // 일부 유료 기능 포함
+  | "pc" // PC 환경 권장
+  | "setup" // 추가 설정 필요
+  | "api_cost"; // 별도 API 이용료 발생 가능
 
 /** 진단 결과 */
 export interface DiagnosisResult {

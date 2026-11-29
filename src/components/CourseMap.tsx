@@ -8,7 +8,7 @@ import { useCurrentCourse } from "./CurrentCourse";
 import { useSaved } from "./saved/use-saved";
 
 /**
- * 과정 지도: 입문 → 활용 → 실무 → 심화. 결과 화면 첫 탭 맨 위.
+ * 과정 지도: 입문 → 활용 → 응용 → 심화. 결과 화면 첫 탭 맨 위.
  * - 모든 과정을 언제든 열 수 있다(잠금 없음): 노드 = 같은 진단으로 `l=`만 바꾼 결과 주소
  * - 지금 과정(내 학습함 `course.current`) = '지금', 다른 과정을 열어 보는 중이면 그 과정 = '보는 중'(미리 보기, 지금 과정은 그대로)
  * - 수료한 과정 = ✓ (내 학습함 `completedCourses`), 지금 과정 다음 과정에는 추천 안내만

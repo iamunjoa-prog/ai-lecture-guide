@@ -25,7 +25,7 @@ const d: DiagnosisResult = { level: "user", domains: ["marketing"], goals: ["use
 describe("과정 = 수준", () => {
   it("네 과정, 이름, 다음 과정", () => {
     expect(COURSES).toEqual(["beginner", "user", "practitioner", "developer"]);
-    expect(COURSES.map((c) => COURSE_LABELS[c])).toEqual(["입문 과정", "활용 과정", "실무 과정", "심화 과정"]);
+    expect(COURSES.map((c) => COURSE_LABELS[c])).toEqual(["입문 과정", "활용 과정", "응용 과정", "심화 과정"]);
     expect(COURSES.map(nextCourse)).toEqual(["user", "practitioner", "developer", null]);
     expect(isCourse("developer")).toBe(true);
     expect(isCourse("expert")).toBe(false);
@@ -44,7 +44,7 @@ describe("과정 지도", () => {
     expect(map.map((n) => [n.short, n.current, n.done, n.recommended, n.href])).toEqual([
       ["입문", false, true, false, "/result?l=beginner"],
       ["활용", true, false, false, "/result?l=user"],
-      ["실무", false, false, true, "/result?l=practitioner"],
+      ["응용", false, false, true, "/result?l=practitioner"],
       ["심화", false, false, false, "/result?l=developer"],
     ]);
   });
@@ -64,7 +64,7 @@ describe("과정 지도", () => {
     expect(map.map((n) => [n.short, n.current, n.viewing, courseNodeTag(n)])).toEqual([
       ["입문", false, false, "\u00a0"],
       ["활용", true, false, "지금"],
-      ["실무", false, false, "추천"],
+      ["응용", false, false, "추천"],
       ["심화", false, true, "보는 중"],
     ]);
     expect(courseNodeName(map[1], false)).toBe("활용 과정, 지금 과정");

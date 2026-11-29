@@ -11,7 +11,7 @@ import { StarterTerms } from "@/components/StarterTerms";
 import { ResultTabs, type ResultTab } from "@/components/ResultTabs";
 import { TheorySection } from "@/components/TheorySection";
 import { PracticeCardDeck, type PracticeDeckEntry } from "@/components/PracticeCardDeck";
-import { PlanBasisBanner } from "@/components/PracticeCardView";
+import { ConceptCompare, PlanNotice } from "@/components/PracticeCardView";
 import { PrepDeck } from "@/components/PrepDeck";
 import { CourseMap } from "@/components/CourseMap";
 import { AdoptCurrentCourse, CoursePreviewNote, ResultEyebrow } from "@/components/CurrentCourse";
@@ -22,7 +22,7 @@ import { SiteHeaderBar } from "@/components/SiteHeaderBar";
 import { LectureDoneToggle, SaveToggle } from "@/components/saved/SaveToggle";
 import { RememberDiagnosis } from "@/components/saved/RememberDiagnosis";
 import { decodeDiagnosis, diagnosisHref, type SearchParamsRecord } from "@/lib/diagnosis-state";
-import { cardsForCourse, cardStepEntries, defaultCategory, practiceCardAnchorId } from "@/lib/practice-cards-ui";
+import { cardsForCourse, cardStepEntries, conceptTermIds, defaultCategory, practiceCardAnchorId } from "@/lib/practice-cards-ui";
 import { COURSE_LABELS, COURSES, courseHref, nextCourse } from "@/lib/course";
 import { indexVideos, selectSkills } from "@/lib/skills";
 import { DOMAIN_LABELS, GOAL_LABELS, STUDY_STYLE_LABELS } from "@/lib/questions";
@@ -274,6 +274,10 @@ export default async function ResultPage({ searchParams }: { searchParams: Promi
           ? { id: v.id, title: v.title, href: `#${lectureAnchorId(v.id)}` }
           : { id: v.id, title: v.title, href: v.url, external: true },
       ),
+    terms: (e.card.termIds ?? []).flatMap((id) => {
+      const t = byId[id];
+      return t ? [{ id: t.id, term: t.term }] : [];
+    }),
     next: all[i + 1] ? { id: all[i + 1].card.id, title: all[i + 1].card.title } : undefined,
   }));
   const prepLabel = prepTabLabel(style);
@@ -288,7 +292,8 @@ export default async function ResultPage({ searchParams }: { searchParams: Promi
         </>
       ) : (
         <>
-          <PlanBasisBanner advanced={course === "developer"} className="mt-5" />
+          <PlanNotice className="mt-5" />
+          {course === "user" && <ConceptCompare termIds={conceptTermIds(new Set(glossary.map((t) => t.id)))} className="mt-4" />}
           <PracticeCardDeck
             storageKey={deckKey("practice", resultHref)}
             entries={entries}
@@ -304,7 +309,7 @@ export default async function ResultPage({ searchParams }: { searchParams: Promi
         </>
       )}
       <div className="mt-8 border-t border-border pt-4">
-        <p className="text-[14px] leading-relaxed text-fg-muted">다른 과정의 실습도 생활 분야·앱별로 골라 해 볼 수 있어요.</p>
+        <p className="text-[14px] leading-relaxed text-fg-muted">다른 과정의 실습도 관심 분야·사용하는 AI별로 골라 해 볼 수 있어요.</p>
         <Link
           href={practiceHubHref}
           className="mt-1 inline-flex min-h-11 items-center gap-1.5 rounded-full text-[15px] font-semibold text-accent-ink"

@@ -1,7 +1,7 @@
 /**
  * 실습 2.0 카드 (과정별 실습). 순수 함수만 있고 I/O는 없다. 데이터는 `data/practice-cards.json`.
  *
- * - 과정 = Level. 입문(beginner)·활용(user)·실무(practitioner)는 4장, 심화(developer)는 3장 (모두 15장).
+ * - 과정 = Level. 입문(beginner)·활용(user)·응용(practitioner)는 4장, 심화(developer)는 3장 (모두 15장).
  * - order는 과정 안 순서(1~4)이고 로드맵 단계와 맞춘다: order 1 → 1단계, 2 → 2단계, 3·4 → 3단계.
  * - appGuides[app].available
  *     true  = 개인이 쓸 수 있는 기능 (유료 전용이면 note에 적는다)
@@ -44,15 +44,14 @@ export const COURSE_APPS: Record<Level, PracticeApp[]> = {
 
 /** 재테크 예시에 늘 붙는 문구 */
 /**
- * 실습 안내 기준 (오너 결정, 2026-11-28): 유료 요금제 기준으로 안내한다.
+ * 실습 안내 기준 (2026-11-29 요청서): 전체를 유료 기준으로 안내하지 않고, 실습별·AI별 이용 조건(appGuides[app].conditions)으로 안내한다.
  * 무료 요금제 제한은 각 앱 메모(note)에 덧붙여 적는다.
  */
 export const PLAN_BASIS = {
-  label: "유료 요금제 기준",
+  label: "요금제 안내",
   detail:
-    "이 실습은 유료 요금제(ChatGPT Plus · Claude Pro · Google AI Pro) 기준으로 안내해요. 무료 요금제에서는 일부 기능이 없거나 횟수·길이가 제한될 수 있어요.",
-  advanced:
-    "심화 과정은 앱 구독과 별도로 API 사용료가 들 수 있어요. 시작 전에 사용 한도(지출 한도)를 꼭 정해 두세요.",
+    "무료 AI 서비스로도 시작할 수 있어요. 일부 실습은 유료 요금제나 추가 설정이 필요하며, 필요한 조건은 실습별로 안내해 드려요.",
+  advanced: "유료 AI 구독료와 API 이용료는 별개일 수 있어요.",
 } as const;
 
 export const MONEY_DISCLAIMER = "투자 판단은 본인 몫이고 AI 답은 꼭 확인하세요";

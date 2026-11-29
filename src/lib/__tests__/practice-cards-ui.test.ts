@@ -3,7 +3,17 @@ import cardsJson from "../../../data/practice-cards.json";
 import fixtureJson from "../__fixtures__/practice-cards.sample.json";
 import videosJson from "../../../data/videos.json";
 import {
+  APP_GROUPS,
   APP_LABELS,
+  conceptTermIds,
+  conditionsOf,
+  CONDITION_LABELS,
+  glossaryTermHref,
+  PRACTICE_APPS,
+  resultOf,
+  stepHeading,
+  STEP_INFO,
+  summaryOf,
   cardMetaLine,
   cardsForCourse,
   cardStepEntries,
@@ -139,7 +149,7 @@ describe("고르기", () => {
       ["b", 3, "한 단계 더"],
       ["c", 3, "한 단계 더"],
     ]);
-    expect(cardMetaLine(card({ kind: "try", minutes: 7 }), "입문 과정")).toBe("입문 과정 · 써보기 · 약 7분");
+    expect(cardMetaLine(card({ kind: "try", minutes: 7 }), "입문 과정")).toBe("입문 과정 · 직접 써보기 · 약 7분");
     expect(practiceCardAnchorId("first-chat")).toBe("pcard-first-chat");
   });
   it("라벨: 앱 6개 · 생활 분야 7개", () => {
@@ -177,5 +187,51 @@ describe("/practice 실습 모음 필터", () => {
     expect(filterHubCards(items, { course: "developer", category: "all", app: "all" }).map((i) => i.card.id)).toEqual(["b"]);
     expect(filterHubCards(items, { course: "all", category: "kids", app: "all" }).map((i) => i.card.id)).toEqual(["a"]);
     expect(filterHubCards(items, { course: "all", category: "all", app: "codex" }).map((i) => i.card.id)).toEqual(["b"]);
+  });
+});
+
+describe("실습 페이지 개선 도우미", () => {
+  it("이용 조건: 고른 앱의 값만 정해진 순서로, 없으면 빈 배열 (단정하지 않는다)", () => {
+    const c = card({ appGuides: { chatgpt: { path: "p", available: true, conditions: ["api_cost", "free", "free", "pc"] }, claude: { path: "p", available: true } } });
+    expect(conditionsOf(c, "chatgpt")).toEqual(["free", "pc", "api_cost"]);
+    expect(conditionsOf(c, "claude")).toEqual([]);
+    expect(conditionsOf(c, "gemini")).toEqual([]);
+    expect(Object.keys(CONDITION_LABELS)).toHaveLength(6);
+    expect(CONDITION_LABELS.partly_paid).toBe("일부 유료 기능 포함");
+  });
+
+  it("제목 아래 설명 · 실습을 마치면: 새 필드 → 분야별 result → 예전 필드 순으로 대체", () => {
+    expect(summaryOf(card({ outcome: "예전" }))).toBe("예전");
+    expect(summaryOf(card({ outcome: "예전", summary: "새 설명" }))).toBe("새 설명");
+    const base = card({ success: "성공 기준", examples: { work: { send: "a", result: "업무용 결과" }, family: { send: "b" } } });
+    expect(resultOf(base, "work")).toBe("업무용 결과");
+    expect(resultOf(base, "family")).toBe("성공 기준");
+    expect(resultOf({ ...base, result: "공통 결과" }, "family")).toBe("공통 결과");
+    expect(resultOf({ ...base, result: "공통 결과" }, null)).toBe("공통 결과");
+  });
+
+  it("학습 단계 제목: STEP 01~04, 응용 과정", () => {
+    expect(COURSES.map((c, i) => stepHeading(c, i))).toEqual(["STEP 01. 입문 과정", "STEP 02. 활용 과정", "STEP 03. 응용 과정", "STEP 04. 심화 과정"]);
+    expect(STEP_INFO.practitioner.description).toBe("AI에게 일을 맡기고 시간과 노력을 줄이는 방법을 배워요.");
+  });
+
+  it("AI 서비스 묶음: 일반 3 + 개발 3, 빠진 도구 없음", () => {
+    expect(APP_GROUPS.map((g) => g.apps)).toEqual([["chatgpt", "claude", "gemini"], ["claude_code", "codex", "gemini_cli"]]);
+    expect(APP_GROUPS.flatMap((g) => g.apps).sort()).toEqual([...PRACTICE_APPS].sort());
+  });
+
+  it("메모리·프로젝트·스킬 용어 링크: 용어집에 있는 id만", () => {
+    expect(conceptTermIds(new Set(["skills", "project-knowledge", "prompt"]))).toEqual({ project: "project-knowledge", skill: "skills" });
+    expect(conceptTermIds(new Set(["memory", "project", "skills"]))).toEqual({ memory: "memory", project: "project", skill: "skills" });
+    expect(glossaryTermHref("mcp")).toBe("/glossary#mcp");
+  });
+
+  it("데이터의 termIds는 용어집에 있고 conditions·result는 올바른 값", async () => {
+    const glossary = (await import("../../../data/glossary.json")).default as { id: string }[];
+    const ids = new Set(glossary.map((t) => t.id));
+    for (const c of cards) {
+      for (const id of c.termIds ?? []) expect(ids.has(id), `${c.id}/${id}`).toBe(true);
+      for (const [a, g] of Object.entries(c.appGuides)) for (const k of g?.conditions ?? []) expect(Object.keys(CONDITION_LABELS), `${c.id}/${a}`).toContain(k);
+    }
   });
 });

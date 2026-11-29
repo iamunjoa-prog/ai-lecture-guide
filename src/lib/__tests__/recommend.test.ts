@@ -84,7 +84,7 @@ describe("buildRoadmap — 수준별 단계", () => {
     r.steps[2].items.forEach((i) => expect(i.video.levels).toContain("practitioner"));
   });
 
-  it("실무자: 세 단계, 기초에는 practitioner 강의 없음", () => {
+  it("응용 과정 학습자: 세 단계, 기초에는 practitioner 강의 없음", () => {
     const r = buildRoadmap(d("practitioner"), videos, instructors);
     checkInvariants(r);
     expect(labels(r)).toEqual([STEP_LABELS.foundation, STEP_LABELS.practice, STEP_LABELS.next]);
@@ -199,7 +199,7 @@ describe("추천 사유", () => {
   it("분야 여러 개는 조사까지 맞춰 잇는다", () => {
     const v = videos.find((x) => x.id === "P2")!;
     const r = buildReason(diag({ level: "practitioner", domains: ["marketing", "data"] }), v);
-    expect(r.startsWith("마케팅·콘텐츠와 데이터 분석에 AI를 적용하려는 실무 과정 학습자에게")).toBe(true);
+    expect(r.startsWith("마케팅·콘텐츠와 데이터 분석에 AI를 적용하려는 응용 과정 학습자에게")).toBe(true);
   });
   it("분야가 안 맞고 목표만 맞으면 목표 문장", () => {
     const v = videos.find((x) => x.id === "U2")!;
@@ -226,17 +226,17 @@ describe("추천 사유", () => {
     expect(buildReason(diag(), v, "foundation")).toContain("기초를 탄탄히");
     expect(buildReason(diag({ level: "beginner" }), videos.find((x) => x.id === "P2")!, "next")).toContain("한 단계 더 성장");
   });
-  it("수준은 과정 이름으로 부른다 (입문자·활용자·실무자·개발자 대신 '{과정} 학습자')", () => {
+  it("수준은 과정 이름으로 부른다 (입문자·활용자·응용자·개발자 대신 '{과정} 학습자')", () => {
     const real = realVideos as unknown as Video[];
     for (const level of ["beginner", "user", "practitioner", "developer"] as const) {
       for (const step of ["foundation", "practice", "next"] as const) {
         for (const v of real) {
           const r = buildReason(diag({ level, domains: ["marketing"], goals: ["use_tools", "understand"] }), v, step);
-          expect(r, `${level}/${step}/${v.id}`).not.toMatch(/입문자|활용자|실무자|(?<!비)개발자/);
+          expect(r, `${level}/${step}/${v.id}`).not.toMatch(/입문자|활용자|실무자|응용자|(?<!비)개발자/);
         }
       }
     }
-    expect(buildReason(diag({ level: "practitioner" }), videos.find((x) => x.id === "B1")!, "foundation")).toContain("실무 과정 학습자가 기초를");
+    expect(buildReason(diag({ level: "practitioner" }), videos.find((x) => x.id === "B1")!, "foundation")).toContain("응용 과정 학습자가 기초를");
     expect(buildReason(diag({ level: "developer" }), videos.find((x) => x.id === "U1")!)).toContain("심화 과정 학습자에게");
   });
   it("josa", () => {

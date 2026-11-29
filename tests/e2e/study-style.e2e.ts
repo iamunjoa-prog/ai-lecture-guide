@@ -85,7 +85,7 @@ test.describe("공부 방법별 결과 탭", () => {
     const first = deck.getByTestId("deck-card").first();
     await expect(first).toBeVisible();
     await expect(first).toContainText("1단계 · 기초 다지기");
-    await expect(panel.getByTestId("journey-hint")).toContainText("완료했어요");
+    await expect(panel.getByTestId("journey-hint")).toContainText("실습 완료");
     // 다른 카드로 옮긴 뒤 여정의 '이 단계 실습 보기'를 누르면 1단계 첫 카드로 돌아온다
     await expect(page.getByTestId("result-tabs")).toHaveAttribute("data-ready", "");
     await deck.getByTestId("deck-next").click();

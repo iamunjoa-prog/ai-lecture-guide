@@ -1,9 +1,9 @@
 /**
  * 과정(course) = 수준(Level). 순수 함수만 있고 I/O는 없다 (SPEC.md §1 "과정").
  *
- *   입문 과정(beginner) → 활용 과정(user) → 실무 과정(practitioner) → 심화 과정(developer)
+ *   입문 과정(beginner) → 활용 과정(user) → 응용 과정(practitioner) → 심화 과정(developer)
  *
- *  - 진단은 시작 과정만 정한다(입문 · 활용 · 실무, questions.ts `STARTING_LEVELS`). 심화는 진단으로 나오지 않는다.
+ *  - 진단은 시작 과정만 정한다(입문 · 활용 · 응용, questions.ts `STARTING_LEVELS`). 심화는 진단으로 나오지 않는다.
  *  - 과정 지도: 네 과정을 모두 늘 열 수 있다(잠금 없음). 같은 분야·목표·공부 방법·언어로 `l=`만 바꾼 결과 주소.
  *    내 학습함의 지금 과정(`course.current`)이 '지금', 지금 과정이 아닌 과정을 열면 그 과정은 '보는 중'(미리 보기),
  *    수료한 과정은 ✓, 지금 과정 바로 다음 과정에는 "지금 과정을 마치면 추천해요"(지금 과정을 마쳤으면 "다음으로 추천해요")만 붙인다.
@@ -22,7 +22,7 @@ export const COURSES: readonly Level[] = LEVELS;
 export const COURSE_LABELS: Record<Level, string> = {
   beginner: "입문 과정",
   user: "활용 과정",
-  practitioner: "실무 과정",
+  practitioner: "응용 과정",
   developer: "심화 과정",
 };
 
@@ -30,7 +30,7 @@ export const COURSE_LABELS: Record<Level, string> = {
 export const COURSE_SHORT_LABELS: Record<Level, string> = {
   beginner: "입문",
   user: "활용",
-  practitioner: "실무",
+  practitioner: "응용",
   developer: "심화",
 };
 

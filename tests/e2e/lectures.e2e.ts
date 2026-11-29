@@ -60,7 +60,7 @@ test.describe("랜딩 새 문구", () => {
 
   for (const [i, url, h1] of [
     [0, /\/lectures$/, "강의 모음"],
-    [1, /\/practice$/, "실습 모음"],
+    [1, /\/practice$/, "따라 하면서 배우는 AI"],
     [2, /\/glossary$/, "용어집"],
   ] as const) {
     test(`세 갈래 카드 ${i + 1}을 누르면 ${url.source}로 간다`, async ({ page }) => {
@@ -204,7 +204,7 @@ for (const scheme of ["light", "dark"] as const) {
     });
     test("/lectures 필터 선택 · 카드 펼침", async ({ page }) => {
       await page.goto("/lectures");
-      await radio(page, "과정", "실무").click();
+      await radio(page, "과정", "응용").click();
       await radio(page, "언어", "한국어로 들을 수 있는 강의").click();
       await page.getByTestId("lecture-item").first().getByRole("button", { name: "자세히 보기" }).click();
       await page.waitForTimeout(800);

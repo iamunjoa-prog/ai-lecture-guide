@@ -14,7 +14,7 @@ export interface SkillsBrowserItem {
   terms: { id: string; term: string }[];
 }
 
-/** /skills: 과정 필터(전체 · 활용 · 실무 · 심화, 주소 `?l=`와 맞춤) + 스킬 목록 */
+/** /skills: 과정 필터(전체 · 활용 · 응용 · 심화, 주소 `?l=`와 맞춤) + 스킬 목록 */
 export function SkillsBrowser({ items, initial }: { items: SkillsBrowserItem[]; initial: SkillFilter }) {
   const [filter, setFilter] = useState<SkillFilter>(initial);
   const refs = useRef<(HTMLButtonElement | null)[]>([]);

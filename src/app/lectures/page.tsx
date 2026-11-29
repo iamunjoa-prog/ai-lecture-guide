@@ -10,7 +10,7 @@ import { parseLectureFilter } from "@/lib/lectures-browse";
 
 export const metadata: Metadata = {
   title: "강의 모음",
-  description: "AI 창업자 · 연구자 · 교수 · AI 기업 공식 채널의 엄선된 유튜브 강의를 입문 · 활용 · 실무 · 심화 과정별로 둘러보세요.",
+  description: "AI 창업자 · 연구자 · 교수 · AI 기업 공식 채널의 엄선된 유튜브 강의를 입문 · 활용 · 응용 · 심화 과정별로 둘러보세요.",
 };
 
 export default async function LecturesPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {

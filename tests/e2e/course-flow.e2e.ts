@@ -44,11 +44,11 @@ test.describe("과정 지도", () => {
     await expect(map).toBeVisible();
     const nodes = map.getByTestId("course-node");
     await expect(nodes).toHaveCount(4);
-    await expect(nodes).toHaveText([/입문/, /활용/, /실무/, /심화/]);
+    await expect(nodes).toHaveText([/입문/, /활용/, /응용/, /심화/]);
     await expect(nodes.nth(1)).toHaveAttribute("aria-current", "page");
     await expect(nodes.nth(1)).toHaveAccessibleName("활용 과정, 지금 과정");
-    await expect(nodes.nth(2)).toHaveAccessibleName("실무 과정, 지금 과정을 마치면 추천해요");
-    await expect(page.getByTestId("course-map-hint")).toContainText("실무 과정 · 지금 과정을 마치면 추천해요");
+    await expect(nodes.nth(2)).toHaveAccessibleName("응용 과정, 지금 과정을 마치면 추천해요");
+    await expect(page.getByTestId("course-map-hint")).toContainText("응용 과정 · 지금 과정을 마치면 추천해요");
     // 처음 연 결과(지금 과정 없음) → 이 과정이 지금 과정
     await expect.poll(async () => (await savedState(page)).course?.current).toBe("user");
     await expect(page.getByTestId("course-preview")).toHaveCount(0);
@@ -88,10 +88,10 @@ test.describe("과정 지도", () => {
     await page.getByTestId("course-preview-switch").click();
     await expect.poll(async () => (await savedState(page)).course?.current).toBe("practitioner");
     await expect(page.getByTestId("course-preview")).toHaveCount(0);
-    await expect(page.getByTestId("course-node").nth(2)).toHaveAccessibleName(/^실무 과정, 지금 과정/);
+    await expect(page.getByTestId("course-node").nth(2)).toHaveAccessibleName(/^응용 과정, 지금 과정/);
     // 내 학습함도 새 지금 과정
     await page.goto("/saved");
-    await expect(page.getByTestId("saved-courses")).toContainText("지금 과정 · 실무 과정");
+    await expect(page.getByTestId("saved-courses")).toContainText("지금 과정 · 응용 과정");
   });
 
   test("방금 마친 진단의 결과는 저장된 지금 과정과 달라도 진단이 정한 과정을 지금 과정으로", async ({ page }) => {
@@ -226,7 +226,7 @@ test.describe("느슨한 수료 규칙 → 수료 카드", () => {
 
   test("수료 기록이 없으면 빈 안내", async ({ page }) => {
     await page.goto("/complete?c=practitioner");
-    await expect(page.getByTestId("completion-empty")).toContainText("아직 실무 과정 수료 기록이 없어요");
+    await expect(page.getByTestId("completion-empty")).toContainText("아직 응용 과정 수료 기록이 없어요");
   });
 });
 
@@ -249,7 +249,7 @@ test.describe("좁은 화면 · 320px", () => {
 for (const scheme of ["light", "dark"] as const) {
   test.describe(`axe · ${scheme} · 과정 흐름`, () => {
     test.use({ colorScheme: scheme });
-    test("과정 지도(수료 표시) · 수료 카드 · 실습 카드(안 되는 앱 · 요금제 자세히)", async ({ page }) => {
+    test("과정 지도(수료 표시) · 수료 카드 · 실습 카드(심화)", async ({ page }) => {
       await seedBeginnerComplete(page);
       await page.waitForTimeout(600);
       await axeCheck(page, `과정 지도/${scheme}`);
@@ -259,7 +259,7 @@ for (const scheme of ["light", "dark"] as const) {
       await axeCheck(page, `수료 카드/${scheme}`);
       await page.goto(`/result?l=developer&${Q}#practice`);
       const cur = page.getByTestId("result-panel-practice").locator('[data-testid="deck-card"]:not([hidden])');
-      await cur.getByTestId("plan-basis").locator("summary").click();
+      await expect(cur).toBeVisible();
       await page.waitForTimeout(600);
       await axeCheck(page, `심화 실습 카드/${scheme}`);
     });

@@ -208,7 +208,7 @@ describe("selectSkills", () => {
     expect(ids(diag("user", ["build_agents", "build_products"]))).not.toContain("coding-agents");
     // 개발자 + 제품 만들기 + 코딩 → 코딩 에이전트 포함
     expect(ids(diag("developer", ["build_products"], ["coding"]))).toContain("coding-agents");
-    // 실무자 + 에이전트 + 다중 목표
+    // 응용 과정 학습자 + 에이전트 + 다중 목표
     const multi = ids(diag("practitioner", ["build_agents", "build_products"], ["coding"]));
     expect(multi).toContain("agent-design");
     expect(multi).toContain("context-engineering");
