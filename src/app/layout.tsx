@@ -4,7 +4,7 @@ import { Analytics } from "@vercel/analytics/next";
 import "pretendard/dist/web/variable/pretendardvariable-dynamic-subset.css";
 import "./globals.css";
 import { ToastRegion } from "@/components/saved/toast";
-import { getSiteUrl, OG_ALT, SITE_DESCRIPTION, SITE_NAME, SITE_TITLE } from "@/lib/site";
+import { getSiteUrl, OG_ALT, OG_IMAGE_PATH, SITE_DESCRIPTION, SITE_NAME, SITE_TITLE } from "@/lib/site";
 
 export const metadata: Metadata = {
   metadataBase: new URL(getSiteUrl()),
@@ -21,13 +21,13 @@ export const metadata: Metadata = {
     title: SITE_TITLE,
     description: SITE_DESCRIPTION,
     url: "/",
-    images: [{ url: "/og.png", width: 1200, height: 630, alt: OG_ALT }],
+    images: [{ url: OG_IMAGE_PATH, width: 1200, height: 630, alt: OG_ALT }],
   },
   twitter: {
     card: "summary_large_image",
     title: SITE_TITLE,
     description: SITE_DESCRIPTION,
-    images: [{ url: "/og.png", alt: OG_ALT }],
+    images: [{ url: OG_IMAGE_PATH, alt: OG_ALT }],
   },
 };
 

@@ -13,7 +13,12 @@ export const SITE_TITLE = "AIGU | AI 학습 가이드";
 export const SITE_TAGLINE = "AI, 나에게 맞는 방식으로 배우세요.";
 export const SITE_DESCRIPTION =
   "AI 전문가의 엄선된 강의부터 직접 따라 하는 실습, 쉽게 풀어 쓴 AI 용어까지. 나의 수준과 목표에 맞춰 원하는 방식으로 시작하세요.";
-export const OG_ALT = "AIGU | AI 학습 가이드 — AI를 만든 사람에게 직접 배우세요. 검증된 유튜브 AI 강의를 수준·목표별로 선별합니다";
+export const OG_ALT = "AIGU | AI 학습 가이드. AI, 나에게 맞는 방식으로 배우세요.";
+/**
+ * 공유 미리보기 이미지 경로. 메신저(카카오톡 등)는 이미지 주소로 미리보기를 캐시하므로,
+ * 이미지를 바꿀 때는 파일 이름을 바꿔야 새 이미지가 보인다. (/og.png는 예전 링크용 사본)
+ */
+export const OG_IMAGE_PATH = "/og-aigu.png";
 
 export const DEFAULT_SITE_URL = "https://ai-lecture-guide.vercel.app";
 

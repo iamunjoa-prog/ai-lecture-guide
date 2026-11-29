@@ -109,10 +109,10 @@ test.describe("공유·런칭 메타데이터", () => {
     await page.goto("/");
     await expect(page.locator("html")).toHaveAttribute("lang", "ko");
     const og = await page.locator('meta[property="og:image"]').getAttribute("content");
-    expect(og).toMatch(/^https?:\/\/[^/]+\/og\.png$/);
-    await expect(page.locator('meta[property="og:image:alt"]')).toHaveCount(1);
+    expect(og).toMatch(/^https?:\/\/[^/]+\/og-aigu\.png$/);
+    await expect(page.locator('meta[property="og:image:alt"]')).toHaveAttribute("content", "AIGU | AI 학습 가이드. AI, 나에게 맞는 방식으로 배우세요.");
     await expect(page.locator('meta[name="twitter:card"]')).toHaveAttribute("content", "summary_large_image");
-    await expect(page.locator('meta[name="twitter:image"]')).toHaveAttribute("content", /^https?:\/\/.+\/og\.png$/);
+    await expect(page.locator('meta[name="twitter:image"]')).toHaveAttribute("content", /^https?:\/\/.+\/og-aigu\.png$/);
     await expect(page.locator('link[rel="manifest"]')).toHaveCount(1);
     await expect(page.locator('link[rel="icon"]').first()).toHaveAttribute("href", /icon/);
     await expect(page.locator('link[rel="apple-touch-icon"]')).toHaveCount(1);
@@ -126,7 +126,7 @@ test.describe("공유·런칭 메타데이터", () => {
   });
 
   test("정적 파일이 200으로 내려온다 (og.png, manifest, robots, sitemap, 아이콘)", async ({ request }) => {
-    for (const path of ["/og.png", "/manifest.webmanifest", "/robots.txt", "/sitemap.xml", "/icon.svg", "/apple-icon.png"]) {
+    for (const path of ["/og-aigu.png", "/og.png", "/manifest.webmanifest", "/robots.txt", "/sitemap.xml", "/icon.svg", "/apple-icon.png"]) {
       const res = await request.get(path);
       expect(res.status(), path).toBe(200);
     }

@@ -12,7 +12,11 @@ import { chromium } from "playwright-core";
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const template = pathToFileURL(path.join(root, "scripts", "og-template.html")).href;
 
-const targets = [{ mode: "og", width: 1200, height: 630, out: path.join(root, "public", "og.png") }] as const;
+// og-aigu.png가 공유 미리보기에 쓰이는 파일(src/lib/site.ts OG_IMAGE_PATH). og.png는 예전 링크용 사본.
+const targets = [
+  { mode: "og", width: 1200, height: 630, out: path.join(root, "public", "og-aigu.png") },
+  { mode: "og", width: 1200, height: 630, out: path.join(root, "public", "og.png") },
+] as const;
 
 async function main() {
   const font = path.join(root, "node_modules/pretendard/dist/web/variable/woff2/PretendardVariable.woff2");
