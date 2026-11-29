@@ -1,4 +1,4 @@
-# AI 강의 길잡이
+# AIGU (에이구) — AI 학습 가이드
 
 AI를 배우고 싶지만 어떤 강의부터 들어야 할지 모르는 사람을 위한 서비스입니다.
 9개 질문(수준 6 · 분야 · 목표(여러 개) · 한국어 선호)에 답하면, **AI를 만든 사람들(창업자·핵심 연구자·대학 교수·AI 기업 공식 채널)의 검증된 유튜브 강의**를 기초 → 실전 → 한 단계 더 순서의 로드맵으로 정리해 줍니다.
@@ -32,7 +32,8 @@ npm run dev      # http://localhost:3000
 | `npm run e2e` | Playwright E2E + 접근성(axe). 프로덕션 빌드를 띄워 모바일 화면(390px)으로 검사합니다. 이미 빌드했다면 `E2E_SKIP_BUILD=1`, 포트는 `E2E_PORT`(기본 3500) |
 | `npm run check-links` | 데이터 스키마 점검 + 모든 유튜브 링크를 oEmbed로 확인(네트워크 필요). 네트워크 없이 스키마만: `npm run check-links -- --schema-only` |
 | `npm run report` | 여러 진단 유형(수준 × 목표 × 분야)별 로드맵과 품질 경고를 출력. 예: `npm run report -- --level user --goal understand --domains none --summary` |
-| `npm run og` | 공유용 이미지 `public/og.png`와 앱 아이콘 `src/app/apple-icon.png`를 다시 만듭니다(아래 "공유 이미지" 참고) |
+| `npm run og` | 공유용 이미지 `public/og.png`를 다시 만듭니다(아래 "공유 이미지·아이콘" 참고) |
+| `npm run icons` | 앱 아이콘 PNG(`src/app/apple-icon.png` 180, `public/icons/icon-192.png`·`icon-512.png`)를 `src/app/icon.svg`에서 다시 만듭니다 |
 
 ## 데이터 파일과 강의 추가하기
 
@@ -74,7 +75,7 @@ npm run dev      # http://localhost:3000
 
 ## 공유 이미지·아이콘
 
-`npm run og`는 `scripts/og-template.html`을 Playwright(Chromium)로 캡처해 `public/og.png`(1200×630)와 `src/app/apple-icon.png`(180×180)를 만듭니다. 폰트는 `node_modules/pretendard`의 파일을 직접 읽으므로 인터넷이 필요 없습니다. 문구나 색을 바꾸려면 템플릿을 고치고 다시 실행하세요. Chromium이 없으면 `npx playwright install chromium`을 먼저 실행합니다.
+`npm run og`는 `scripts/og-template.html`을 Playwright(Chromium)로 캡처해 `public/og.png`(1200×630)를 만들고, `npm run icons`는 기호 `src/app/icon.svg`에서 앱 아이콘 PNG를 만듭니다(sharp). 로고 원본 SVG는 `public/brand/`에 있습니다. 폰트는 `node_modules/pretendard`의 파일을 직접 읽으므로 인터넷이 필요 없습니다. 문구나 색을 바꾸려면 템플릿을 고치고 다시 실행하세요. Chromium이 없으면 `npx playwright install chromium`을 먼저 실행합니다.
 
 폰트(Pretendard)는 npm 패키지로 설치해 **사이트에서 직접 제공**합니다. 외부 CDN을 쓰지 않으며, 글자 범위별로 쪼개진 파일을 화면에 필요한 만큼만 받습니다.
 
@@ -170,8 +171,8 @@ src/app/          페이지(/, /diagnosis, /result, /glossary, /theory, /skills,
 src/components/   화면 컴포넌트 (ui/ 는 디자인 시스템 부품)
 src/lib/          질문지·진단 URL 변환·추천 알고리즘·용어 선택·실습·스킬·내 학습함 저장(saved.ts) (순수 함수 + 단위 테스트)
 data/             강사·강의·용어 JSON
-scripts/          링크 점검, 로드맵 리포트, OG 이미지 생성
+scripts/          링크 점검, 로드맵 리포트, OG 이미지·아이콘 생성
 tests/e2e/        Playwright E2E·접근성
 ```
 
-디자인은 "키노트 하이브리드"입니다. 어두운 무대 슬라이드와 흰 본문, 포인트 컬러 오렌지(`#ff6a1a`)를 쓰고 이모지는 쓰지 않습니다.
+디자인은 AIGU 브랜드(종이색 본문, 딥 그린 주 버튼과 어두운 그린 무대, 마리골드 포인트 하나)를 따르고 이모지는 쓰지 않습니다. 이름·로고·색 규칙은 SPEC.md "브랜드 (AIGU)"에 있습니다.

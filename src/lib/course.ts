@@ -154,7 +154,7 @@ export function completionSummaryLine(c: { lectures: number; practices: number; 
 
 /** 공유 문구 */
 export function completionShareText(course: Level): string {
-  return `AI 강의 길잡이에서 ${COURSE_LABELS[course]}을 마쳤어요.`;
+  return `AIGU에서 ${COURSE_LABELS[course]}을 마쳤어요.`;
 }
 
 /** 수료 화면 주소 */

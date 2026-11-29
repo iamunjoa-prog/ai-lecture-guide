@@ -1,4 +1,4 @@
-# AI 강의 길잡이 — 제품 명세 (Phase 0)
+# AIGU (에이구) — 제품 명세 (Phase 0)
 
 AI를 배우고 싶지만 어떤 강의를 들어야 할지 모르는 사람에게,
 **짧은 진단(수준·분야·목표)** 후 **검증된 강사의 유튜브 강의**를 로드맵으로 추천한다.
@@ -17,7 +17,7 @@ AI를 배우고 싶지만 어떤 강의를 들어야 할지 모르는 사람에�
 - 단계 공통 틀(`StepShell`): 위에 붙는 **단계 표시줄** `① 용어 ─ ② 강의 ─ ③ 실습 ─ ④ 스킬 ─ 정리`(입문은 3단계 + 정리, `nav aria-label="학습 단계"` · 지금 단계 `aria-current="step"` · 누르면 바로 이동, 잠금 없음, 320px에서도 한 줄) → 작은 머리줄(과정 이름 + `결과로 돌아가기`, 미리 보는 과정이면 안내) → 머리말과 부제 → 내용 → 맨 아래 `[← 이전]` `[다음: … →]` + 안내 한 줄(따라다니지 않는 보통 줄)
 - 마지막으로 본 단계 기억과 과정 수료 기록(`CourseCompletionRecorder`)은 모든 단계 쪽에서 돈다 (마지막 실습을 마친 쪽에서도 바로 수료가 기록된다)
 - **예전 `/result?…#해시` 링크**는 하이드레이션 뒤 클라이언트에서 새 쪽으로 옮긴다(`LegacyHashRedirect`, 순수 규칙 `legacyRedirect`; 쿼리·앵커 유지, 그동안 결과 요약이 보인다): `#lectures`·`#roadmap` → 강의, `#practice` → 실습, `#prep` → 용어, `#skills` → 스킬(입문은 실습), `#lecture-<id>`·`#step-<n>` → 강의의 그 카드·단계, `#mission-<id>`·`#pcard-<id>`·`#practice-group-<n>` → 실습, `#theory-<id>`·`#term-<id>` → 용어
-- `/result`와 `/learn/*`는 모두 noindex(robots.txt `Disallow: /result, /learn`, 사이트맵 제외). 쪽 제목은 "기본 용어 익히기 · AI 강의 길잡이" 등
+- `/result`와 `/learn/*`는 모두 noindex(robots.txt `Disallow: /result, /learn`, 사이트맵 제외). 쪽 제목은 "기본 용어 익히기 | AIGU" 등
 - 용어집 `from=`(돌아가기) 허용 경로에 `/learn`이 들어간다 (`return-path.ts`)
 
 
@@ -201,3 +201,43 @@ Next.js 15 (App Router) · TypeScript · Tailwind CSS · 정적 JSON · Vercel �
 
 ## 7. 범위 밖 (2차 버전)
 Claude API로 맞춤형 추천 사유 생성 · 로그인·기기 간 동기화/streak · 유료 강의
+
+## 8. 브랜드 (AIGU)
+
+2026-11-29 오너 결정으로 서비스 이름을 "AI 강의 길잡이"에서 **AIGU(에이구)**로 바꿨다. 구조·경로·기능·문구는 그대로이고 이름·로고·색만 바뀐 시각 개편이다. 저장소·패키지 이름과 주소(`ai-lecture-guide`)는 그대로 둔다.
+
+### 이름 규칙
+- 로고 그림에서는 소문자 `aigu`(직접 그린 SVG). 문장·공식 글에서는 `AIGU`, 한글은 `에이구`
+- 사이트 제목 `AIGU | AI 학습 가이드`, 쪽 제목 틀 `%s | AIGU` (예: `진단 결과 | AIGU`). 매니페스트 name · short_name은 `AIGU`
+- 이름 뒤에 느낌표를 붙이지 않는다
+
+### 로고 사용
+- 컴포넌트: `src/components/brand/AiguLogo.tsx` (`height`, `tone: default | inverse | mono`). 높이 32px 미만에서는 획을 7 → 8로 굵게 한다
+- 최소 높이 20px. 둘레 여백은 마리골드 획의 높이(로고 높이의 약 1/8) 이상
+- 다시 칠하거나 회전·기울이기·그림자·그라데이션 같은 효과를 넣지 않는다. 어두운 면에서는 `inverse`, 한 가지 색만 쓸 수 있으면 `mono`
+- 헤더: 로고 높이 28px(모바일 26px), 링크 이름 "AIGU 홈". 바닥글(랜딩): 로고 + "AIGU | AI 학습 가이드"
+- 마리골드는 어두운 무대 위 대표 CTA 한 곳과 로고 획에만 쓴다. 나머지 주 버튼은 딥 그린(`--ink`)
+
+### 색 토큰 (`src/app/globals.css`, 이름은 이전과 같음)
+| 토큰 | 라이트 | 다크 |
+|---|---|---|
+| `--bg` / `--surface` / `--surface-2` | #FAF8F4 / #FFFFFF / #F3EFE7 | #0F1513 / #18201D / #18201D |
+| `--surface-raised` / `--surface-sunken` | #FFFFFF / #ECE6DB | #212B27 / #212B27 |
+| `--border` / `--border-strong` | #E6E1D8 / #D6D0C4 | #2C3833 / #3A4842 |
+| `--fg` / `--fg-muted` / `--fg-subtle` | #1B1F1D / #4F5A55 / #6B746F | #EEF2EF / #A9B8B1 / #8A9993 |
+| `--ink`(주 버튼) / `--ink-hover` / `--ink-fg` | #1F4D43 / #173A33 / #FFFFFF | #7FC4AE / #95D1BE / #0F1513 |
+| `--accent`(면 전용) / `--accent-fg` / `--accent-ink` | #F2B33D / #1B1F1D / #8A5D08 | #F5C25E / #0F1513 / #F5C25E |
+| `--accent-soft` / `--accent-soft-fg` | #FBF1DC / #6E4A06 | #2E2614 / #F5D58E |
+| `--brand` / `--brand-soft` / `--brand-soft-fg` | #1F4D43 / #DCEAE4 / #14302A | #7FC4AE / #213A33 / #CFE7DE |
+| `--course-1` ~ `--course-4` | #DCEAE4 · #A9CFC0 · #4F8C78 · #1F4D43 | #213A33 · #2F5C4E · #4F8C78 · #7FC4AE |
+| `--stage` / `--stage-fg` / `--stage-muted` / `--stage-border` | #14302A / #EEF2EF / #B9CBC4 / #2A4740 | #0B1210 / #EEF2EF / #A9B8B1 / #2C3833 |
+| `--ring`(포커스 링) | #1F4D43 | #7FC4AE |
+- 어두운 무대(`.stage`) 안에서는 `--brand`·`--accent-ink`·`--ring`이 마리골드가 된다. 강조 글자는 무대에서 `text-accent`, 밝은 면에서 `text-brand`
+- 대비(WCAG 2.x): 라이트 fg/bg 15.7 · fg-muted/bg 6.8 · ink/bg 9.0 · 흰 글자/ink 9.5 · accent-fg/accent 9.0 · accent-ink/bg 5.4 · stage-fg/stage 12.5 · accent/stage 7.6 · ring/bg 9.0. 다크 fg/bg 16.3 · fg-muted/bg 9.0 · ink/bg 9.2 · accent/stage 11.5. `fg-subtle`은 큰 글자·보조용(라이트 surface-2 위 4.2)
+- 글꼴은 Pretendard(자체 제공). 개수·진행률 숫자는 `tabular-nums`
+
+### public/brand 파일
+`aigu-logo.svg`(기본) · `aigu-logo-inverse.svg`(어두운 면) · `aigu-logo-mono.svg`(currentColor) · `aigu-symbol.svg`(앱 아이콘 기호, 64×64) · `aigu-favicon-16.svg`(16px용, 획 굵게) · `aigu-logo-ko.svg`(로고 + 세로 헤어라인 + 에이구, Pretendard Medium 글자를 윤곽선으로 변환)
+- 앱 아이콘 PNG(`src/app/apple-icon.png` 180, `public/icons/icon-192.png`·`icon-512.png`): `npm run icons` (기호 `src/app/icon.svg`에서 sharp로 생성)
+- 공유 이미지 `public/og.png`: `npm run og` (딥 그린 #14302A 바탕, 반전 로고, 마리골드는 로고 획에만)
+

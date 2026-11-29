@@ -6,11 +6,14 @@
  *  2. VERCEL_PROJECT_PRODUCTION_URL (Vercel이 자동 제공, 프로토콜 없음)
  *  3. 기본값 https://ai-lecture-guide.vercel.app
  */
-export const SITE_NAME = "AI 강의 길잡이";
+/** 서비스 이름 (문장·카드·매니페스트). 로고 이미지는 소문자 aigu, 한글 표기는 에이구 */
+export const SITE_NAME = "AIGU";
+/** 기본 문서 제목 · OG 제목 */
+export const SITE_TITLE = "AIGU | AI 학습 가이드";
 export const SITE_TAGLINE = "AI, 나에게 맞는 방식으로 배우세요.";
 export const SITE_DESCRIPTION =
   "AI 전문가의 엄선된 강의부터 직접 따라 하는 실습, 쉽게 풀어 쓴 AI 용어까지. 나의 수준과 목표에 맞춰 원하는 방식으로 시작하세요.";
-export const OG_ALT = "AI 강의 길잡이 — AI를 만든 사람에게 직접 배우세요. 검증된 유튜브 AI 강의를 수준·목표별로 선별합니다";
+export const OG_ALT = "AIGU | AI 학습 가이드 — AI를 만든 사람에게 직접 배우세요. 검증된 유튜브 AI 강의를 수준·목표별로 선별합니다";
 
 export const DEFAULT_SITE_URL = "https://ai-lecture-guide.vercel.app";
 

@@ -15,7 +15,7 @@ export interface LoadingPlanProps {
 
 const DEFAULT_MESSAGES = ["수준을 분석하고 있어요", "강의를 고르고 있어요", "로드맵을 정리하고 있어요"];
 
-/** 진단 → 결과 사이의 어두운 키노트 슬라이드. 한 줄 문구 + 얇은 진행선 */
+/** 진단 → 결과 사이의 어두운 무대 슬라이드. 한 줄 문구 + 얇은 진행선 */
 export function LoadingPlan({ messages = DEFAULT_MESSAGES, durationMs = 1200, onSkip, className }: LoadingPlanProps) {
   const [index, setIndex] = useState(0);
 
@@ -28,7 +28,7 @@ export function LoadingPlan({ messages = DEFAULT_MESSAGES, durationMs = 1200, on
 
   return (
     <div className={cn("flex flex-1 flex-col justify-center py-16", className)}>
-      <p className="eyebrow mb-6 text-stage-muted">AI Lecture Guide</p>
+      <p className="eyebrow mb-6 text-stage-muted">AIGU</p>
       <div role="status" aria-live="polite" className="min-h-[2.4em]">
         <p key={index} className="display animate-fade-in text-[32px] text-stage-fg">
           {messages[index]}

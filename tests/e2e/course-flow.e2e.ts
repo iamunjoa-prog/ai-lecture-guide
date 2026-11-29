@@ -176,7 +176,7 @@ test.describe("느슨한 수료 규칙 → 수료 카드", () => {
     const card = page.getByTestId("completion-card");
     await expect(card).toBeVisible();
     await expect(page.getByTestId("completion-title")).toHaveText("입문 과정 수료");
-    await expect(card).toContainText("AI 강의 길잡이");
+    await expect(card).toContainText("AIGU");
     await expect(page.getByTestId("completion-date")).toHaveText(/^\d{4}\. \d{1,2}\. \d{1,2}\.$/);
     await expect(page.getByTestId("completion-summary")).toHaveText(new RegExp(`^강의 ${seeded.lectures}개 · 실습 ${seeded.practices}개`));
     const hl = page.getByTestId("completion-highlights").getByRole("listitem");
@@ -226,7 +226,7 @@ test.describe("느슨한 수료 규칙 → 수료 카드", () => {
       await page.goto("/complete?c=beginner");
       await page.getByTestId("completion-share").click();
       await expect.poll(() => page.evaluate(() => (window as unknown as { __shared?: { text: string; url: string } }).__shared?.text)).toBe(
-        "AI 강의 길잡이에서 입문 과정을 마쳤어요.",
+        "AIGU에서 입문 과정을 마쳤어요.",
       );
       expect(await page.evaluate(() => (window as unknown as { __shared: { url: string } }).__shared.url)).toMatch(/\/result\?l=beginner/);
     });

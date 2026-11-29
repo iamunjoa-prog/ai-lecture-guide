@@ -100,7 +100,7 @@ export default async function LecturesPage({ searchParams }: { searchParams: Pro
                                   <Link
                                     href={`${practiceHref}#${practiceCardAnchorId(card.id)}`}
                                     aria-label={`실습하기: ${card.title}`}
-                                    className="inline-flex min-h-11 items-center gap-1 rounded-full px-2 text-[14px] font-semibold text-accent-ink"
+                                    className="inline-flex min-h-11 items-center gap-1 rounded-full px-2 text-[14px] font-semibold text-brand"
                                     data-testid="lecture-practice-link"
                                   >
                                     실습하기

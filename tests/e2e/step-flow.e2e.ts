@@ -22,7 +22,7 @@ const nodeNames = (page: Page) => indicator(page).getByRole("link").evaluateAll(
 test.describe("진단 결과 요약 (/result)", () => {
   test("짧은 요약만: 제목 · 결론 · 요약 한 줄 · 과정 지도 · 시작 버튼. 강의 목록은 없다", async ({ page, consoleErrors }) => {
     await page.goto(`/result?${PRACTITIONER}`);
-    await expect(page).toHaveTitle("진단 결과 · AI 강의 길잡이");
+    await expect(page).toHaveTitle("진단 결과 | AIGU");
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("응용 과정에서 시작해요.");
     await expect(page.getByRole("region", { name: "진단 결론" })).toBeVisible();
     await expect(page.getByTestId("course-map")).toBeVisible();
@@ -416,7 +416,7 @@ test.describe("예전 /result#… 링크는 새 단계 쪽으로 (쿼리·앵커
 test.describe("강의 쪽 (②)", () => {
   test("여정 · 단계별 강의 · 선별 기준. 큰 로드맵 머리와 과정 지도는 없다", async ({ page }) => {
     await page.goto(learn("lectures", PRACTITIONER));
-    await expect(page).toHaveTitle("강의 보기 · AI 강의 길잡이");
+    await expect(page).toHaveTitle("강의 보기 | AIGU");
     await expect(page.getByTestId("journey")).toBeVisible();
     await expect(page.getByTestId("course-map")).toHaveCount(0);
     expect(await page.getByTestId("roadmap-step").count()).toBeGreaterThanOrEqual(2);
@@ -542,7 +542,7 @@ test.describe("내 학습 여정 (지금 과정의 단계)", () => {
 test.describe("학습 정리 (/learn/summary)", () => {
   test("아무것도 안 했으면 부드러운 안내, 단계별 진행 0, 과정 지도·다음 과정·다시 진단", async ({ page }) => {
     await page.goto(learn("summary", PRACTITIONER));
-    await expect(page).toHaveTitle("학습 정리 · AI 강의 길잡이");
+    await expect(page).toHaveTitle("학습 정리 | AIGU");
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("여기까지 오셨어요.");
     await expect(page.getByTestId("summary-sub")).toHaveText("아직 시작 전이에요. 기본 용어부터 천천히 시작해 보세요.");
     const rows = page.getByTestId("summary-step");
@@ -674,11 +674,11 @@ test.describe("과정 미리 보기 (지금 과정이 아닌 과정을 열 때)"
 test.describe("메타데이터", () => {
   test("쪽마다 제목이 있고 모두 noindex", async ({ page }) => {
     for (const [step, title] of [
-      ["terms", "기본 용어 익히기 · AI 강의 길잡이"],
-      ["lectures", "강의 보기 · AI 강의 길잡이"],
-      ["practice", "실습하기 · AI 강의 길잡이"],
-      ["skills", "스킬 알아보기 · AI 강의 길잡이"],
-      ["summary", "학습 정리 · AI 강의 길잡이"],
+      ["terms", "기본 용어 익히기 | AIGU"],
+      ["lectures", "강의 보기 | AIGU"],
+      ["practice", "실습하기 | AIGU"],
+      ["skills", "스킬 알아보기 | AIGU"],
+      ["summary", "학습 정리 | AIGU"],
     ] as const) {
       await page.goto(learn(step, PRACTITIONER));
       await expect(page).toHaveTitle(title);
