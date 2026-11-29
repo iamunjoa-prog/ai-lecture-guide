@@ -11,11 +11,11 @@ test.describe("랜딩", () => {
   test("첫 화면이 보이고 CTA를 누르면 진단으로 간다", async ({ page, consoleErrors }) => {
     await page.goto("/");
     await expect(page).toHaveTitle(/AI 강의 길잡이/);
-    await expect(page.getByRole("heading", { level: 1 })).toContainText("직접 배우세요.");
-    await expect(page.locator("dl")).toContainText(/검증된 강사\s*\d+명/);
-    await expect(page.locator("dl")).toContainText(/선별한 유튜브 강의\s*\d+개/);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("AI, 나에게 맞는 방식으로 배우세요.");
+    await expect(page.getByTestId("landing-stats")).toContainText(/엄선된 AI 강사진\s*\d+명/);
+    await expect(page.getByTestId("landing-stats")).toContainText(/선별된 무료 강의\s*\d+개/);
 
-    const cta = page.getByRole("link", { name: /\d분 진단 시작하기/ });
+    const cta = page.getByRole("link", { name: "나에게 맞는 학습 찾기", exact: true });
     await expect(cta).toBeVisible();
     await cta.click();
     await expect(page).toHaveURL(/\/diagnosis$/);
@@ -157,7 +157,7 @@ test.describe("결과", () => {
       await page.goto(`/result${query}`);
       await expect(page.getByRole("heading", { level: 1 })).toHaveText("아직 진단 결과가 없어요");
       await expect(page.locator("article")).toHaveCount(0);
-      await expect(page.getByRole("link", { name: /\d분 진단 시작하기/ })).toHaveAttribute("href", "/diagnosis");
+      await expect(page.getByRole("link", { name: "나에게 맞는 학습 찾기" })).toHaveAttribute("href", "/diagnosis");
       expect(consoleErrors).toEqual([]);
     });
   }
@@ -254,7 +254,7 @@ test.describe("결과: 용어와 간결한 카드", () => {
     await first.locator("summary").click();
     await expect(first).toHaveAttribute("open", "");
     await expect(first.getByText("예시", { exact: true })).toBeVisible();
-    await expect(page.getByRole("link", { name: /용어 전체 보기/ })).toHaveAttribute("href", /^\/glossary/);
+    await expect(page.getByRole("link", { name: /용어로 이해하기/ })).toHaveAttribute("href", /^\/glossary/);
   });
 
   test("강의 탭은 단계 제목(작게)과 카드만: 큰 숫자·로드맵 머리·준비 안내 한 줄이 없고, 시작 강의를 안내한다", async ({ page }) => {
