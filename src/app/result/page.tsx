@@ -93,7 +93,7 @@ export default async function ResultPage({ searchParams }: { searchParams: Promi
 
   const resultHref = diagnosisHref(diagnosis);
 
-  // 요즘 주목받는 AI 스킬: 입문자에게는 보여 주지 않는다 (기본 용어·개념·강의·실습에 집중)
+  // 요즘 주목받는 AI 스킬: 입문 과정에는 보여 주지 않는다 (기본 용어·개념·강의·실습에 집중)
   const isBeginner = course === "beginner";
   const pickedSkills = isBeginner ? [] : selectSkills(diagnosis, skills);
   const showSkills = pickedSkills.length > 0;

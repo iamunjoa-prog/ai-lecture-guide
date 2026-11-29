@@ -7,7 +7,7 @@ export const LEVEL_TAGS: Record<Level, string> = {
   beginner: "입문",
   user: "활용",
   practitioner: "실무",
-  developer: "개발",
+  developer: "심화",
 };
 
 export interface TermAccordionProps {

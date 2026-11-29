@@ -160,35 +160,35 @@ test.describe("요즘 주목받는 AI 스킬", () => {
     expect(consoleErrors).toEqual([]);
   });
 
-  test("/skills: 수준 필터와 ?l= 주소가 맞물린다 (입문자 값은 전체 + 안내)", async ({ page, consoleErrors }) => {
+  test("/skills: 과정 필터(활용 · 실무 · 심화)와 ?l= 주소가 맞물린다 (입문 값은 전체 + 안내)", async ({ page, consoleErrors }) => {
     const count = (l: string) => SKILLS.filter((s) => s.levels.includes(l)).length;
     await page.goto("/skills?l=developer");
-    const filters = page.getByRole("radiogroup", { name: "수준별로 보기" });
-    await expect(filters.getByRole("radio")).toHaveText(["전체", "활용자", "실무자", "개발자"]);
-    await expect(filters.getByRole("radio", { name: "개발자" })).toHaveAttribute("aria-checked", "true");
+    const filters = page.getByRole("radiogroup", { name: "과정별로 보기" });
+    await expect(filters.getByRole("radio")).toHaveText(["전체", "활용", "실무", "심화"]);
+    await expect(filters.getByRole("radio", { name: "심화" })).toHaveAttribute("aria-checked", "true");
     await expect(page.getByTestId("skill-card")).toHaveCount(count("developer"));
 
-    await filters.getByRole("radio", { name: "활용자" }).click();
+    await filters.getByRole("radio", { name: "활용" }).click();
     await expect(page).toHaveURL(/\/skills\?l=user$/);
     await expect(page.getByTestId("skill-card")).toHaveCount(count("user"));
-    // 화살표 키로 옮기면 바로 고른다 (활용자 → 실무자)
+    // 화살표 키로 옮기면 바로 고른다 (활용 → 실무)
     await page.keyboard.press("ArrowRight");
-    await expect(filters.getByRole("radio", { name: "실무자" })).toBeFocused();
-    await expect(filters.getByRole("radio", { name: "실무자" })).toHaveAttribute("aria-checked", "true");
+    await expect(filters.getByRole("radio", { name: "실무" })).toBeFocused();
+    await expect(filters.getByRole("radio", { name: "실무" })).toHaveAttribute("aria-checked", "true");
     await expect(page).toHaveURL(/\/skills\?l=practitioner$/);
     await filters.getByRole("radio", { name: "전체" }).click();
     await expect(page).toHaveURL(/\/skills$/);
     await expect(page.getByTestId("skill-card")).toHaveCount(SKILLS.length);
     // 새로고침해도 필터가 유지된다
-    await filters.getByRole("radio", { name: "개발자" }).click();
+    await filters.getByRole("radio", { name: "심화" }).click();
     await page.reload();
-    await expect(filters.getByRole("radio", { name: "개발자" })).toHaveAttribute("aria-checked", "true");
+    await expect(filters.getByRole("radio", { name: "심화" })).toHaveAttribute("aria-checked", "true");
 
     await page.goto("/skills?l=beginner");
     await expect(filters.getByRole("radio", { name: "전체" })).toHaveAttribute("aria-checked", "true");
     await expect(page.getByTestId("skill-card")).toHaveCount(SKILLS.length);
     const note = page.getByTestId("beginner-note");
-    await expect(note).toContainText("입문자라면 기본 강의와 실습부터 시작해 보세요");
+    await expect(note).toContainText("AI가 처음이라면 입문 과정의 기본 강의와 실습부터 시작해 보세요");
     await expect(note.getByRole("link", { name: /진단하기/ })).toHaveAttribute("href", "/diagnosis");
     expect(consoleErrors).toEqual([]);
   });

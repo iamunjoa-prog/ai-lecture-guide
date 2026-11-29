@@ -14,7 +14,7 @@ export interface SkillsBrowserItem {
   terms: { id: string; term: string }[];
 }
 
-/** /skills: 수준 필터(전체 · 활용자 · 실무자 · 개발자, 주소 `?l=`와 맞춤) + 스킬 목록 */
+/** /skills: 과정 필터(전체 · 활용 · 실무 · 심화, 주소 `?l=`와 맞춤) + 스킬 목록 */
 export function SkillsBrowser({ items, initial }: { items: SkillsBrowserItem[]; initial: SkillFilter }) {
   const [filter, setFilter] = useState<SkillFilter>(initial);
   const refs = useRef<(HTMLButtonElement | null)[]>([]);
@@ -51,7 +51,7 @@ export function SkillsBrowser({ items, initial }: { items: SkillsBrowserItem[]; 
 
   return (
     <>
-      <div role="radiogroup" aria-label="수준별로 보기" onKeyDown={onKeyDown} className="flex flex-wrap gap-2" data-testid="skill-filters">
+      <div role="radiogroup" aria-label="과정별로 보기" onKeyDown={onKeyDown} className="flex flex-wrap gap-2" data-testid="skill-filters">
         {SKILL_FILTERS.map((f, i) => {
           const checked = f.value === effective;
           return (
@@ -76,7 +76,7 @@ export function SkillsBrowser({ items, initial }: { items: SkillsBrowserItem[]; 
         })}
       </div>
       <p className="mt-4 text-[14px] leading-relaxed text-fg-muted" data-testid="beginner-note">
-        입문자라면 기본 강의와 실습부터 시작해 보세요.{" "}
+        AI가 처음이라면 입문 과정의 기본 강의와 실습부터 시작해 보세요.{" "}
         <Link href="/diagnosis" className="inline-flex min-h-11 items-center gap-1 rounded-full font-medium whitespace-nowrap text-accent-ink align-middle">
           진단하기
           <IconArrowRight size={14} strokeWidth={2} />

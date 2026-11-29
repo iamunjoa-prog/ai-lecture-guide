@@ -9,11 +9,11 @@
  *
  * 로드맵 구성 규칙
  *  - 단계: "기초 다지기"(현재 수준보다 낮은 수준) → "실전 활용"(현재 수준) → "한 단계 더"(다음 수준)
- *  - 입문자(beginner)는 아래 수준이 없으므로 예외로 처리한다:
+ *  - 입문 과정(beginner)은 아래 수준이 없으므로 예외로 처리한다:
  *      "기초 다지기" = beginner 강의, "실전 활용" = user 강의. ("한 단계 더"는 두지 않는다.)
  *  - developer는 다음 수준이 없으므로 "한 단계 더"를 두지 않는다.
- *  - 단계당 최대 개수: 기초 2(입문자는 3) · 실전 3(목표 3개 이상이면 4) · 한 단계 더 2. 빈 단계는 뺀다.
- *  - 고르는 순서: 실전 → 기초 → 한 단계 더 (입문자는 기초 → 실전).
+ *  - 단계당 최대 개수: 기초 2(입문 과정은 3) · 실전 3(목표 3개 이상이면 4) · 한 단계 더 2. 빈 단계는 뺀다.
+ *  - 고르는 순서: 실전 → 기초 → 한 단계 더 (입문 과정은 기초 → 실전).
  *    앞 단계에서 고른 강의는 뒤 단계에서 다시 쓰지 않는다.
  *  - 기초 다지기: 고른 목표 중 하나라도 맞는 기초 강의를 먼저, 모자라면 나머지 기초 강의.
  *  - 실전 활용: 고른 목표마다 그 목표에 맞는 강의가 하나 이상 들어가도록 우선순위 순서로
@@ -155,7 +155,7 @@ function hasBatchim(word: string): boolean {
   return (code - 0xac00) % 28 !== 0;
 }
 
-/** 받침에 따라 조사 선택: josa("입문자", "이", "가") → "입문자가" */
+/** 받침에 따라 조사 선택: josa("입문 과정 학습자", "이", "가") → "입문 과정 학습자가" */
 export function josa(word: string, withBatchim: string, withoutBatchim: string): string {
   return word + (hasBatchim(word) ? withBatchim : withoutBatchim);
 }
@@ -178,8 +178,8 @@ function joinGoals(goals: Goal[]): string {
   return `${head.join(", ")} ${q(last)}`;
 }
 
-/** 추천 사유에 쓰는 사람 이름. 심화 과정은 진단으로 정하지 않고 과정 지도에서 여는 과정이라 '개발자' 대신 과정으로 부른다 */
-const REASON_LEVEL_LABELS: Record<Level, string> = { ...LEVEL_LABELS, developer: "심화 과정 학습자" };
+/** 추천 사유에 쓰는 사람 이름: "{과정} 학습자" (예: "활용 과정 학습자"). 사람 이름(입문자·활용자 등)은 쓰지 않는다 */
+const REASON_LEVEL_LABELS = Object.fromEntries(LEVELS.map((l) => [l, `${LEVEL_LABELS[l]} 학습자`])) as Record<Level, string>;
 
 /** "~하고 싶은" 형태의 목표 수식어 */
 const GOAL_PHRASES: Record<Goal, string> = {
@@ -225,7 +225,7 @@ export function buildReason(
   } else {
     if (domainPart) sentences.push(`${domainPart} ${level}에게 딱 맞는 강의예요.`);
     else if (s.goalMatch) sentences.push(`${GOAL_PHRASES[topGoal]} ${level}에게 추천하는 강의예요.`);
-    else if (s.levelMatch) sentences.push(`지금 ${level} 단계에서 듣기 좋은 강의예요.`);
+    else if (s.levelMatch) sentences.push(`지금 ${LEVEL_LABELS[diagnosis.level]}에서 듣기 좋은 강의예요.`);
     else sentences.push("AI를 넓게 이해하는 데 도움이 되는 강의예요.");
   }
 
@@ -259,7 +259,7 @@ interface Scored {
 function stepLevels(level: Level): Partial<Record<StepKind, { strict: Level[]; loose?: Level[] }>> {
   const idx = LEVELS.indexOf(level);
   if (idx === 0) {
-    // 입문자 예외: 기초 = beginner, 실전 = user
+    // 입문 과정 예외: 기초 = beginner, 실전 = user
     return {
       foundation: { strict: ["beginner"] },
       practice: { strict: [LEVELS[1]] },
@@ -317,7 +317,7 @@ export function buildRoadmap(
   const isBeginner = diagnosis.level === "beginner";
   const hasAny = (levels: Level[]) => (s: Scored) => s.video.levels.some((l) => levels.includes(l));
   const picked: Record<StepKind, Scored[]> = { foundation: [], practice: [], next: [] };
-  // 입문자에게는 기초(beginner)가 핵심 단계라 3개까지 허용한다.
+  // 입문 과정에는 기초(beginner)가 핵심 단계라 3개까지 허용한다.
   // 목표를 3개 이상 고르면 목표마다 하나씩 담을 수 있게 실전 활용을 4개까지 허용한다.
   const limitOf = (k: StepKind) => {
     if (k === "foundation" && isBeginner) return 3;
@@ -326,7 +326,7 @@ export function buildRoadmap(
   };
 
   // 기초·심화 단계는 분야가 하나라도 맞는 강의를 우선한다. 목표만 맞는 강의는
-  // 분야 일치 강의가 하나도 없을 때만 쓴다 (예: 개발자 기초에 비개발자용 강의가 끼는 것 방지).
+  // 분야 일치 강의가 하나도 없을 때만 쓴다 (예: 심화 과정 기초에 비개발자용 강의가 끼는 것 방지).
   const domainMatch = (s: Scored) => s.video.domains.some((d) => diagnosis.domains.includes(d));
   const pickRelevant = (filter: (s: Scored) => boolean, limit: number): Scored[] => {
     const first = pick((s) => filter(s) && domainMatch(s), limit);
@@ -342,7 +342,7 @@ export function buildRoadmap(
     const first = relevant((s) => filter(s) && goalRelated(s), limit);
     if (first.length >= limit) return first;
     // 개념 위주: 목표 강의가 모자라면 개념 이해 강의로 먼저 채운다
-    // (분야가 맞는 것만. 분야 미정·입문자는 분야를 따지지 않는다)
+    // (분야가 맞는 것만. 분야 미정·입문 과정은 분야를 따지지 않는다)
     const domainOk = (s: Scored) => isBeginner || diagnosis.domains.length === 0 || domainMatch(s);
     const second = theoryFirst ? pick((s) => filter(s) && understandTagged(s) && domainOk(s), limit - first.length) : [];
     const rest = first.length + second.length >= limit ? [] : relevant(filter, limit - first.length - second.length);
@@ -378,7 +378,7 @@ export function buildRoadmap(
     picked.practice = out.sort(compareScored);
   };
 
-  // 고르는 순서 = 중요도 순서. 입문자는 기초가, 나머지는 실전이 가장 중요하다.
+  // 고르는 순서 = 중요도 순서. 입문 과정은 기초가, 나머지는 실전이 가장 중요하다.
   if (isBeginner) {
     pickFoundation();
     pickPractice();

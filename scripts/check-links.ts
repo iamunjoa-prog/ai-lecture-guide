@@ -8,7 +8,7 @@
  *    + 실습 미션(data/practice.json): 강의와 1:1, 길이·개수, 자리표시자 최대 1개, domainVariants 키, needsTool 값
  *    + 실습 2.0 카드(data/practice-cards.json): id·course·order·kind·apps·appGuides·help(https)·examples 키·
  *      relatedLectureIds 참조·sourcesChecked 형식, 보낼 말 자리표시자 최대 1개 (형식만, 자세한 건 vitest)
- *    + 주목받는 AI 스킬(data/skills.json): id 중복·형식, 수준(입문자 제외)·목표 enum, 글자 수,
+ *    + 주목받는 AI 스킬(data/skills.json): id 중복·형식, 수준(입문 과정 제외)·목표 enum, 글자 수,
  *      lectureIds/termIds/theoryIds 참조, 출처 2개 이상·https·checked 값 (최소 점검, 자세한 건 vitest)
  * 2) 링크 점검: 모든 강의 URL을 YouTube oEmbed로 호출해
  *    - 200 응답인지

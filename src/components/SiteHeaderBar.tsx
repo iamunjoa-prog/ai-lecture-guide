@@ -15,7 +15,7 @@ const navLink =
 /**
  * 어두운 무대 위 상단 줄: 왼쪽 서비스 이름, 오른쪽 실습 · 용어집 · AI 스킬 · 내 학습함.
  * - `home`: 처음 화면에서는 서비스 이름을 링크로 만들지 않는다
- * - `showSkills`: 입문자 결과 화면에서는 'AI 스킬'을 숨긴다 (입문자는 기본 강의·실습에 집중)
+ * - `showSkills`: 입문 과정 결과 화면에서는 'AI 스킬'을 숨긴다 (입문 과정은 기본 강의·실습에 집중)
  * - `current`: 지금 보고 있는 페이지 (aria-current)
  */
 export function SiteHeaderBar({

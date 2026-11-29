@@ -24,7 +24,7 @@ export const THEORY_LEVEL_TITLES: Record<Level, string> = {
   beginner: "입문 이론",
   user: "활용 이론",
   practitioner: "실무 이론",
-  developer: "개발 이론",
+  developer: "심화 이론",
 };
 
 export function selectTheory(

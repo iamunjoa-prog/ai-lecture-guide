@@ -194,25 +194,25 @@ describe("buildRoadmap — 분야 미정", () => {
 describe("추천 사유", () => {
   it("분야 + 수준 + 목표 효용", () => {
     const v = videos.find((x) => x.id === "U1")!;
-    expect(buildReason(diag(), v)).toBe("마케팅·콘텐츠에 AI를 적용하려는 활용자에게 딱 맞는 강의예요. 바로 업무에 써먹을 수 있어요.");
+    expect(buildReason(diag(), v)).toBe("마케팅·콘텐츠에 AI를 적용하려는 활용 과정 학습자에게 딱 맞는 강의예요. 바로 업무에 써먹을 수 있어요.");
   });
   it("분야 여러 개는 조사까지 맞춰 잇는다", () => {
     const v = videos.find((x) => x.id === "P2")!;
     const r = buildReason(diag({ level: "practitioner", domains: ["marketing", "data"] }), v);
-    expect(r.startsWith("마케팅·콘텐츠와 데이터 분석에 AI를 적용하려는 실무자에게")).toBe(true);
+    expect(r.startsWith("마케팅·콘텐츠와 데이터 분석에 AI를 적용하려는 실무 과정 학습자에게")).toBe(true);
   });
   it("분야가 안 맞고 목표만 맞으면 목표 문장", () => {
     const v = videos.find((x) => x.id === "U2")!;
-    expect(buildReason(diag({ domains: ["startup"] }), v)).toBe("AI를 업무 도구로 쓰고 싶은 활용자에게 추천하는 강의예요.");
+    expect(buildReason(diag({ domains: ["startup"] }), v)).toBe("AI를 업무 도구로 쓰고 싶은 활용 과정 학습자에게 추천하는 강의예요.");
   });
   it("분야 미정이면 분야 문구 없이 목표·수준으로 쓴다", () => {
     const v = videos.find((x) => x.id === "U2")!;
     const r = buildReason(diag({ domains: [] }), v);
-    expect(r).toBe("AI를 업무 도구로 쓰고 싶은 활용자에게 추천하는 강의예요.");
+    expect(r).toBe("AI를 업무 도구로 쓰고 싶은 활용 과정 학습자에게 추천하는 강의예요.");
     expect(r).not.toContain("에 AI를 적용하려는");
     const foundation = buildReason(diag({ domains: [] }), videos.find((x) => x.id === "B1")!, "foundation");
     expect(foundation).toBe("본격적으로 시작하기 전에 기본기를 채워 주는 강의예요.");
-    expect(buildReason(diag({ domains: [], level: "beginner", goals: ["understand"] }), videos.find((x) => x.id === "B1")!)).toContain("AI 개념을 제대로 이해하고 싶은 입문자에게");
+    expect(buildReason(diag({ domains: [], level: "beginner", goals: ["understand"] }), videos.find((x) => x.id === "B1")!)).toContain("AI 개념을 제대로 이해하고 싶은 입문 과정 학습자에게");
   });
   it("한국어 강의 / 한국어 자막 문장", () => {
     const ko = videos.find((x) => x.id === "U1")!;
@@ -226,8 +226,22 @@ describe("추천 사유", () => {
     expect(buildReason(diag(), v, "foundation")).toContain("기초를 탄탄히");
     expect(buildReason(diag({ level: "beginner" }), videos.find((x) => x.id === "P2")!, "next")).toContain("한 단계 더 성장");
   });
+  it("수준은 과정 이름으로 부른다 (입문자·활용자·실무자·개발자 대신 '{과정} 학습자')", () => {
+    const real = realVideos as unknown as Video[];
+    for (const level of ["beginner", "user", "practitioner", "developer"] as const) {
+      for (const step of ["foundation", "practice", "next"] as const) {
+        for (const v of real) {
+          const r = buildReason(diag({ level, domains: ["marketing"], goals: ["use_tools", "understand"] }), v, step);
+          expect(r, `${level}/${step}/${v.id}`).not.toMatch(/입문자|활용자|실무자|(?<!비)개발자/);
+        }
+      }
+    }
+    expect(buildReason(diag({ level: "practitioner" }), videos.find((x) => x.id === "B1")!, "foundation")).toContain("실무 과정 학습자가 기초를");
+    expect(buildReason(diag({ level: "developer" }), videos.find((x) => x.id === "U1")!)).toContain("심화 과정 학습자에게");
+  });
   it("josa", () => {
-    expect(josa("입문자", "이", "가")).toBe("입문자가");
+    expect(josa("활용 과정 학습자", "이", "가")).toBe("활용 과정 학습자가");
+    expect(josa("심화 과정", "이", "가")).toBe("심화 과정이");
     expect(josa("코딩", "과", "와")).toBe("코딩과");
     expect(josa("AI", "이", "가")).toBe("AI가");
   });
@@ -336,7 +350,7 @@ describe("다중 목표", () => {
   it("추천 사유: 고른 목표 여러 개에 맞으면 그 목표들을 함께 말한다", () => {
     const b3 = videos.find((x) => x.id === "B3")!;
     expect(buildReason(diag({ level: "beginner", goals: ["use_tools", "understand"] }), b3)).toBe(
-      "마케팅·콘텐츠에 AI를 적용하려는 입문자에게 딱 맞는 강의예요. 고르신 목표 중 '업무 도구로 쓰기'와 '개념 이해'에 함께 도움이 돼요.",
+      "마케팅·콘텐츠에 AI를 적용하려는 입문 과정 학습자에게 딱 맞는 강의예요. 고르신 목표 중 '업무 도구로 쓰기'와 '개념 이해'에 함께 도움이 돼요.",
     );
     expect(buildReason(diag({ goals: ["understand", "use_tools", "build_agents"] }), three)).toContain(
       "고르신 목표 중 '개념 이해', '업무 도구로 쓰기'와 '나만의 에이전트 만들기'에 함께 도움이 돼요.",
@@ -346,10 +360,10 @@ describe("다중 목표", () => {
   it("추천 사유: 1순위가 아닌 목표 하나만 맞으면 그 목표로 말한다", () => {
     const u3 = videos.find((x) => x.id === "U3")!;
     expect(buildReason(diag({ domains: ["coding"], goals: ["use_tools", "build_agents"] }), u3)).toBe(
-      "나만의 에이전트를 만들고 싶은 활용자에게 추천하는 강의예요.",
+      "나만의 에이전트를 만들고 싶은 활용 과정 학습자에게 추천하는 강의예요.",
     );
     expect(buildReason(diag({ goals: ["build_agents", "use_tools"] }), videos.find((x) => x.id === "U1")!)).toBe(
-      "마케팅·콘텐츠에 AI를 적용하려는 활용자에게 딱 맞는 강의예요. 바로 업무에 써먹을 수 있어요.",
+      "마케팅·콘텐츠에 AI를 적용하려는 활용 과정 학습자에게 딱 맞는 강의예요. 바로 업무에 써먹을 수 있어요.",
     );
   });
 });

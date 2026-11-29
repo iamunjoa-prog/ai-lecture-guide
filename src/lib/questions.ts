@@ -57,11 +57,12 @@ export const isStudyStyle = (v: unknown): v is StudyStyle =>
 // 표시용 라벨 (UI에서 재사용)
 // ---------------------------------------------------------------------------
 
+/** 수준 = 과정 이름 (course.ts `COURSE_LABELS`와 같다). 화면에는 사람 이름(입문자·활용자 등) 대신 과정 이름만 쓴다 */
 export const LEVEL_LABELS: Record<Level, string> = {
-  beginner: "입문자",
-  user: "활용자",
-  practitioner: "실무자",
-  developer: "개발자",
+  beginner: "입문 과정",
+  user: "활용 과정",
+  practitioner: "실무 과정",
+  developer: "심화 과정",
 };
 
 export const LEVEL_DESCRIPTIONS: Record<Level, string> = {

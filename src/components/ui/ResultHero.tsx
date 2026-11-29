@@ -29,7 +29,7 @@ export interface ResultHeroProps {
   conclusion?: { now: ReactNode; next: ReactNode };
   /** 공부 방법 한 줄 (결론 아래 작게). 예: "실습 위주로 짰어요. 실습 탭의 이번 주 미션부터 해 보세요." */
   styleNote?: ReactNode;
-  /** 진단 요약 한 줄 (누르면 chipGroups가 펼쳐진다). 예: "입문자 · 업무 자동화 · 목표 1개" */
+  /** 진단 요약 한 줄 (누르면 chipGroups가 펼쳐진다). 예: "입문 과정 · 업무 자동화 · 목표 1개" */
   summary?: string;
   /** 펼치면 보이는 진단 요약 칩 */
   chipGroups?: ResultHeroChipGroup[];
