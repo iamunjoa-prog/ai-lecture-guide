@@ -15,6 +15,7 @@ import { decodeDiagnosis } from "@/lib/diagnosis-state";
 import { completionOf, type CourseCompletion } from "@/lib/saved";
 import { SITE_NAME } from "@/lib/site";
 import type { Level } from "@/types";
+import { switchCurrentCourse } from "./CurrentCourse";
 import { copyText } from "./saved/clipboard";
 import { showToast } from "./saved/toast";
 import { useSaved } from "./saved/use-saved";
@@ -211,6 +212,7 @@ export function CourseCompletionView({ course }: { course: Level }) {
         {nextHref && next ? (
           <Link
             href={nextHref}
+            onClick={() => switchCurrentCourse(next)}
             className="inline-flex min-h-12 items-center justify-center gap-1.5 rounded-full bg-ink px-5 text-[16px] font-semibold text-ink-fg transition-colors duration-200 hover:bg-ink-hover"
             data-testid="completion-next"
           >

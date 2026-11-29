@@ -62,6 +62,7 @@ AI를 배우고 싶지만 어떤 강의를 들어야 할지 모르는 사람에�
 
 ### 과정 지도 · 수료 (느슨한 규칙)
 - 결과 화면 첫 탭 맨 위에 **과정 지도**(입문 → 활용 → 실무 → 심화). 모든 과정을 언제든 연다(잠금 없음): 같은 분야·목표·공부 방법·언어로 `l=`만 바꾼 주소. 지금 과정은 '지금', 수료한 과정은 ✓, 다음 과정에는 "지금 과정을 마치면 추천해요"(수료했으면 "다음으로 추천해요")만. 예전 '다음 위치' 노드는 없앴다
+- **지금 과정**(내 학습함 `course.current`, 2026-11-28 오너 결정): 다른 과정을 여는 것은 **미리 보기**라 지금 과정을 바꾸지 않는다. 바뀌는 때는 셋뿐: ① 방금 마친 진단의 결과(진단 흐름이 sessionStorage `ai-lecture-guide:fresh-result`에 결과 주소를 남기고 결과 화면이 한 번 읽어 지운다) 또는 아직 지금 과정이 없을 때 ② 수료 화면·수료 상자의 '다음 과정 시작하기' ③ 미리 보는 과정의 '이 과정으로 바꾸기'. 미리 보는 중이면 과정 지도에 지금 과정은 '지금', 보는 과정은 '보는 중'(`aria-current="page"`), 히어로 라벨은 '과정 미리 보기', 제목 아래 "지금 과정은 {지금 과정}이에요 · [지금 과정으로 돌아가기] [이 과정으로 바꾸기]". 미리 보는 과정의 완료 표시도 그 과정 진행으로 남고, 수료 기록은 완료 표시를 지워도 남는다(전체 삭제로만 지워진다). 순수 규칙은 `course.ts` `adoptCourse`
 - **단계 완료** = 그 단계 강의 1개 '다 봤어요' + 그 단계 실습 카드 1개 '완료'. 개념이 주인공인 공부 방법(theory · practice_theory)은 그 단계 3분 이론 '읽었어요' 1개가 실습을 대신한다. 실습 카드가 없는 단계(그리고 대신할 개념도 없으면)는 강의 1개. 나머지는 '더 하기(선택)'
 - 실습 카드 순서 → 단계: 1 → 1단계, 2 → 2단계, 3·4 → 3단계(단계가 모자라면 마지막). 3분 이론 n번째 개념도 같은 규칙
 - **과정 수료** = 모든 단계 완료. 처음 수료한 순간 내 학습함에 기록(날짜·요약·해 본 것 3개)하고, 한 번 얻은 수료는 완료 표시를 지워도 남는다(전체 삭제로만 지워진다)
@@ -75,6 +76,7 @@ AI를 배우고 싶지만 어떤 강의를 들어야 할지 모르는 사람에�
 
 ### 용어 한 입
 질문마다 1~2개(`hints`, 40자 이내, 처음엔 1개만 보이고 나머지는 '용어 더 보기'), 선택지에는 선택적으로 한 줄(`hint`, 60자 이내). `data/glossary.json` 정의와 같은 뜻.
+AI로 도구 만들기(4번째 수준 질문)의 용어는 정확히 "코딩 에이전트 (AI로 만드는 도구)"(→ `coding-agent`). 괄호 안 풀이는 처음 보는 사람이 용어만 보고도 뜻을 짐작하게 한다.
 `glossaryId`가 있으면 "더 알아보기"가 `/glossary#id`를 새 탭으로 연다(진단 흐름 유지). 모든 glossaryId는 단위 테스트로 존재를 확인한다.
 
 ### 결과 화면
@@ -169,7 +171,7 @@ Next.js 15 (App Router) · TypeScript · Tailwind CSS · 정적 JSON · Vercel �
 진단 상태는 URL 쿼리 + sessionStorage (서버 저장 없음)
 
 ### 내 학습함 (`/saved`, 브라우저 저장)
-- v3(2026-11-28): `practiceDone[{id,savedAt}]`(실습 카드 완료) · `course?{current,updatedAt}`(지금 과정 = 마지막으로 연 과정) · `completedCourses[{course,completedAt,href?,lectures,practices,concepts,highlights[≤3]}]`. v1·v2는 그대로 읽고 빈 칸으로 올린다. 예전 `missions`는 지우지 않지만 화면·배지에서 뺐다
+- v3(2026-11-28): `practiceDone[{id,savedAt}]`(실습 카드 완료) · `course?{current,updatedAt}`(지금 과정. 위 '지금 과정' 규칙으로만 바뀐다) · `completedCourses[{course,completedAt,href?,lectures,practices,concepts,highlights[≤3]}]`. v1·v2는 그대로 읽고 빈 칸으로 올린다. 예전 `missions`는 지우지 않지만 화면·배지에서 뺐다
 - 로그인 없음. localStorage `aig:saved:v1`(키 이름은 그대로)에 `{version:2, lectures[{id,status:want|watching|done,savedAt,updatedAt}], missions[{videoId,status:todo|done,...}], skills|terms|theory|theoryRead[{id,savedAt}], lastDiagnosis?{href,savedAt}}`
 - v2(2026-11-28): `theoryRead` = 3분 이론 '읽었어요'. v1(또는 version 없음)은 그대로 읽고 `theoryRead: []`로 올린다. 헤더 배지 개수에는 넣지 않는다
 - 읽을 때 항상 검증(틀린 항목만 버림), 데이터에서 사라진 id는 정리, 저장 불가 브라우저에서는 안내만 하고 앱은 그대로 동작

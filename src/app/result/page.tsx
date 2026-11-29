@@ -14,6 +14,7 @@ import { PracticeCardDeck, type PracticeDeckEntry } from "@/components/PracticeC
 import { PlanBasisBanner } from "@/components/PracticeCardView";
 import { PrepDeck } from "@/components/PrepDeck";
 import { CourseMap } from "@/components/CourseMap";
+import { AdoptCurrentCourse, CoursePreviewNote, ResultEyebrow } from "@/components/CurrentCourse";
 import { deckKey } from "@/lib/card-deck";
 import { credentialBadge, glossary, instructors, practiceCards, skills, theory, thumbnailFor, videos } from "@/components/catalog";
 import { SkillsSection } from "@/components/SkillsSection";
@@ -399,16 +400,18 @@ export default async function ResultPage({ searchParams }: { searchParams: Promi
   return (
     <main className="flex min-h-dvh flex-col bg-bg">
       <RememberDiagnosis href={resultHref} />
+      <AdoptCurrentCourse course={course} href={resultHref} />
       {/* 키노트 히어로 */}
       <Slide tone="stage" as="header" className="border-b border-stage-border" innerClassName="pt-[env(safe-area-inset-top)]">
         <SiteHeaderBar showSkills={!isBeginner} />
         <ResultHero
-          eyebrow="진단 완료"
+          eyebrow={<ResultEyebrow course={course} />}
           title={
             <>
               <span className="text-accent">{levelLabel}</span> 맞춤 로드맵
             </>
           }
+          notice={<CoursePreviewNote course={course} hrefs={courseHrefs} />}
           conclusion={conclusion}
           styleNote={styleLine(style)}
           summary={summaryLine(

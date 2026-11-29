@@ -23,6 +23,8 @@ export interface ResultHeroProps {
   eyebrow?: ReactNode;
   /** 헤드라인 */
   title: ReactNode;
+  /** 제목 바로 아래 한 줄 (예: 다른 과정을 미리 보는 중 안내) */
+  notice?: ReactNode;
   /** 진단 결론 두 줄: 지금 할 수 있는 것 + 다음 한 걸음 */
   conclusion?: { now: ReactNode; next: ReactNode };
   /** 공부 방법 한 줄 (결론 아래 작게). 예: "실습 위주로 짰어요. 실습 탭의 이번 주 미션부터 해 보세요." */
@@ -40,7 +42,7 @@ export interface ResultHeroProps {
  * 결과 화면 상단 (어두운 Slide 안에 둔다). 짧게: 라벨 + 동작 · 제목 · 결론 두 줄 · 요약 한 줄.
  * 요약 한 줄은 펼침 버튼이고, 펼치면 수준·분야·목표(1순위)·언어 칩이 보인다.
  */
-export function ResultHero({ eyebrow, title, conclusion, styleNote, summary, chipGroups, actions, className }: ResultHeroProps) {
+export function ResultHero({ eyebrow, title, notice, conclusion, styleNote, summary, chipGroups, actions, className }: ResultHeroProps) {
   const uid = useId();
   const [open, setOpen] = useState(false);
   const hasChips = Boolean(chipGroups && chipGroups.length > 0);
@@ -51,6 +53,7 @@ export function ResultHero({ eyebrow, title, conclusion, styleNote, summary, chi
         {actions && <div className="-mr-2 flex shrink-0 items-center">{actions}</div>}
       </div>
       <h1 className="display mt-1 text-[clamp(26px,7.6vw,32px)] text-stage-fg text-balance">{title}</h1>
+      {notice}
       {conclusion && (
         <section aria-label="진단 결론" data-testid="diagnosis-conclusion" className="mt-3.5 border-l-2 border-accent pl-3.5">
           <p className="text-[15px] leading-relaxed text-stage-muted">{conclusion.now}</p>
