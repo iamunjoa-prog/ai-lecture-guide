@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import type { Page } from "@playwright/test";
-import { expect, RESULT_QUERY, SAVED_KEY, test } from "./fixtures";
+import { expect, learn, RESULT_QUERY, SAVED_KEY, test } from "./fixtures";
 import { axeCheck, CARDS, cardsOf, expectNoOverflow } from "./helpers-saved";
 
 /** 진단 없이 바로 가는 실습 모음(/practice)과 공통 머리글 메뉴 */
@@ -26,6 +26,8 @@ test.describe("머리글 메뉴: 실습 · 용어집 · AI 스킬 · 내 학습�
       ["/saved", ["실습", "용어집", "AI 스킬", "내 학습함"], "내 학습함"],
       [`/result?${PRACTITIONER}`, ["실습", "용어집", "AI 스킬", "내 학습함"], null],
       [`/result?${BEGINNER}`, ["실습", "용어집", "내 학습함"], null],
+      [learn("practice", PRACTITIONER), ["실습", "용어집", "AI 스킬", "내 학습함"], null],
+      [learn("practice", BEGINNER), ["실습", "용어집", "내 학습함"], null],
     ];
     for (const [p, labels, current] of cases) {
       await page.goto(p);
@@ -46,7 +48,7 @@ test.describe("머리글 메뉴: 실습 · 용어집 · AI 스킬 · 내 학습�
         ([k, v]) => localStorage.setItem(k, v),
         [SAVED_KEY, JSON.stringify({ version: 1, lectures: [], missions: [], skills: [], terms: [{ id: "llm", savedAt: "2026-11-01T00:00:00.000Z" }], theory: [] })],
       );
-      for (const p of ["/", "/practice", "/glossary", "/skills", "/saved", `/result?${PRACTITIONER}`, `/result?${BEGINNER}`]) {
+      for (const p of ["/", "/practice", "/glossary", "/skills", "/saved", `/result?${PRACTITIONER}`, `/result?${BEGINNER}`, learn("terms", PRACTITIONER), learn("summary", BEGINNER)]) {
         await page.goto(p);
         await expect(page.getByTestId("saved-count"), p).toHaveText("1");
         const header = page.getByTestId("site-header");
@@ -287,10 +289,10 @@ test.describe("/practice 새 구성 (요청서 §7 · §8 · §9 · §10 · §11
 
 const COURSE_NAMES: Record<string, string> = { beginner: "입문 과정", user: "활용 과정", practitioner: "응용 과정", developer: "심화 과정" };
 
-test.describe("결과 화면 실습 탭", () => {
+test.describe("실습 쪽(/learn/practice)", () => {
   test("지금 과정의 카드만, '실습으로 배우기'는 그 과정으로 거른 /practice", async ({ page }) => {
-    await page.goto(`/result?${RESULT_QUERY}#practice`);
-    const panel = page.getByTestId("result-panel-practice");
+    await page.goto(learn("practice", RESULT_QUERY));
+    const panel = page.locator("main");
     await expect(panel.getByTestId("card-deck")).toBeVisible();
     const ids = await panel.getByTestId("deck-card").evaluateAll((els) => els.map((e) => e.getAttribute("data-id")));
     expect(ids).toEqual(cardsOf("developer").map((c) => c.id));

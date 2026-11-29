@@ -1,5 +1,5 @@
 import AxeBuilder from "@axe-core/playwright";
-import { answerLevelQuestionsLow, expect, LEVEL_ANSWERS_HIGH, preferListView, RESULT_QUERY, test } from "./fixtures";
+import { answerLevelQuestionsLow, expect, learn, LEVEL_ANSWERS_HIGH, preferListView, RESULT_QUERY, test } from "./fixtures";
 
 /**
  * 접근성 점검 (axe-core, WCAG 2.1 A/AA).
@@ -10,6 +10,11 @@ const PAGES = [
   { name: "진단", path: "/diagnosis" },
   { name: "결과", path: `/result?${RESULT_QUERY}` },
   { name: "결과(빈 상태)", path: "/result" },
+  { name: "학습 ① 용어", path: learn("terms", RESULT_QUERY) },
+  { name: "학습 ② 강의", path: learn("lectures", RESULT_QUERY) },
+  { name: "학습 ③ 실습", path: learn("practice", RESULT_QUERY) },
+  { name: "학습 ④ 스킬", path: learn("skills", RESULT_QUERY) },
+  { name: "학습 정리", path: learn("summary", RESULT_QUERY) },
   { name: "용어집", path: "/glossary" },
   { name: "용어집 3분 이론 탭", path: "/glossary?tab=theory" },
   { name: "실습 모음", path: "/practice" },
@@ -51,13 +56,13 @@ for (const scheme of ["light", "dark"] as const) {
       await check(page, `404/${scheme}`);
     });
 
-    test("결과: 용어 행·카드 펼침 (전체 목록 보기)", async ({ page }) => {
+    test("학습: 용어 행·강의 카드 펼침 (전체 목록 보기)", async ({ page }) => {
       await preferListView(page, ["prep"]);
-      await page.goto(`/result?${RESULT_QUERY}#prep`);
+      await page.goto(learn("terms", RESULT_QUERY));
       await page.getByTestId("starter-terms").locator("summary").first().click();
       await page.waitForTimeout(800);
-      await check(page, `결과 용어 펼침/${scheme}`);
-      await page.getByRole("tab", { name: "강의" }).click();
+      await check(page, `용어 펼침/${scheme}`);
+      await page.goto(learn("lectures", RESULT_QUERY));
       const card = page.locator("article").first();
       await card.getByRole("button", { name: "자세히 보기" }).click();
       await card.getByTestId("card-terms").locator("button[aria-pressed]").first().click();
@@ -71,9 +76,9 @@ for (const scheme of ["light", "dark"] as const) {
       await check(page, `용어집 펼침/${scheme}`);
     });
 
-    test("3분 이론: 결과 화면 개념 펼침(전체 목록 보기) · 이론 페이지 딥링크", async ({ page }) => {
+    test("3분 이론: 용어 쪽 개념 펼침(전체 목록 보기) · 이론 페이지 딥링크", async ({ page }) => {
       await preferListView(page, ["prep"]);
-      await page.goto(`/result?${RESULT_QUERY}#prep`);
+      await page.goto(learn("terms", RESULT_QUERY));
       const items = page.getByTestId("theory-list").getByTestId("theory-concept");
       await items.nth(1).locator("summary").click();
       await items.nth(2).locator("summary").click();

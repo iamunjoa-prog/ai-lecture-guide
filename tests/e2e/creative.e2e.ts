@@ -33,6 +33,8 @@ test.describe("이미지·영상 제작 분야", () => {
     await expect(page.getByTestId("summary-toggle")).toContainText("이미지·영상 제작");
     await expect(await openSummary(page)).toContainText("이미지·영상 제작");
 
+    await page.getByTestId("start-primary").click();
+    await page.goto(`/learn/lectures?${new URL(page.url()).search.slice(1)}`);
     const hrefs = await page.locator("article a[href*='youtube.com']").evaluateAll((as) => as.map((a) => (a as HTMLAnchorElement).href));
     const creativeHits = CREATIVE_IDS.filter((id) => hrefs.some((h) => h.includes(id)));
     expect(creativeHits.length).toBeGreaterThanOrEqual(1);
@@ -46,7 +48,7 @@ test.describe("이미지·영상 제작 분야", () => {
     const chips = await openSummary(page);
     await expect(chips).toContainText("마케팅·콘텐츠");
     await expect(chips).toContainText("이미지·영상 제작");
-    await page.goto("/result?l=user&d=marketing&g=use_tools&ko=1");
+    await page.goto("/learn/lectures?l=user&d=marketing&g=use_tools&ko=1");
     expect(await page.locator("article").count()).toBeGreaterThanOrEqual(3);
   });
 

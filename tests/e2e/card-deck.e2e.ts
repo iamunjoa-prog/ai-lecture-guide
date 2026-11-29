@@ -2,19 +2,18 @@ import type { Locator, Page } from "@playwright/test";
 import { chooseSingle, DECK_KEY, expect, LEVEL_ANSWERS_LOW, SAVED_KEY, test } from "./fixtures";
 import { axeCheck, cardsOf, expectNoOverflow } from "./helpers-saved";
 
-/** 결과 화면 '한 장씩 보기' 카드 덱 (실습 · 준비/개념) */
+/** '한 장씩 보기' 카드 덱 (③ 실습 쪽 · ① 용어 쪽) */
 const BASE = "l=user&d=marketing&g=use_tools&ko=1";
 /** 실습 카드가 3장 이상인 과정 (실습 덱 테스트용. 카드 수는 데이터에서 읽는다) */
 const PBASE = "l=beginner&d=marketing&g=use_tools&ko=1";
-const PRACTICE = `/result?${PBASE}&s=practice`;
-const PLECTURES = `/result?${PBASE}&s=lectures`;
-const LECTURES = `/result?${BASE}&s=lectures`;
-const THEORY = `/result?${BASE}&s=theory`;
+const PRACTICE = `/learn/practice?${PBASE}&s=practice`;
+const PLECTURES = `/learn/practice?${PBASE}&s=lectures`;
+const LECTURES = `/learn/terms?${BASE}&s=lectures`;
+const THEORY = `/learn/terms?${BASE}&s=theory`;
 
-const ready = (page: Page) => expect(page.locator('[data-testid="result-tabs"][data-ready]')).toHaveCount(1);
-const journeyReady = (page: Page) => expect(page.locator('[data-testid="journey"][data-ready]')).toHaveCount(1);
-const practiceDeck = (page: Page) => page.getByTestId("result-panel-practice").getByTestId("card-deck");
-const prepDeck = (page: Page) => page.getByTestId("result-panel-prep").getByTestId("card-deck");
+const ready = (page: Page) => expect(page.locator('[data-testid="step-ready"][data-ready][data-saved]')).toHaveCount(1);
+const practiceDeck = (page: Page) => page.getByTestId("card-deck");
+const prepDeck = (page: Page) => page.getByTestId("card-deck");
 const visibleCard = (deck: Locator) => deck.locator('[data-testid="deck-card"]:not([hidden])');
 const savedState = (page: Page) => page.evaluate((k) => JSON.parse(localStorage.getItem(k) ?? "{}"), SAVED_KEY);
 
@@ -47,9 +46,9 @@ test.describe("실습 카드 덱", () => {
     for (const id of ["deck-prev", "deck-next", "deck-skip", "deck-complete", "deck-view-toggle"]) {
       expect((await deck.getByTestId(id).boundingBox())!.height, id).toBeGreaterThanOrEqual(44);
     }
-    // 요금제 안내는 탭 위에 한 번, 카드 안에는 예전 '유료 요금제 기준' 줄 없음 (이용 조건은 데이터가 있을 때만 배지)
-    await expect(page.getByTestId("result-panel-practice").getByTestId("plan-notice")).toHaveCount(1);
-    await expect(page.getByTestId("result-panel-practice").getByText("유료 요금제 기준")).toHaveCount(0);
+    // 요금제 안내는 덱 위에 한 번, 카드 안에는 예전 '유료 요금제 기준' 줄 없음 (이용 조건은 데이터가 있을 때만 배지)
+    await expect(page.getByTestId("plan-notice")).toHaveCount(1);
+    await expect(page.getByText("유료 요금제 기준")).toHaveCount(0);
     await expect(visibleCard(deck).getByTestId("plan-basis")).toHaveCount(0);
     expect(consoleErrors).toEqual([]);
   });
@@ -61,8 +60,12 @@ test.describe("실습 카드 덱", () => {
       .getByTestId("deck-card")
       .evaluateAll((els) => els.map((e) => e.getAttribute("data-id")!));
     expect(deckIds).toEqual(cards.map((c) => c.id));
-    const steps = await page.getByTestId("roadmap-step").count();
     const deck = practiceDeck(page);
+    // 단계 수는 강의 쪽의 로드맵 단계 수 (실습 카드는 순서로 단계에 놓인다)
+    const steps = await page.evaluate(async (q) => {
+      const html = await (await fetch(`/learn/lectures?${q}`)).text();
+      return new DOMParser().parseFromString(html, "text/html").querySelectorAll('[data-testid="roadmap-step"]').length;
+    }, `${PBASE}&s=practice`);
     for (let i = 0; i < cards.length; i++) {
       const step = Math.min(cards[i].order <= 1 ? 1 : cards[i].order === 2 ? 2 : 3, steps);
       await expect(visibleCard(deck)).toContainText(`${step}단계 ·`);
@@ -72,17 +75,14 @@ test.describe("실습 카드 덱", () => {
     await expect(deck.getByTestId("deck-end")).toBeVisible();
   });
 
-  test("[실습 완료 → 다음]: 실습 카드 완료로 저장하고 다음 카드로, 여정의 실습 조건이 바로 채워진다. 다음 방문은 끝내지 않은 첫 카드", async ({ page }) => {
+  test("[실습 완료 → 다음]: 실습 카드 완료로 저장하고 다음 카드로 (강의 쪽 여정에 바로 반영). 다음 방문은 끝내지 않은 첫 카드", async ({ page }) => {
     await page.goto(PRACTICE);
-    await journeyReady(page);
+    await ready(page);
     const deck = practiceDeck(page);
     const firstId = (await visibleCard(deck).getAttribute("data-id"))!;
-    const rule = page.getByTestId("journey-rule");
-    await expect(rule.locator("[data-met]")).toHaveCount(0);
     await deck.getByTestId("deck-complete").click();
     await expect(page.getByTestId("toast")).toHaveText("실습 완료! 내 학습함에 기록했어요");
     await expect(deck.getByTestId("deck-counter")).toContainText("실습 2 /");
-    await expect(rule.locator("[data-met]")).toHaveCount(1);
     const saved = await savedState(page);
     expect(saved.practiceDone).toEqual([expect.objectContaining({ id: firstId })]);
     // 완료한 카드는 점이 채워지고, 다시 가 보면 '완료한 실습이에요' + 주 버튼은 [다음]
@@ -93,18 +93,17 @@ test.describe("실습 카드 덱", () => {
     // 기억을 지우고 다시 열면 끝내지 않은 첫 미션(2번째)부터, 그 카드가 이번 주 미션
     await page.evaluate((k) => localStorage.removeItem(k), DECK_KEY);
     await page.reload();
-    await journeyReady(page);
+    await ready(page);
     await expect(deck.getByTestId("deck-counter")).toContainText("실습 2 /");
   });
 
   test("[건너뛰기]는 완료 표시 없이 넘긴다", async ({ page }) => {
     await page.goto(PRACTICE);
-    await journeyReady(page);
+    await ready(page);
     const deck = practiceDeck(page);
     await deck.getByTestId("deck-skip").click();
     await expect(deck.getByTestId("deck-counter")).toContainText("실습 2 /");
     expect((await savedState(page)).practiceDone ?? []).toEqual([]);
-    await expect(page.getByTestId("journey-rule").locator("[data-met]")).toHaveCount(0);
   });
 
   test("터치로 밀어 넘긴다: 왼쪽 → 다음, 오른쪽 → 이전, 세로로 움직이면 그대로", async ({ page }) => {
@@ -135,15 +134,11 @@ test.describe("실습 카드 덱", () => {
     await page.keyboard.press("ArrowLeft");
     await expect(deck.getByTestId("deck-counter")).toContainText("실습 1 /");
     await expect(deck.getByTestId("deck-live")).toHaveText("1번째 카드");
-    // 덱 밖(탭 줄)의 화살표는 탭을 옮긴다
-    await page.getByRole("tab", { name: "실습" }).focus();
-    await page.keyboard.press("ArrowRight");
-    await expect(page.getByRole("tab", { name: "강의" })).toHaveAttribute("aria-selected", "true");
   });
 
-  test("끝 카드: '오늘 n개 해냈어요'와 다음에 해 볼 것 (실습 모음 · 다른 탭 · 처음부터)", async ({ page }) => {
+  test("끝 카드: '오늘 n개 해냈어요'와 다음에 해 볼 것 (실습 모음 · 다른 단계 · 처음부터)", async ({ page }) => {
     await page.goto(PRACTICE);
-    await journeyReady(page);
+    await ready(page);
     const deck = practiceDeck(page);
     const total = Number(await deck.getAttribute("data-total"));
     await deck.getByTestId("deck-complete").click();
@@ -159,11 +154,11 @@ test.describe("실습 카드 덱", () => {
     await expect(end.getByRole("link", { name: "실습으로 배우기" })).toHaveAttribute("href", "/practice?c=beginner");
     await end.getByRole("button", { name: "처음 카드부터 다시 보기" }).click();
     await expect(deck.getByTestId("deck-counter")).toContainText("실습 1 /");
-    // 다른 탭 링크
+    // 다른 단계 링크
     await deck.getByTestId("deck-prev").focus(); // 끝 카드로 다시 가기 위해 덱 안에 초점
     for (let i = 0; i < total; i++) await page.keyboard.press("ArrowRight");
-    await end.getByRole("link", { name: "강의 탭에서 관련 강의 보기" }).click();
-    await expect(page.getByRole("tab", { name: "강의" })).toHaveAttribute("aria-selected", "true");
+    await end.getByRole("link", { name: "강의에서 관련 강의 보기" }).click();
+    await expect(page).toHaveURL(/\/learn\/lectures\?/);
   });
 
   test("이어서 보기: 보던 카드를 진단마다 기억하고, '처음부터 보기'로 돌아간다", async ({ page }) => {
@@ -179,7 +174,7 @@ test.describe("실습 카드 덱", () => {
     await expect(visibleCard(deck)).toHaveAttribute("data-id", id!);
     await expect(deck.getByTestId("deck-resumed")).toBeVisible();
     // 다른 진단(공부 방법이 다르면 다른 결과)은 따로 기억한다
-    await page.goto(`/result?${PBASE}&s=all#practice`);
+    await page.goto(`/learn/practice?${PBASE}&s=all`);
     await ready(page);
     await expect(deck.getByTestId("deck-counter")).toContainText("실습 1 /");
     await page.goto(PRACTICE);
@@ -192,7 +187,7 @@ test.describe("실습 카드 덱", () => {
     await page.goto(PRACTICE);
     await ready(page);
     await practiceDeck(page).getByTestId("deck-view-toggle").click();
-    const panel = page.getByTestId("result-panel-practice");
+    const panel = page.locator("main");
     await expect(panel.getByTestId("deck-list")).toBeVisible();
     await expect(panel.getByTestId("practice-card-item").first()).toBeVisible();
     await expect(panel.getByTestId("card-deck")).toHaveCount(0);
@@ -203,12 +198,12 @@ test.describe("실습 카드 덱", () => {
     await expect(practiceDeck(page)).toBeVisible();
     await page.reload();
     await expect(practiceDeck(page)).toBeVisible();
-    // 준비 탭 선택은 따로
-    await page.getByRole("tab", { name: "준비" }).click();
+    // 용어 쪽 선택은 따로 (실습은 목록으로 남아 있어도 용어 쪽은 한 장씩)
+    await page.goto(LECTURES);
     await expect(prepDeck(page)).toBeVisible();
   });
 
-  test("실습 탭 카드의 용어 링크 → 용어집 '← 실습으로 돌아가기' → 같은 카드", async ({ page }) => {
+  test("실습 쪽 카드의 용어 링크 → 용어집 '← 실습으로 돌아가기' → 같은 카드", async ({ page }) => {
     await page.goto(PRACTICE);
     await ready(page);
     const deck = practiceDeck(page);
@@ -221,20 +216,16 @@ test.describe("실습 카드 덱", () => {
     await expect(back).toHaveText("← 실습으로 돌아가기");
     await expect(back).toHaveAttribute("href", `${PRACTICE}#pcard-${id}`);
     await back.click();
-    await expect(page.getByRole("tab", { name: "실습" })).toHaveAttribute("aria-selected", "true");
+    await expect(page).toHaveURL(/\/learn\/practice\?/);
     await expect(visibleCard(practiceDeck(page))).toHaveAttribute("data-id", id!);
   });
 
-  test("#pcard-… 딥링크는 실습 탭의 그 카드를 연다", async ({ page }) => {
+  test("#pcard-… 딥링크는 실습 쪽의 그 카드를 연다", async ({ page }) => {
     await page.goto(PLECTURES);
-    const ids = await page
-      .getByTestId("result-panel-practice")
-      .getByTestId("deck-card")
-      .evaluateAll((els) => els.map((e) => e.getAttribute("data-id")!));
+    const ids = await page.getByTestId("deck-card").evaluateAll((els) => els.map((e) => e.getAttribute("data-id")!));
     const target = ids[2];
     await ready(page);
     await page.goto(`${PLECTURES}#pcard-${target}`);
-    await expect(page.getByRole("tab", { name: "실습" })).toHaveAttribute("aria-selected", "true");
     const deck = practiceDeck(page);
     await expect(visibleCard(deck)).toHaveAttribute("data-id", target);
     await expect(deck.getByTestId("deck-counter")).toContainText("실습 3 /");
@@ -242,9 +233,9 @@ test.describe("실습 카드 덱", () => {
   });
 });
 
-test.describe("준비/개념 카드 덱", () => {
+test.describe("용어 쪽(① 기본 용어) 카드 덱", () => {
   test("강의 위주: 용어(몸풀기) 4장 먼저, 그다음 개념. 용어 카드는 '뜻 보기'로 뒤집는다", async ({ page }) => {
-    await page.goto(`${LECTURES}#prep`);
+    await page.goto(LECTURES);
     await ready(page);
     const deck = prepDeck(page);
     await expect(deck).toHaveAttribute("aria-label", "강의 전 준비");
@@ -268,7 +259,7 @@ test.describe("준비/개념 카드 덱", () => {
 
   test("개념 카드: 처음엔 제목·요약·첫 문단, '더 보기'로 쉽게 말하면·바로 해보기. [읽었어요 → 다음]이 읽음으로 기록", async ({ page }) => {
     await page.goto(THEORY);
-    await journeyReady(page);
+    await ready(page);
     const deck = prepDeck(page);
     const card = visibleCard(deck);
     const conceptId = (await card.getAttribute("data-id"))!;
@@ -287,12 +278,12 @@ test.describe("준비/개념 카드 덱", () => {
     await deck.getByTestId("deck-prev").click();
     await expect(visibleCard(deck).getByTestId("deck-done-line")).toContainText("읽은 개념이에요");
     await visibleCard(deck).getByRole("button", { name: "읽음 취소" }).click();
-    await expect(page.getByTestId("journey-rule").locator("[data-met]")).toHaveCount(0);
+    await expect.poll(async () => (await savedState(page)).theoryRead).toEqual([]);
   });
 
   test("끝 카드: '개념 n개 읽었어요'", async ({ page }) => {
     await page.goto(THEORY);
-    await journeyReady(page);
+    await ready(page);
     const deck = prepDeck(page);
     const total = Number(await deck.getAttribute("data-total"));
     await deck.getByTestId("deck-complete").click();
@@ -301,10 +292,11 @@ test.describe("준비/개념 카드 덱", () => {
     const end = deck.getByTestId("deck-end");
     await expect(end.getByRole("heading", { level: 3 })).toHaveText("개념 2개 읽었어요");
     await expect(end.getByRole("link", { name: "개념 이해하기" })).toHaveAttribute("href", /\/glossary\?tab=theory/);
-    await expect(end.getByRole("link", { name: "실습 탭에서 직접 해 보기" })).toHaveAttribute("href", "#practice");
+    await expect(end.getByRole("link", { name: "실습에서 직접 해 보기" })).toHaveAttribute("href", /^\/learn\/practice\?/);
+    await expect(end.getByRole("link", { name: "강의에서 강의 보기" })).toHaveAttribute("href", /^\/learn\/lectures\?/);
   });
 
-  test("#theory-… 딥링크는 개념 탭의 그 개념 카드를 연다", async ({ page }) => {
+  test("#theory-… 딥링크는 용어 쪽의 그 개념 카드를 연다", async ({ page }) => {
     await page.goto(THEORY);
     const ids = await prepDeck(page)
       .getByTestId("deck-card")
@@ -313,7 +305,6 @@ test.describe("준비/개념 카드 덱", () => {
     await page.goto(LECTURES);
     await ready(page);
     await page.goto(`${LECTURES}#${ids[2]}`);
-    await expect(page.getByRole("tab", { name: "준비" })).toHaveAttribute("aria-selected", "true");
     const deck = prepDeck(page);
     await expect(visibleCard(deck)).toHaveAttribute("id", ids[2]);
     await expect(page.locator(`[id="${ids[2]}"]`)).toBeInViewport();
@@ -360,7 +351,8 @@ test.describe("좁은 화면", () => {
     for (let i = 1; i < total; i++) await deck.getByTestId("deck-next").click();
     await expect(deck.getByTestId("deck-end")).toBeVisible();
     await expectNoOverflow(page);
-    await page.getByRole("tab", { name: "준비" }).click();
+    await page.goto(LECTURES);
+    await ready(page);
     await visibleCard(prepDeck(page)).getByTestId("term-flip").click();
     await expectNoOverflow(page);
     await page.goto(THEORY);
@@ -375,7 +367,7 @@ for (const scheme of ["light", "dark"] as const) {
     test.use({ colorScheme: scheme });
     test("실습 덱(완료 카드 포함) · 끝 카드 · 개념 카드 펼침 · 용어 카드 뒤집음 · 개념 끝 카드", async ({ page }) => {
       await page.goto(PRACTICE);
-      await journeyReady(page);
+      await ready(page);
       const deck = practiceDeck(page);
       await deck.getByTestId("deck-complete").click();
       await deck.getByTestId("deck-prev").click();
@@ -388,7 +380,7 @@ for (const scheme of ["light", "dark"] as const) {
       await axeCheck(page, `실습 끝 카드/${scheme}`);
 
       await page.goto(THEORY);
-      await journeyReady(page);
+      await ready(page);
       const prep = prepDeck(page);
       await visibleCard(prep).getByTestId("concept-more").click();
       await page.waitForTimeout(600);

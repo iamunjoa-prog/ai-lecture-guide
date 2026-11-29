@@ -1,4 +1,4 @@
-import { chooseSingle, DOMAIN_TITLE, expect, GOAL_TITLE, LEVEL_TITLES, preferListView, RESULT_QUERY, STUDY_TITLE, test } from "./fixtures";
+import { chooseSingle, DOMAIN_TITLE, expect, GOAL_TITLE, learn, LEVEL_TITLES, preferListView, RESULT_QUERY, STUDY_TITLE, test } from "./fixtures";
 
 const Q = {
   ...LEVEL_TITLES,
@@ -97,8 +97,10 @@ test.describe("진단", () => {
       ko: "0",
       s: "practice",
     });
-    await expect(page.getByRole("heading", { level: 1 })).toContainText("응용 과정 맞춤 로드맵");
-    expect(await page.locator("article").count()).toBeGreaterThanOrEqual(3);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("응용 과정에서 시작해요.");
+    // 실습 위주를 골랐으니 시작 버튼은 '실습부터 시작하기'
+    await expect(page.getByTestId("start-primary")).toHaveText("실습부터 시작하기 →");
+    await expect(page.locator("article")).toHaveCount(0);
     expect(consoleErrors).toEqual([]);
   });
 
@@ -111,8 +113,8 @@ test.describe("진단", () => {
 
 test.describe("결과", () => {
   test("강의 카드마다 강사·추천 사유·얻을 것 3가지·유튜브 새 탭 링크가 있다", async ({ page, consoleErrors }) => {
-    await page.goto(`/result?${RESULT_QUERY}`);
-    await expect(page.getByRole("heading", { level: 1 })).toContainText("맞춤 로드맵");
+    await page.goto(learn("lectures", RESULT_QUERY));
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("익힌 용어를 떠올리며 강의를 들어 봐요.");
     const cards = page.locator("article");
     const n = await cards.count();
     expect(n).toBeGreaterThanOrEqual(3);
@@ -164,8 +166,8 @@ test.describe("결과", () => {
 });
 
 test.describe("강사 선정 기준 시트", () => {
-  for (const path of ["/", `/result?${RESULT_QUERY}`]) {
-    test(`${path === "/" ? "랜딩" : "결과"}: 열리고 Esc·확인 버튼으로 닫힌다`, async ({ page }) => {
+  for (const path of ["/", learn("lectures", RESULT_QUERY)]) {
+    test(`${path === "/" ? "랜딩" : "강의 쪽"}: 열리고 Esc·확인 버튼으로 닫힌다`, async ({ page }) => {
       await page.goto(path);
       const trigger = page.getByRole("button", { name: /강사 선정 기준 보기/ });
       const dialog = page.getByRole("dialog", { name: "이런 강사의 유튜브 강의만 선별합니다" });
@@ -190,7 +192,7 @@ test.describe("강사 선정 기준 시트", () => {
 test.describe("좁은 화면(320px)", () => {
   test.use({ viewport: { width: 320, height: 640 } });
 
-  for (const path of ["/", "/diagnosis", "/glossary", "/theory#transformer-and-attention", "/glossary?tab=theory", "/practice", `/result?${RESULT_QUERY}`, "/result?l=user&d=startup,marketing,education&g=use_tools&ko=1", "/result"]) {
+  for (const path of ["/", "/diagnosis", "/glossary", "/theory#transformer-and-attention", "/glossary?tab=theory", "/practice", `/result?${RESULT_QUERY}`, "/result?l=user&d=startup,marketing,education&g=use_tools&ko=1", "/result", learn("terms", RESULT_QUERY), learn("lectures", RESULT_QUERY), learn("practice", RESULT_QUERY), learn("skills", RESULT_QUERY), learn("summary", RESULT_QUERY)]) {
     test(`가로 스크롤이 생기지 않는다: ${path}`, async ({ page }) => {
       await page.goto(path);
       await page.waitForLoadState("networkidle");
@@ -223,7 +225,7 @@ test.describe("좁은 화면(320px)", () => {
 });
 
 test("주요 화면에서 콘솔 에러가 없다", async ({ page, consoleErrors }) => {
-  for (const path of ["/", "/diagnosis", `/result?${RESULT_QUERY}`, "/result?l=beginner&d=education&g=understand&ko=1", "/result?bad=1"]) {
+  for (const path of ["/", "/diagnosis", `/result?${RESULT_QUERY}`, "/result?l=beginner&d=education&g=understand&ko=1", "/result?bad=1", learn("terms", RESULT_QUERY), learn("lectures", RESULT_QUERY), learn("practice", RESULT_QUERY), learn("skills", RESULT_QUERY), learn("summary", RESULT_QUERY), learn("terms", "bad=1")]) {
     await page.goto(path);
     await page.waitForLoadState("networkidle");
   }
@@ -233,7 +235,7 @@ test("주요 화면에서 콘솔 에러가 없다", async ({ page, consoleErrors
 test.describe("결과: 용어와 간결한 카드", () => {
   test("시작 전 용어(전체 목록 보기)는 처음 4개만 보이고 '더 보기'로 나머지를 펼친다", async ({ page }) => {
     await preferListView(page, ["prep"]);
-    await page.goto(`/result?${RESULT_QUERY}#prep`);
+    await page.goto(learn("terms", RESULT_QUERY));
     await expect(page.getByRole("heading", { level: 2, name: "시작 전에 알아두면 좋은 용어" })).toBeVisible();
     const rows = page.getByTestId("starter-terms").locator("details");
     await expect(rows).toHaveCount(4);
@@ -257,19 +259,19 @@ test.describe("결과: 용어와 간결한 카드", () => {
     await expect(page.getByRole("link", { name: /용어로 이해하기/ })).toHaveAttribute("href", /^\/glossary/);
   });
 
-  test("강의 탭은 단계 제목(작게)과 카드만: 큰 숫자·로드맵 머리·준비 안내 한 줄이 없고, 시작 강의를 안내한다", async ({ page }) => {
-    await page.goto(`/result?${RESULT_QUERY}`);
+  test("강의 쪽은 단계 제목(작게)과 카드만: 큰 숫자·로드맵 머리·준비 안내 한 줄이 없고, 시작 강의를 안내한다", async ({ page }) => {
+    await page.goto(learn("lectures", RESULT_QUERY));
     await expect(page.getByRole("heading", { level: 2, name: /^1단계 · / })).toBeVisible();
     await expect(page.getByRole("heading", { name: "추천 로드맵" })).toHaveCount(0);
     await expect(page.getByRole("link", { name: "추천 강의 바로 보기" })).toHaveCount(0);
     await expect(page.getByTestId("prep-hint")).toHaveCount(0);
     await expect(page.getByText("1단계부터 순서대로 보세요")).toHaveCount(0);
-    await expect(page.getByTestId("result-panel-lectures").getByTestId("weekly-mission")).toHaveCount(0);
+    await expect(page.getByTestId("weekly-mission")).toHaveCount(0);
     await expect(page.getByText("여기서 먼저 시작하세요")).toHaveCount(1);
   });
 
   test("강의 카드에 언어와 한국어 자막 여부가 쉬운 말로 표시된다", async ({ page }) => {
-    await page.goto(`/result?${RESULT_QUERY}`);
+    await page.goto(learn("lectures", RESULT_QUERY));
     const info = page.locator("article ul[aria-label='강의 정보']");
     const texts = await info.allInnerTexts();
     expect(texts.length).toBeGreaterThan(0);
@@ -280,7 +282,7 @@ test.describe("결과: 용어와 간결한 카드", () => {
   });
 
   test("단계의 첫 카드만 추천 이유 박스를 보여 준다", async ({ page }) => {
-    await page.goto(`/result?${RESULT_QUERY}`);
+    await page.goto(learn("lectures", RESULT_QUERY));
     const steps = page.getByTestId("roadmap-step");
     const stepCount = await steps.count();
     for (let i = 0; i < stepCount; i++) {
@@ -292,7 +294,7 @@ test.describe("결과: 용어와 간결한 카드", () => {
   });
 
   test("자세히 보기가 얻을 것을 펼치고, 핵심 용어 태그가 설명을 토글한다", async ({ page }) => {
-    await page.goto(`/result?${RESULT_QUERY}`);
+    await page.goto(learn("lectures", RESULT_QUERY));
     const card = page.locator("article").first();
     const more = card.getByRole("button", { name: "자세히 보기" });
     await expect(card.getByText("이 강의로 얻을 수 있는 것")).toBeHidden();
@@ -334,7 +336,7 @@ test.describe("용어집", () => {
   });
 
   test("결과 카드의 용어 링크로 용어집에 닿으면 펼쳐진다", async ({ page }) => {
-    await page.goto(`/result?${RESULT_QUERY}`);
+    await page.goto(learn("lectures", RESULT_QUERY));
     const card = page.locator("article").first();
     await card.getByRole("button", { name: "자세히 보기" }).click();
     await card.getByTestId("card-terms").locator("button[aria-pressed]").first().click();

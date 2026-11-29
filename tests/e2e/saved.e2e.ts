@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
-import { expect, RESULT_QUERY, SAVED_KEY, test } from "./fixtures";
+import { expect, learn, RESULT_QUERY, SAVED_KEY, test } from "./fixtures";
 import { axeCheck, CARDS, expectNoOverflow, GLOSSARY, lectureWithMissionAndSkill, PRACTICE } from "./helpers-saved";
 
 /** 내 학습함: 저장 버튼 · 배지 · /saved 탭 · 내보내기/가져오기 · 전체 삭제 · 저장 불가 */
@@ -25,8 +25,8 @@ function seed() {
 }
 
 test.describe("저장 버튼과 내 학습함", () => {
-  test("결과에서 강의 저장 → 배지 개수 → /saved에 나온다 (새로고침에도 유지)", async ({ page, consoleErrors }) => {
-    await page.goto(`/result?${RESULT_QUERY}`);
+  test("강의 쪽에서 강의 저장 → 배지 개수 → /saved에 나온다 (새로고침에도 유지)", async ({ page, consoleErrors }) => {
+    await page.goto(learn("lectures", RESULT_QUERY));
     const badge = page.getByTestId("saved-count");
     await expect(badge).toHaveCount(0);
     const card = page.locator("article").first();
@@ -45,7 +45,7 @@ test.describe("저장 버튼과 내 학습함", () => {
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("내 학습함");
     await expect(page.getByTestId("lectures-want")).toContainText(title);
     await expect(page.getByTestId("saved-summary")).toContainText("강의 0/1 완료");
-    // 결과 화면을 봤으니 최근 진단이 기억된다
+    // 학습 쪽을 봤으니 최근 진단이 기억된다
     await expect(page.getByRole("link", { name: /최근 진단 결과 다시 보기/ })).toHaveAttribute("href", /^\/result\?/);
     expect(consoleErrors).toEqual([]);
   });
@@ -247,7 +247,7 @@ test.describe("저장할 수 없는 브라우저", () => {
   });
 
   test("저장 버튼은 안내만 하고, 화면은 그대로 동작한다", async ({ page, consoleErrors }) => {
-    await page.goto(`/result?${RESULT_QUERY}`);
+    await page.goto(learn("lectures", RESULT_QUERY));
     const save = page.locator("article").first().getByRole("button", { name: /^강의 저장/ });
     await save.click();
     await expect(page.getByTestId("toast")).toHaveText("이 브라우저에서는 저장할 수 없어요");
