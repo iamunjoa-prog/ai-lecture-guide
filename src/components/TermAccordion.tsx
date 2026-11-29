@@ -6,7 +6,7 @@ import { SaveToggle } from "./saved/SaveToggle";
 export const LEVEL_TAGS: Record<Level, string> = {
   beginner: "입문",
   user: "활용",
-  practitioner: "실무",
+  practitioner: "응용",
   developer: "심화",
 };
 

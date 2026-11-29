@@ -111,7 +111,7 @@ describe("selectTheory (실제 데이터)", () => {
     }
   });
 
-  it("실무자 에이전트 목표는 '가드레일과 사람 검토'를 본다", () => {
+  it("응용 과정 학습자 에이전트 목표는 '가드레일과 사람 검토'를 본다", () => {
     expect(selectTheory({ level: "practitioner", goals: ["build_agents"] }, theory).map((c) => c.id)).toContain(
       "guardrails-and-human-review",
     );

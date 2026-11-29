@@ -23,7 +23,7 @@ export const THEORY_LECTURES_MAX = 2;
 export const THEORY_LEVEL_TITLES: Record<Level, string> = {
   beginner: "입문 이론",
   user: "활용 이론",
-  practitioner: "실무 이론",
+  practitioner: "응용 이론",
   developer: "심화 이론",
 };
 

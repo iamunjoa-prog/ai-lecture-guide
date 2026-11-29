@@ -51,7 +51,7 @@ export type SkillFilter = "all" | Exclude<Level, "beginner">;
 export const SKILL_FILTERS: readonly { value: SkillFilter; label: string }[] = [
   { value: "all", label: "전체" },
   { value: "user", label: "활용" },
-  { value: "practitioner", label: "실무" },
+  { value: "practitioner", label: "응용" },
   { value: "developer", label: "심화" },
 ];
 

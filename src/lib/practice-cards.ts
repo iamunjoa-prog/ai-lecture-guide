@@ -1,7 +1,7 @@
 /**
  * 실습 2.0 카드 (과정별 실습). 순수 함수만 있고 I/O는 없다. 데이터는 `data/practice-cards.json`.
  *
- * - 과정 = Level. 입문(beginner)·활용(user)·실무(practitioner)는 4장, 심화(developer)는 3장 (모두 15장).
+ * - 과정 = Level. 입문(beginner)·활용(user)·응용(practitioner)는 4장, 심화(developer)는 3장 (모두 15장).
  * - order는 과정 안 순서(1~4)이고 로드맵 단계와 맞춘다: order 1 → 1단계, 2 → 2단계, 3·4 → 3단계.
  * - appGuides[app].available
  *     true  = 개인이 쓸 수 있는 기능 (유료 전용이면 note에 적는다)

@@ -202,7 +202,7 @@ describe("용어 한 입", () => {
   });
 });
 
-describe("scoreToLevel — 시작 과정 (입문 · 활용 · 실무만)", () => {
+describe("scoreToLevel — 시작 과정 (입문 · 활용 · 응용만)", () => {
   it("전부 최저 → beginner (0점)", () => {
     expect(levelScore(base)).toBe(0);
     expect(scoreToLevel(base)).toBe("beginner");
@@ -220,7 +220,7 @@ describe("scoreToLevel — 시작 과정 (입문 · 활용 · 실무만)", () =>
     expect(levelScore(three)).toBe(LEVEL_THRESHOLDS.user);
     expect(scoreToLevel(three)).toBe("user");
   });
-  it("대화형 사용만으로는(최대 9점, 코드를 돌려 본 것까지 10점) 실무에 닿지 않는다", () => {
+  it("대화형 사용만으로는(최대 9점, 코드를 돌려 본 것까지 10점) 응용에 닿지 않는다", () => {
     const nine = A("daily", "saved", "multi", "none");
     expect(levelScore(nine)).toBe(9);
     expect(scoreToLevel(nine)).toBe("user");
@@ -228,7 +228,7 @@ describe("scoreToLevel — 시작 과정 (입문 · 활용 · 실무만)", () =>
     expect(levelScore(ten)).toBe(10);
     expect(scoreToLevel(ten)).toBe("user");
   });
-  it("'AI에게 통째로 맡김'(delegate) + 8점 이상이면 실무, 7점이면 활용", () => {
+  it("'AI에게 통째로 맡김'(delegate) + 8점 이상이면 응용, 7점이면 활용", () => {
     const seven = A("sometimes", "detailed", "agent", "none");
     expect(levelScore(seven)).toBe(7);
     expect(scoreToLevel(seven)).toBe("user");
@@ -236,7 +236,7 @@ describe("scoreToLevel — 시작 과정 (입문 · 활용 · 실무만)", () =>
     expect(levelScore(eight)).toBe(LEVEL_THRESHOLDS.practitioner);
     expect(scoreToLevel(eight)).toBe("practitioner");
   });
-  it("AI와 도구를 만들어 봤거나 직접 코딩하면(build) 점수와 무관하게 실무", () => {
+  it("AI와 도구를 만들어 봤거나 직접 코딩하면(build) 점수와 무관하게 응용", () => {
     expect(scoreToLevel({ ...base, lv_build: "tool" })).toBe("practitioner");
     expect(scoreToLevel({ ...base, lv_build: "code" })).toBe("practitioner");
     expect(scoreToLevel({ ...base, lv_build: "ran" })).toBe("beginner");
@@ -259,7 +259,7 @@ describe("scoreToLevel — 시작 과정 (입문 · 활용 · 실무만)", () =>
 
 /**
  * 페르소나 표: 대상(20대 후반~50대 초반 비전문가)이 맞는 시작 과정에 도착하는지.
- * 개발자 페르소나는 이제 실무 과정에서 시작한다(심화는 과정 지도에서 연다). SPEC.md §1 "시작 과정 판정"과 같은 표.
+ * 개발자 페르소나는 이제 응용 과정에서 시작한다(심화는 과정 지도에서 연다). SPEC.md §1 "시작 과정 판정"과 같은 표.
  */
 const PERSONAS: { name: string; answers: ReturnType<typeof A>; score: number; level: Level }[] = [
   { name: "처음 써 보는 사회초년생", answers: A("never", "simple", "none", "none"), score: 0, level: "beginner" },
@@ -353,7 +353,7 @@ describe("buildDiagnosis", () => {
     expect(buildDiagnosis({ ...ok, goal: ["unsure", "use_tools"] })).toBeNull();
     expect(buildDiagnosis({ ...ok, preferKorean: ["maybe"], study: ["all"] })).toBeNull();
   });
-  it("수준은 4개 질문 답으로 정한다 (개발자도 실무 과정에서 시작)", () => {
+  it("수준은 4개 질문 답으로 정한다 (개발자도 응용 과정에서 시작)", () => {
     const answers = Object.fromEntries(Object.entries(A("daily", "structured", "multi", "code")).map(([k, v]) => [k, [v]]));
     expect(buildDiagnosis({ ...answers, domains: ["coding"], goal: ["build_agents"], preferKorean: ["no"], study: ["all"] })?.level).toBe("practitioner");
   });

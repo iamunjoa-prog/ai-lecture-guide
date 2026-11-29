@@ -40,7 +40,7 @@ export const ESSENTIAL_TERM_IDS: readonly string[] = ["hallucination", "privacy-
 export const GLOSSARY_LEVEL_TITLES: Record<Level, string> = {
   beginner: "입문 용어",
   user: "활용 용어",
-  practitioner: "실무 용어",
+  practitioner: "응용 용어",
   developer: "심화 용어",
 };
 

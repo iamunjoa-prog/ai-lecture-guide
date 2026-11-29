@@ -19,7 +19,7 @@ export interface Conclusion {
 export const CONCLUSION_NOW: Record<Level, string> = {
   beginner: "입문 과정은 AI와 이제 막 친해지는 과정이에요. 편하게 물어보는 것부터 해요.",
   user: "활용 과정은 AI에게 묻고 글을 다듬는 데 익숙한 분을 위한 과정이에요.",
-  practitioner: "실무 과정은 AI를 일과 생활에 꾸준히 쓰는 분을 위한 과정이에요.",
+  practitioner: "응용 과정은 AI를 일과 생활에 꾸준히 쓰는 분을 위한 과정이에요.",
   developer: "심화 과정은 API·코딩 에이전트로 AI를 직접 다루는 과정이에요.",
 };
 

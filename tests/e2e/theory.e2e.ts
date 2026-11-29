@@ -106,7 +106,7 @@ test.describe("용어집 3분 이론 탭 (예전 /theory)", () => {
     await expect(page).toHaveTitle(/용어집/);
     await expect(theoryTab(page)).toHaveAttribute("aria-selected", "true");
     const panel = page.getByRole("tabpanel", { name: "3분 이론" });
-    for (const t of ["입문 이론", "활용 이론", "실무 이론", "심화 이론"]) {
+    for (const t of ["입문 이론", "활용 이론", "응용 이론", "심화 이론"]) {
       await expect(panel.getByRole("heading", { level: 2, name: t })).toBeVisible();
     }
     await expect(page.getByRole("navigation", { name: "3분 이론 과정별 바로가기" }).getByRole("link")).toHaveCount(4);

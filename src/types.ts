@@ -119,7 +119,7 @@ export interface PracticeCard {
   title: string;
   minutes: number; // 예상 소요 시간
   outcome: string; // 이 실습으로 얻는 것 (한 문장)
-  apps: PracticeApp[]; // 고를 수 있는 앱 (입문~실무: chatgpt/claude/gemini, 심화: claude_code/codex/gemini_cli)
+  apps: PracticeApp[]; // 고를 수 있는 앱 (입문~응용: chatgpt/claude/gemini, 심화: claude_code/codex/gemini_cli)
   appGuides: Partial<
     Record<
       PracticeApp,

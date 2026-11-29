@@ -34,7 +34,7 @@ const allTexts = (c: PracticeCard): string[] => [
 ];
 
 describe("practice-cards.json", () => {
-  // 오너 목록: 기존 12장 + 새 3장 = 15장 (입문 4 · 활용 4 · 실무 4 · 심화 3)
+  // 오너 목록: 기존 12장 + 새 3장 = 15장 (입문 4 · 활용 4 · 응용 4 · 심화 3)
   it("15장, 과정별 4/4/4/3장, order는 과정 안에서 1부터 빈틈없이", () => {
     expect(cards).toHaveLength(15);
     const expected: Record<Level, number> = { beginner: 4, user: 4, practitioner: 4, developer: 3 };
@@ -57,7 +57,7 @@ describe("practice-cards.json", () => {
     }
   });
 
-  it("과정별 앱: 입문~실무는 ChatGPT·Claude·Gemini 셋 다, 심화는 Claude Code·Codex(+Gemini CLI)", () => {
+  it("과정별 앱: 입문~응용는 ChatGPT·Claude·Gemini 셋 다, 심화는 Claude Code·Codex(+Gemini CLI)", () => {
     for (const c of cards) {
       if (c.course === "developer") {
         expect(c.apps, c.id).toEqual(expect.arrayContaining(["claude_code", "codex"]));
@@ -102,7 +102,7 @@ describe("practice-cards.json", () => {
     }
   });
 
-  it("분야 키가 맞고, 입문~실무는 7개 분야 모두, 심화·안전 카드는 4개 이상", () => {
+  it("분야 키가 맞고, 입문~응용는 7개 분야 모두, 심화·안전 카드는 4개 이상", () => {
     for (const c of cards) {
       for (const k of Object.keys(c.examples)) expect(LIFE_CATEGORIES, c.id).toContain(k);
       const n = categoriesOf(c).length;

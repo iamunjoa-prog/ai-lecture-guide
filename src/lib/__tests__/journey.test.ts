@@ -27,7 +27,7 @@ const progress = (fn: (s: SavedState) => SavedState): SavedState => fn(emptySave
 describe("buildJourney — 느슨한 과정 수료 규칙", () => {
   it("저장 상태가 없으면(서버 렌더) 진행은 0, 지금 단계는 1단계", () => {
     const j = buildJourney("practitioner", STEPS, null);
-    expect(j.courseLabel).toBe("실무 과정");
+    expect(j.courseLabel).toBe("응용 과정");
     expect(j.steps.map((s) => [s.number, s.label, s.complete, s.needsPractice])).toEqual([
       [1, "기초 다지기", false, true],
       [2, "실전 활용", false, true],
@@ -124,7 +124,7 @@ describe("표시 문구", () => {
   });
   it("요약 한 줄", () => {
     expect(summaryLine("입문 과정", [], 1)).toBe("입문 과정 · 분야 미정 · 목표 1개");
-    expect(summaryLine("실무 과정", ["업무 자동화"], 2)).toBe("실무 과정 · 업무 자동화 · 목표 2개");
+    expect(summaryLine("응용 과정", ["업무 자동화"], 2)).toBe("응용 과정 · 업무 자동화 · 목표 2개");
     expect(summaryLine("심화 과정", ["코딩", "데이터 분석"], 3)).toBe("심화 과정 · 코딩 외 1 · 목표 3개");
   });
   it("앵커 id", () => {

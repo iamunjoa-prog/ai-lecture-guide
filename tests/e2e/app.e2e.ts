@@ -97,7 +97,7 @@ test.describe("진단", () => {
       ko: "0",
       s: "practice",
     });
-    await expect(page.getByRole("heading", { level: 1 })).toContainText("실무 과정 맞춤 로드맵");
+    await expect(page.getByRole("heading", { level: 1 })).toContainText("응용 과정 맞춤 로드맵");
     expect(await page.locator("article").count()).toBeGreaterThanOrEqual(3);
     expect(consoleErrors).toEqual([]);
   });
@@ -314,11 +314,11 @@ test.describe("결과: 용어와 간결한 카드", () => {
 });
 
 test.describe("용어집", () => {
-  test("과정별 4개 구역(입문·활용·실무·심화 용어)과 빠른 이동이 있다", async ({ page, consoleErrors }) => {
+  test("과정별 4개 구역(입문·활용·응용·심화 용어)과 빠른 이동이 있다", async ({ page, consoleErrors }) => {
     await page.goto("/glossary");
     await expect(page).toHaveTitle(/용어집/);
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("용어집");
-    for (const t of ["입문 용어", "활용 용어", "실무 용어", "심화 용어"]) {
+    for (const t of ["입문 용어", "활용 용어", "응용 용어", "심화 용어"]) {
       await expect(page.getByRole("heading", { level: 2, name: t })).toBeVisible();
     }
     await expect(page.getByRole("navigation", { name: "용어 과정별 바로가기" }).getByRole("link")).toHaveCount(4);
