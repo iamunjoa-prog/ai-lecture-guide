@@ -1,22 +1,18 @@
 import Link from "next/link";
-import { Button, IconArrowRight, IconCheck, Reveal, Slide } from "@/components/ui";
+import { Button, IconArrowRight, IconCheck, IconChevronRight, Reveal, Slide } from "@/components/ui";
 import { CriteriaSheet } from "@/components/CriteriaSheet";
 import { credentialBadge, instructors, videos } from "@/components/catalog";
+import { SiteFooterLinks } from "@/components/SiteFooterLinks";
 import { SiteHeaderBar } from "@/components/SiteHeaderBar";
 import { CRITERIA, EXCLUDED_NOTE } from "@/components/criteria";
-import { DIAGNOSIS_MINUTES, LEVEL_QUESTIONS, QUESTION_COUNT, QUESTION_COUNT_TEXT } from "@/lib/questions";
+import { DIAGNOSIS_MINUTES, QUESTION_COUNT_TEXT } from "@/lib/questions";
 
-const STEPS = [
-  {
-    title: "시작할 과정을 정합니다",
-    desc: `AI를 얼마나, 어떻게 써 봤는지 묻는 ${LEVEL_QUESTIONS.length}개 문항으로 입문 · 활용 · 실무 중 시작할 과정을 정합니다. 낯선 용어는 질문 아래에서 바로 풀어 드려요.`,
-  },
-  { title: "분야와 목표를 고릅니다", desc: "업무 자동화, 마케팅, 교육 등 관심 분야와 이루고 싶은 목표를 알려 주세요." },
-  {
-    title: "과정마다 강의와 실습을 이어 갑니다",
-    desc: "입문 → 활용 → 실무 → 심화 과정마다 들을 강의와 따라 할 실습을 순서대로 정리합니다. 다음 과정은 언제든 열어 볼 수 있어요.",
-  },
-];
+/** 진단 없이 바로 가는 세 갈래 (순서 고정) */
+const PATHS = [
+  { href: "/lectures", title: "강의로 배우기", desc: "AI 전문가의 엄선된 유튜브 강의" },
+  { href: "/practice", title: "실습으로 배우기", desc: "직접 따라 하며 익히는 AI 활용법" },
+  { href: "/glossary", title: "용어로 이해하기", desc: "어려운 AI 용어와 개념을 쉽게" },
+] as const;
 
 export default function Home() {
   const instructorCount = instructors.length;
@@ -24,79 +20,89 @@ export default function Home() {
 
   return (
     <main className="flex min-h-dvh flex-col">
-      {/* 1. 히어로 — 어두운 키노트 슬라이드 */}
-      <Slide tone="stage" as="header" innerClassName="flex min-h-[92svh] flex-col pt-[env(safe-area-inset-top)]">
+      {/* 1. 히어로 — 어두운 키노트 슬라이드. 390×844에서 CTA까지 첫 화면에 들어온다 */}
+      <Slide tone="stage" as="header" innerClassName="flex min-h-[86svh] flex-col pt-[env(safe-area-inset-top)]">
         <SiteHeaderBar home />
-        <div className="flex flex-1 flex-col justify-center py-14">
-          <p className="eyebrow animate-fade-in text-stage-muted">Curated YouTube Lectures</p>
-          <h1 className="display mt-5 animate-fade-in text-[clamp(30px,9.6vw,52px)] text-stage-fg [animation-delay:80ms]">
+        <div className="flex flex-1 flex-col justify-center pt-10 pb-14">
+          <p className="eyebrow animate-fade-in text-stage-muted">AI LEARNING GUIDE</p>
+          <h1 className="display mt-5 animate-fade-in text-[clamp(30px,10.2vw,52px)] text-stage-fg [animation-delay:80ms]">
             <span className="whitespace-nowrap">
-              <span className="text-accent">AI를 만든 사람</span>에게
-            </span>
+              AI, <span className="text-accent">나에게 맞는</span>
+            </span>{" "}
             <br />
-            직접 배우세요.
+            <span className="whitespace-nowrap">
+              <span className="text-accent">방식으로</span> 배우세요.
+            </span>
           </h1>
           <p className="mt-6 animate-fade-in text-[17px] leading-relaxed text-stage-muted [animation-delay:160ms]">
-            AI 창업자·연구자·교수의 유튜브 강의 중 검증된 것만 선별해, 수준과 목표에 맞게 순서대로 정리해 드립니다.
+            AI 전문가의 엄선된 강의부터 직접 따라 하는 실습, 쉽게 풀어 쓴 AI 용어까지.
           </p>
-          <div className="mt-10 flex animate-fade-in flex-col items-start gap-4 [animation-delay:240ms]">
+          <p className="mt-3 animate-fade-in text-[17px] leading-relaxed text-stage-muted [animation-delay:160ms]">
+            나의 수준과 목표에 맞춰 원하는 방식으로 시작하세요.
+          </p>
+          <div className="mt-9 flex animate-fade-in flex-col items-start gap-3.5 [animation-delay:240ms]">
             <Button href="/diagnosis" variant="accent" size="lg" trailingIcon={<IconArrowRight size={18} strokeWidth={2} />}>
-              {DIAGNOSIS_MINUTES}분 진단 시작하기
+              나에게 맞는 학습 찾기
             </Button>
-            <p className="text-[14px] text-stage-muted">질문 {QUESTION_COUNT_TEXT}개 · 약 {DIAGNOSIS_MINUTES}분 · 회원가입 없이 바로 시작합니다</p>
+            <p className="text-[14px] text-stage-muted tabular-nums" data-testid="hero-note">
+              {QUESTION_COUNT_TEXT}개 질문 / 약 {DIAGNOSIS_MINUTES}분 / 회원가입 없이 시작
+            </p>
           </div>
         </div>
-        <dl className="grid animate-fade-in grid-cols-2 border-t border-stage-border py-6 [animation-delay:320ms]">
-          <div>
-            <dt className="text-[14px] text-stage-muted">검증된 강사</dt>
-            <dd className="mt-1 text-[28px] font-semibold tracking-[-0.03em] text-stage-fg tabular-nums">{instructorCount}명</dd>
-          </div>
-          <div>
-            <dt className="text-[14px] text-stage-muted">선별한 유튜브 강의</dt>
-            <dd className="mt-1 text-[28px] font-semibold tracking-[-0.03em] text-stage-fg tabular-nums">{videoCount}개</dd>
-          </div>
-        </dl>
       </Slide>
 
-      {/* 2. 진행 방식 */}
-      <Slide tone="light" aria-labelledby="how-title" innerClassName="py-24">
+      {/* 2. 원하는 학습부터 — 진단 없이 바로 가는 세 갈래 */}
+      <Slide tone="light" aria-labelledby="paths-title" innerClassName="py-20">
         <Reveal>
-          <p className="eyebrow text-fg-muted">How it works</p>
-          <h2 id="how-title" className="display mt-4 text-[clamp(32px,9vw,44px)] text-fg">
-            질문 {QUESTION_COUNT}개면
-            <br />
-            충분합니다.
+          <h2 id="paths-title" className="display text-[clamp(28px,8vw,40px)] text-fg text-balance">
+            원하는 학습부터 바로 시작해 보세요.
           </h2>
         </Reveal>
-        <ol className="mt-12 border-t border-border">
-          {STEPS.map((s, i) => (
-            <Reveal as="li" key={s.title} delay={i * 80} className="flex gap-5 border-b border-border py-7">
-              <span aria-hidden="true" className="w-9 shrink-0 text-[28px] leading-none font-extralight tracking-[-0.04em] text-fg tabular-nums">
-                {String(i + 1).padStart(2, "0")}
-              </span>
-              <span className="min-w-0">
-                <span className="block text-[19px] font-bold tracking-[-0.02em] text-fg">{s.title}</span>
-                <span className="mt-1.5 block text-[15px] leading-relaxed text-fg-muted">{s.desc}</span>
-              </span>
+        <ul className="mt-9 flex flex-col gap-3" data-testid="landing-paths">
+          {PATHS.map((p, i) => (
+            <Reveal as="li" key={p.href} delay={i * 60}>
+              <Link
+                href={p.href}
+                className="group flex min-h-11 items-center gap-4 rounded-xl border border-border bg-surface px-5 py-5 transition-colors duration-200 hover:border-border-strong hover:bg-surface-2"
+                data-testid="landing-path"
+              >
+                <span className="min-w-0 flex-1">
+                  <span className="block text-[19px] font-bold tracking-[-0.02em] text-fg">{p.title}</span>
+                  <span className="mt-1 block text-[15px] leading-relaxed text-fg-muted">{p.desc}</span>
+                </span>
+                <span aria-hidden="true" className="flex shrink-0 text-fg-muted transition-transform duration-200 group-hover:translate-x-0.5">
+                  <IconChevronRight size={22} strokeWidth={1.75} />
+                </span>
+              </Link>
             </Reveal>
           ))}
-        </ol>
+        </ul>
       </Slide>
 
-      {/* 3. 선별 기준 */}
-      <Slide tone="muted" aria-labelledby="criteria-title" innerClassName="py-24">
+      {/* 3. 누구에게 배우는지 — 선별 기준 · 숫자 */}
+      <Slide tone="muted" aria-labelledby="criteria-title" innerClassName="py-20">
         <Reveal>
           <p className="eyebrow text-fg-muted">Selection</p>
-          <h2 id="criteria-title" className="display mt-4 text-[clamp(32px,9vw,44px)] text-fg">
-            누가 가르치는지부터
-            <br />
-            <span className="text-accent-ink">확인했습니다.</span>
+          <h2 id="criteria-title" className="display mt-4 text-[clamp(28px,8vw,40px)] text-fg text-balance">
+            누구에게 배우는지도 중요하니까.
           </h2>
-          <p className="mt-6 text-[17px] leading-relaxed text-fg-muted">
-            유튜브에 있는 수많은 AI 강의 중, 아래 기준을 하나 이상 충족한 강사의 강의만 선별했습니다.
+          <p className="mt-5 text-[17px] leading-relaxed text-fg-muted">
+            AI 창업자, 연구자, 교수, AI 기업 공식 채널의 강의 중 출처와 전문성을 확인한 콘텐츠만 엄선했습니다.
           </p>
         </Reveal>
-        <ul className="mt-10 grid grid-cols-1 gap-px overflow-hidden rounded-xl border border-border bg-border">
+        <Reveal as="div" className="mt-8">
+          <dl className="grid grid-cols-2 border-y border-border py-5" data-testid="landing-stats">
+            <div>
+              <dt className="text-[14px] text-fg-muted">엄선된 AI 강사진</dt>
+              <dd className="mt-1 text-[28px] font-semibold tracking-[-0.03em] text-fg tabular-nums">{instructorCount}명</dd>
+            </div>
+            <div>
+              <dt className="text-[14px] text-fg-muted">선별된 무료 강의</dt>
+              <dd className="mt-1 text-[28px] font-semibold tracking-[-0.03em] text-fg tabular-nums">{videoCount}개</dd>
+            </div>
+          </dl>
+        </Reveal>
+        <ul className="mt-8 grid grid-cols-1 gap-px overflow-hidden rounded-xl border border-border bg-border">
           {CRITERIA.map((c, i) => (
             <Reveal as="li" key={c.title} delay={i * 60} className="flex items-start gap-3.5 bg-bg px-5 py-5">
               <span aria-hidden="true" className="mt-[3px] flex shrink-0 text-accent-ink">
@@ -118,17 +124,14 @@ export default function Home() {
       </Slide>
 
       {/* 4. 강사 목록 (정적) */}
-      <Slide tone="light" aria-labelledby="instructors-title" innerClassName="py-24">
+      <Slide tone="light" aria-labelledby="instructors-title" innerClassName="py-20">
         <Reveal>
           <p className="eyebrow text-fg-muted">Instructors</p>
-          <h2 id="instructors-title" className="display mt-4 text-[clamp(32px,9vw,44px)] text-fg">
-            강사 {instructorCount}명,
-            <br />
-            강의 {videoCount}개.
+          <h2 id="instructors-title" className="display mt-4 text-[clamp(28px,8vw,40px)] text-fg">
+            엄선된 AI 강사진
           </h2>
-          <p className="mt-6 text-[17px] leading-relaxed text-fg-muted">AI를 직접 만들고 가르치는 사람들의 강의입니다.</p>
         </Reveal>
-        <ul className="mt-10 border-t border-border">
+        <ul className="mt-8 border-t border-border">
           {instructors.map((ins) => (
             <li key={ins.id} className="flex flex-col gap-0.5 border-b border-border py-3.5">
               <p className="flex items-baseline justify-between gap-3">
@@ -139,48 +142,38 @@ export default function Home() {
             </li>
           ))}
         </ul>
+        <Link
+          href="/lectures"
+          className="mt-5 inline-flex min-h-11 items-center gap-1.5 rounded-full text-[15px] font-semibold text-accent-ink"
+          data-testid="instructors-lectures-link"
+        >
+          강의로 배우기
+          <IconArrowRight size={16} strokeWidth={2} />
+        </Link>
       </Slide>
 
       {/* 5. 마무리 CTA — 어두운 슬라이드 */}
-      <Slide tone="stage" as="footer" innerClassName="py-28 pb-[max(48px,env(safe-area-inset-bottom))]">
+      <Slide tone="stage" as="footer" innerClassName="py-24 pb-[max(48px,env(safe-area-inset-bottom))]">
         <Reveal>
-          <h2 className="display text-[clamp(34px,10vw,52px)] text-stage-fg">
-            지금 수준에서
+          <h2 className="display text-[clamp(32px,10vw,50px)] text-stage-fg">
+            AI를 배우는
             <br />
-            <span className="text-accent">시작하세요.</span>
+            <span className="text-accent">나만의 방법.</span>
           </h2>
-          <p className="mt-6 text-[17px] leading-relaxed text-stage-muted">
-            {DIAGNOSIS_MINUTES}분이면 나에게 맞는 강의 순서를 받아 볼 수 있습니다. 모든 강의는 유튜브에서 무료로 볼 수 있습니다.
-          </p>
+          <p className="mt-6 text-[17px] leading-relaxed text-stage-muted">모든 강의는 유튜브에서 무료로 볼 수 있어요.</p>
           <Button
             href="/diagnosis"
             variant="accent"
             size="lg"
-            className="mt-10"
+            className="mt-9"
             trailingIcon={<IconArrowRight size={18} strokeWidth={2} />}
           >
-            지금 진단 받기
+            나의 AI 학습 시작하기
           </Button>
         </Reveal>
         <div className="mt-20 border-t border-stage-border pt-6 text-[14px] text-stage-muted">
           <p>AI 강의 길잡이</p>
-          <nav aria-label="바닥글" className="mt-1 -ml-1 flex flex-wrap items-center gap-x-3">
-            <Link href="/practice" className="inline-flex min-h-11 items-center rounded-full px-1 text-[14px] transition-colors duration-200 hover:text-stage-fg">
-              실습 모음
-            </Link>
-            <Link href="/glossary" className="inline-flex min-h-11 items-center rounded-full px-1 text-[14px] transition-colors duration-200 hover:text-stage-fg">
-              AI 용어집
-            </Link>
-            <Link href="/glossary?tab=theory" className="inline-flex min-h-11 items-center rounded-full px-1 text-[14px] transition-colors duration-200 hover:text-stage-fg">
-              3분 이론
-            </Link>
-            <Link href="/skills" className="inline-flex min-h-11 items-center rounded-full px-1 text-[14px] transition-colors duration-200 hover:text-stage-fg">
-              AI 스킬
-            </Link>
-            <Link href="/privacy" className="inline-flex min-h-11 items-center rounded-full px-1 text-[14px] transition-colors duration-200 hover:text-stage-fg">
-              개인정보 처리방침
-            </Link>
-          </nav>
+          <SiteFooterLinks onStage exclude={["saved", "home"]} className="mt-1 gap-x-4" />
         </div>
       </Slide>
     </main>

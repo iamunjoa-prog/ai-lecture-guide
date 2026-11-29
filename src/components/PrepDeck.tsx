@@ -134,7 +134,7 @@ export function PrepDeck({
       renderEnd={renderEnd}
       endLinks={
         <EndLinkItems
-          links={[...links, { href: glossaryHref, label: "용어 전체 보기" }, { href: theoryHref, label: "3분 이론 전체 보기" }]}
+          links={[...links, { href: glossaryHref, label: "용어로 이해하기" }, { href: theoryHref, label: "개념 이해하기" }]}
         />
       }
       list={list}

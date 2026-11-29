@@ -196,8 +196,8 @@ test.describe("결과 링크 하위 호환 · 결론", () => {
 
 test("랜딩: 질문 수·예상 시간이 데이터와 맞는다", async ({ page }) => {
   await page.goto("/");
-  await expect(page.getByText(/질문 7개 · 약 1분/)).toBeVisible();
-  await expect(page.getByRole("link", { name: /1분 진단 시작하기/ })).toBeVisible();
+  await expect(page.getByTestId("hero-note")).toHaveText("7개 질문 / 약 1분 / 회원가입 없이 시작");
+  await expect(page.getByRole("link", { name: "나에게 맞는 학습 찾기", exact: true })).toBeVisible();
 });
 
 for (const scheme of ["light", "dark"] as const) {

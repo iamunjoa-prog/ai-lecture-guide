@@ -82,9 +82,9 @@ test.describe("결과: 3분 이론 (전체 목록 보기)", () => {
     }
   });
 
-  test("'이론 전체 보기'는 용어집 3분 이론 탭으로, '이론은 나중에'는 '강의' 탭으로", async ({ page }) => {
+  test("'개념 이해하기'는 용어집 3분 이론 탭으로, '이론은 나중에'는 '강의' 탭으로", async ({ page }) => {
     await page.goto(`/result?l=beginner&d=education&g=understand&ko=1#prep`);
-    await expect(page.getByRole("link", { name: /이론 전체 보기/ })).toHaveAttribute("href", "/glossary?tab=theory&l=beginner");
+    await expect(page.getByRole("link", { name: /개념 이해하기/ })).toHaveAttribute("href", "/glossary?tab=theory&l=beginner");
     await page.getByRole("link", { name: /이론은 나중에, 강의 바로 보기/ }).click();
     await expect(page).toHaveURL(/#lectures$/);
     await expect(page.getByRole("tab", { name: "강의" })).toHaveAttribute("aria-selected", "true");
@@ -154,13 +154,13 @@ test.describe("용어집 3분 이론 탭 (예전 /theory)", () => {
     await expect(theoryTab(page)).toHaveAttribute("aria-selected", "true");
   });
 
-  test("바닥글: 용어집·실습 모음·스킬에서 3분 이론 탭으로 갈 수 있다 (랜딩 바닥글은 예전 주소로 넘어간다)", async ({ page }) => {
+  test("바닥글 '개념 이해하기': 용어집·실습 모음·스킬·랜딩에서 3분 이론 탭으로 갈 수 있다", async ({ page }) => {
     for (const p of ["/practice", "/skills", "/saved", "/privacy"]) {
       await page.goto(p);
-      await expect(page.getByRole("navigation", { name: "바닥글" }).getByRole("link", { name: "3분 이론" }), p).toHaveAttribute("href", "/glossary?tab=theory");
+      await expect(page.getByRole("navigation", { name: "바닥글" }).getByRole("link", { name: "개념 이해하기" }), p).toHaveAttribute("href", "/glossary?tab=theory");
     }
     await page.goto("/");
-    await page.getByRole("navigation", { name: "바닥글" }).getByRole("link", { name: "3분 이론" }).click();
+    await page.getByRole("navigation", { name: "바닥글" }).getByRole("link", { name: "개념 이해하기" }).click();
     await expect(page).toHaveURL(/\/glossary\?tab=theory$/);
     await expect(theoryTab(page)).toHaveAttribute("aria-selected", "true");
   });

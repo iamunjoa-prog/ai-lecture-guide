@@ -160,7 +160,7 @@ export function CourseCompletionView({ course }: { course: Level }) {
           href={state.lastDiagnosis?.href ?? "/diagnosis"}
           className="mt-5 inline-flex min-h-11 items-center gap-1.5 rounded-full bg-ink px-5 text-[15px] font-semibold text-ink-fg"
         >
-          {state.lastDiagnosis ? "로드맵으로 가기" : "진단하기"}
+          {state.lastDiagnosis ? "로드맵으로 가기" : "나에게 맞는 학습 찾기"}
           <IconArrowRight size={16} strokeWidth={2} />
         </Link>
       </div>

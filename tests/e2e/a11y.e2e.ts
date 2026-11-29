@@ -13,6 +13,7 @@ const PAGES = [
   { name: "용어집", path: "/glossary" },
   { name: "용어집 3분 이론 탭", path: "/glossary?tab=theory" },
   { name: "실습 모음", path: "/practice" },
+  { name: "강의 모음", path: "/lectures" },
   { name: "개인정보 처리방침", path: "/privacy" },
 ] as const;
 
