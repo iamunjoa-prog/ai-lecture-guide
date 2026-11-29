@@ -68,7 +68,7 @@ export function SkillsSection({
         </div>
         <Link
           href={`/skills?l=${level}`}
-          className="mt-3 inline-flex min-h-11 items-center gap-1.5 rounded-full text-[15px] font-medium text-accent-ink"
+          className="mt-3 inline-flex min-h-11 items-center gap-1.5 rounded-full text-[15px] font-medium text-brand"
         >
           AI 활용법 익히기
           <IconArrowRight size={16} strokeWidth={2} />

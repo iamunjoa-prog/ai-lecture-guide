@@ -64,7 +64,7 @@ export default function SavedPage() {
       <Slide tone="light" as="footer" innerClassName="pt-2 pb-[max(48px,env(safe-area-inset-bottom))]">
         <Link
           href="/privacy#p-saved"
-          className="inline-flex min-h-11 items-center rounded-full text-[15px] font-medium text-accent-ink underline underline-offset-4"
+          className="inline-flex min-h-11 items-center rounded-full text-[15px] font-medium text-brand underline underline-offset-4"
         >
           저장 기능 안내
         </Link>

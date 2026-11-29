@@ -60,7 +60,7 @@ export function QuestionHeader({ stepLabel, title, helper, hints, hintsId, helpe
             {shown.map((h, i) => (
               <li key={h.term} className="text-[14px] leading-snug text-fg-muted">
                 {i === 0 && (
-                  <span aria-hidden="true" className="eyebrow-ko mr-1.5 text-[12px] text-accent-ink">
+                  <span aria-hidden="true" className="eyebrow-ko mr-1.5 text-[12px] text-brand">
                     용어 한 입
                   </span>
                 )}

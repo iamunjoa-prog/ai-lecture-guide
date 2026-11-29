@@ -95,9 +95,9 @@ export function LecturesBrowser({ items, initialFilter }: { items: LectureBrowse
       >
         <span className="min-w-0 flex-1">
           <span className="block text-[14px] leading-snug text-fg-muted">나에게 맞는 순서로 보고 싶다면</span>
-          <span className="mt-0.5 block text-[15px] font-semibold leading-snug text-accent-ink">나에게 맞는 학습 찾기</span>
+          <span className="mt-0.5 block text-[15px] font-semibold leading-snug text-brand">나에게 맞는 학습 찾기</span>
         </span>
-        <span aria-hidden="true" className="flex shrink-0 text-accent-ink transition-transform duration-200 group-hover:translate-x-0.5">
+        <span aria-hidden="true" className="flex shrink-0 text-brand transition-transform duration-200 group-hover:translate-x-0.5">
           <IconArrowRight size={18} strokeWidth={2} />
         </span>
       </Link>
@@ -116,7 +116,7 @@ export function LecturesBrowser({ items, initialFilter }: { items: LectureBrowse
           <button
             type="button"
             onClick={() => update(DEFAULT_LECTURE_FILTER)}
-            className="inline-flex min-h-11 items-center rounded-full px-2 text-[14px] font-medium text-accent-ink underline underline-offset-4"
+            className="inline-flex min-h-11 items-center rounded-full px-2 text-[14px] font-medium text-brand underline underline-offset-4"
             data-testid="filter-reset"
           >
             필터 초기화

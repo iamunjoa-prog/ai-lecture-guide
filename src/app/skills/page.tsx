@@ -57,7 +57,7 @@ export default async function SkillsPage({ searchParams }: { searchParams: Promi
         </p>
         <Link
           href="/diagnosis"
-          className="mt-3 inline-flex min-h-11 items-center rounded-full text-[15px] font-medium text-accent-ink underline underline-offset-4"
+          className="mt-3 inline-flex min-h-11 items-center rounded-full text-[15px] font-medium text-brand underline underline-offset-4"
         >
           나에게 맞는 학습 찾기
         </Link>

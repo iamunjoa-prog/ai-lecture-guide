@@ -85,7 +85,7 @@ export function SaveToggle({ kind, id, label, variant = "icon", onStage = false,
           className,
         )}
       >
-        <span aria-hidden="true" className={cn("flex", pressed && "text-accent-ink")}>
+        <span aria-hidden="true" className={cn("flex", pressed && "text-brand")}>
           <IconBookmark size={16} filled={pressed} />
         </span>
         {label}
@@ -104,7 +104,7 @@ export function SaveToggle({ kind, id, label, variant = "icon", onStage = false,
       className={cn(
         "inline-flex size-11 shrink-0 items-center justify-center rounded-full transition-colors duration-200",
         onStage ? "text-stage-muted hover:text-stage-fg" : "text-fg-muted hover:bg-surface-2 hover:text-fg",
-        pressed && (onStage ? "text-accent" : "text-accent-ink"),
+        pressed && (onStage ? "text-accent" : "text-brand"),
         className,
       )}
     >

@@ -85,7 +85,7 @@ const TABS: { id: TabId; label: string }[] = [
   { id: "terms", label: "용어" },
 ];
 
-const linkCls = "inline-flex min-h-11 items-center gap-1.5 rounded-full text-[14px] font-medium text-accent-ink";
+const linkCls = "inline-flex min-h-11 items-center gap-1.5 rounded-full text-[14px] font-medium text-brand";
 
 // ---------------------------------------------------------------------------
 // 상단 요약 (무대 위)
@@ -487,7 +487,7 @@ function SkillsPanel({ state, catalog }: { state: SavedState; catalog: SavedCata
             </div>
             <div className="mt-3 flex items-center gap-3">
               <div aria-hidden="true" className="h-1 flex-1 overflow-hidden rounded-full bg-surface-sunken">
-                <div className="h-full rounded-full bg-accent" style={{ width: `${pct}%` }} />
+                <div className="h-full rounded-full bg-course-3" style={{ width: `${pct}%` }} />
               </div>
               <p className="shrink-0 text-[13px] text-fg-muted tabular-nums" data-testid="skill-progress">
                 강의 {p.done}/{p.total} 다 봤어요
@@ -713,7 +713,7 @@ function DataControls({ state, disabled, known }: { state: SavedState; disabled:
                 type="button"
                 autoFocus
                 onClick={onClear}
-                className="inline-flex min-h-11 items-center rounded-full bg-danger px-4 text-[14px] font-semibold text-white"
+                className="inline-flex min-h-11 items-center rounded-full bg-danger px-4 text-[14px] font-semibold text-danger-fg"
               >
                 모두 지우기
               </button>

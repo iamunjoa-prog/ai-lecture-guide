@@ -51,7 +51,7 @@ export function ToastRegion() {
           key={toast.id}
           className={cn(
             "flex max-w-[440px] animate-fade-in items-center gap-2 rounded-full px-4 py-2.5 text-center text-sm font-medium shadow-sheet",
-            toast.tone === "error" ? "bg-danger text-white" : "bg-ink text-ink-fg",
+            toast.tone === "error" ? "bg-danger text-danger-fg" : "bg-ink text-ink-fg",
           )}
         >
           {toast.tone === "ok" && <IconCheck size={16} strokeWidth={2} />}

@@ -306,7 +306,7 @@ export function DiagnosisFlow() {
             isMulti ? (
               <span
                 aria-live="polite"
-                className={nudge ? "rounded-md bg-accent-soft px-2 py-1 font-semibold text-accent-soft-fg" : undefined}
+                className={nudge ? "rounded-md bg-brand-soft px-2 py-1 font-semibold text-brand-soft-fg" : undefined}
               >
                 {multiHelper(question, { exclusivePicked, full, count: selected.length, maxSelect })}
                 {!exclusivePicked && (

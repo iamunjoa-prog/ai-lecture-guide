@@ -119,14 +119,14 @@ export function LectureCard({
     >
       {headerAction && <div className="absolute top-2.5 right-2.5">{headerAction}</div>}
       {startHere && (
-        <p className="mb-3 inline-flex items-center rounded-full bg-accent px-3 py-1 text-[13px] font-bold text-accent-fg">
+        <p className="mb-3 inline-flex items-center rounded-full bg-brand-soft px-3 py-1 text-[13px] font-bold text-brand-soft-fg">
           여기서 먼저 시작하세요
         </p>
       )}
       {/* 강사 */}
       <header>
         {instructorBadge && (
-          <p className={cn("eyebrow-ko text-accent-ink", Boolean(headerAction) && "pr-10")}>{instructorBadge}</p>
+          <p className={cn("eyebrow-ko text-brand", Boolean(headerAction) && "pr-10")}>{instructorBadge}</p>
         )}
         <p
           className={cn(
@@ -199,11 +199,11 @@ export function LectureCard({
           {reason}
         </p>
       ) : fullReason ? (
-        <div className="mt-4 rounded-md bg-accent-soft px-4 py-3.5">
-          <p className="text-[13px] font-semibold text-accent-soft-fg">
+        <div className="mt-4 rounded-md bg-brand-soft px-4 py-3.5">
+          <p className="text-[13px] font-semibold text-brand-soft-fg">
             추천 이유
           </p>
-          <p className="mt-1 text-[15px] leading-relaxed text-accent-soft-fg">
+          <p className="mt-1 text-[15px] leading-relaxed text-brand-soft-fg">
             {reason}
           </p>
         </div>
@@ -262,7 +262,7 @@ export function LectureCard({
             >
               <span
                 aria-hidden="true"
-                className="mt-[4px] flex shrink-0 text-accent-ink"
+                className="mt-[4px] flex shrink-0 text-brand"
               >
                 <IconCheck size={16} strokeWidth={2} />
               </span>
@@ -309,7 +309,7 @@ export function LectureCard({
                   <div className="mt-1.5 flex items-center justify-between gap-2">
                     <Link
                       href={`/glossary#${selected.id}`}
-                      className="inline-flex min-h-11 items-center gap-1 rounded-full text-sm font-medium text-accent-ink"
+                      className="inline-flex min-h-11 items-center gap-1 rounded-full text-sm font-medium text-brand"
                     >
                       자세히 보기
                       <IconArrowUpRight size={14} />

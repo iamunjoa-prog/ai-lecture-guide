@@ -90,7 +90,7 @@ export function CriteriaSheet({ triggerLabel = "강사 선정 기준 보기", cl
           <ul className="mt-6 border-t border-border">
             {CRITERIA.map((c) => (
               <li key={c.title} className="flex items-start gap-3 border-b border-border py-4">
-                <span aria-hidden="true" className="mt-[3px] flex shrink-0 text-accent-ink">
+                <span aria-hidden="true" className="mt-[3px] flex shrink-0 text-brand">
                   <IconCheck size={18} strokeWidth={2} />
                 </span>
                 <span className="min-w-0">

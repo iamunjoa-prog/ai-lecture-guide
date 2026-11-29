@@ -70,7 +70,7 @@ function Section({ n, title, children, testId }: { n: number; title: string; chi
   return (
     <section className="mt-5" data-testid={testId}>
       <h4 className="text-[15px] font-bold text-fg">
-        <span className="tabular-nums text-accent-ink">{n}.</span> {title}
+        <span className="tabular-nums text-brand">{n}.</span> {title}
       </h4>
       <div className="mt-1.5">{children}</div>
     </section>
@@ -244,7 +244,7 @@ export function PracticeCardBody({ card, courseLabel, defaultCategory = "work", 
 
       <Section n={++n} title="순서대로 따라 해 보세요." testId="practice-guide">
         <p className="mb-1 text-[13px] font-semibold text-fg-muted">
-          <span aria-hidden="true" className="text-accent-ink">
+          <span aria-hidden="true" className="text-brand">
             ①
           </span>{" "}
           가는 길 · {r.appLabel}
@@ -315,7 +315,7 @@ export function PracticeCardBody({ card, courseLabel, defaultCategory = "work", 
       <Section n={++n} title="결과를 확인해 보세요." testId="practice-check">
         <p className="text-[15px] leading-relaxed text-fg">{r.check}</p>
         <p className="mt-2 flex gap-2 text-[15px] leading-relaxed text-fg" data-testid="practice-success">
-          <span aria-hidden="true" className="mt-[3px] flex shrink-0 text-accent-ink">
+          <span aria-hidden="true" className="mt-[3px] flex shrink-0 text-brand">
             <IconCheck size={16} strokeWidth={2.25} />
           </span>
           <span>
@@ -412,7 +412,7 @@ export function PracticeCardBody({ card, courseLabel, defaultCategory = "work", 
         {next && (
           <a
             href={`#${practiceCardAnchorId(next.id)}`}
-            className="flex min-h-12 items-center gap-2 py-2 text-[15px] font-semibold text-accent-ink"
+            className="flex min-h-12 items-center gap-2 py-2 text-[15px] font-semibold text-brand"
             data-testid="practice-next"
           >
             <span className="min-w-0 flex-1">

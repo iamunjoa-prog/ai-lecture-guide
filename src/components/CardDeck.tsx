@@ -292,7 +292,7 @@ export function CardDeck<T extends DeckItem>({
         data-total={total}
       >
         <div className="flex items-center justify-between gap-3">
-          <p className="eyebrow-ko text-accent-ink">{title}</p>
+          <p className="eyebrow-ko text-brand">{title}</p>
           {toggle}
         </div>
         <div className="-mt-1 flex items-center gap-3">
@@ -306,7 +306,7 @@ export function CardDeck<T extends DeckItem>({
                 key={it.id}
                 className={cn(
                   "h-1.5 rounded-full transition-[width,background-color] duration-300",
-                  i === index ? "w-4 bg-ink" : isDone(it.id) ? "w-1.5 bg-accent" : "w-1.5 bg-border-strong",
+                  i === index ? "w-4 bg-ink" : isDone(it.id) ? "w-1.5 bg-course-3" : "w-1.5 bg-border-strong",
                 )}
                 data-done={isDone(it.id) ? "" : undefined}
               />

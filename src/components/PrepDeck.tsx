@@ -157,7 +157,7 @@ function ConceptCardBody({
     <div data-testid="concept-card">
       <div className="-mt-2 -mr-3 flex items-center justify-between gap-2">
         <p className="min-w-0 text-[13px] text-fg-muted">
-          {weekly && <span className="font-semibold text-accent-ink">이번 주 개념 · </span>}
+          {weekly && <span className="font-semibold text-brand">이번 주 개념 · </span>}
           3분 이론
         </p>
         <SaveToggle kind="theory" id={concept.id} label={`이론 저장: ${concept.title}`} />
@@ -181,12 +181,12 @@ function ConceptCardBody({
             </p>
           ))}
         </div>
-        <div className="mt-5 rounded-md bg-accent-soft px-4 py-3.5">
-          <p className="text-[13px] font-semibold text-accent-soft-fg">쉽게 말하면</p>
-          <p className="mt-1 text-[15px] leading-relaxed text-accent-soft-fg">{concept.analogy}</p>
+        <div className="mt-5 rounded-md bg-brand-soft px-4 py-3.5">
+          <p className="text-[13px] font-semibold text-brand-soft-fg">쉽게 말하면</p>
+          <p className="mt-1 text-[15px] leading-relaxed text-brand-soft-fg">{concept.analogy}</p>
         </div>
         {concept.tryIt && (
-          <div className="mt-4 border-l-2 border-accent pl-3.5">
+          <div className="mt-4 border-l-2 border-brand pl-3.5">
             <p className="text-[13px] font-semibold text-fg">바로 해보기</p>
             <p className="mt-0.5 text-[15px] leading-relaxed text-fg-muted">{concept.tryIt}</p>
           </div>
@@ -255,9 +255,9 @@ function TermCardBody({ term, headingId }: { term: GlossaryTerm; headingId: stri
         <p className="text-[17px] font-semibold leading-relaxed text-fg">{term.short}</p>
         <p className="mt-2 text-[15px] leading-relaxed text-fg">{term.detail}</p>
         {term.example && (
-          <div className="mt-3 rounded-md bg-accent-soft px-4 py-3">
-            <p className="text-[13px] font-semibold text-accent-soft-fg">예시</p>
-            <p className="mt-0.5 text-[15px] leading-relaxed text-accent-soft-fg">{term.example}</p>
+          <div className="mt-3 rounded-md bg-brand-soft px-4 py-3">
+            <p className="text-[13px] font-semibold text-brand-soft-fg">예시</p>
+            <p className="mt-0.5 text-[15px] leading-relaxed text-brand-soft-fg">{term.example}</p>
           </div>
         )}
       </div>

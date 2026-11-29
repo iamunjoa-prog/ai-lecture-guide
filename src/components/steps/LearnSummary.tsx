@@ -109,7 +109,7 @@ export function LearnSummary({ data }: { data: SummaryData }) {
                   aria-hidden="true"
                   className={cn(
                     "flex size-8 shrink-0 items-center justify-center rounded-full text-[14px] font-semibold tabular-nums",
-                    r.done ? "bg-accent text-accent-fg" : "border border-border-strong text-fg-muted",
+                    r.done ? "bg-ink text-ink-fg" : "border border-border-strong text-fg-muted",
                   )}
                 >
                   {r.done ? <IconCheck size={16} strokeWidth={2.5} /> : r.n}
@@ -178,7 +178,7 @@ function CourseStatus({
   const label = COURSE_LABELS[course];
   if (journeyDone) {
     return (
-      <div className="mt-5 rounded-xl border border-accent px-4 py-4" data-testid="summary-done">
+      <div className="mt-5 rounded-xl border border-brand px-4 py-4" data-testid="summary-done">
         <p className="text-[16px] font-bold text-fg">{label}을 마쳤어요</p>
         <p className="mt-0.5 text-[14px] leading-relaxed text-fg-muted">
           모든 단계에서 강의와 실습을 하나씩 해냈어요. 수료 카드는 언제든 다시 볼 수 있어요.
@@ -201,7 +201,7 @@ function CourseStatus({
       <p className="mt-0.5 text-[14px] leading-relaxed text-fg-muted">
         단계마다 강의 1개와 {conceptSubstitutes(style) ? "실습이나 3분 이론 1개" : "실습 1개"}를 마치면 과정을 수료해요.
       </p>
-      <Link href={lecturesHref} className="mt-1 inline-flex min-h-11 items-center gap-1 text-[14px] font-semibold text-accent-ink">
+      <Link href={lecturesHref} className="mt-1 inline-flex min-h-11 items-center gap-1 text-[14px] font-semibold text-brand">
         내 학습 여정 보기
         <IconArrowRight size={15} strokeWidth={2} />
       </Link>

@@ -117,7 +117,7 @@ export function PracticeHub({
           <button
             type="button"
             onClick={() => update(DEFAULT_HUB_FILTER)}
-            className="inline-flex min-h-11 items-center rounded-full px-2 text-[14px] font-medium text-accent-ink underline underline-offset-4"
+            className="inline-flex min-h-11 items-center rounded-full px-2 text-[14px] font-medium text-brand underline underline-offset-4"
             data-testid="filter-reset"
           >
             필터 초기화
