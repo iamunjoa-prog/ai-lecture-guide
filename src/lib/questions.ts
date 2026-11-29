@@ -260,7 +260,7 @@ export const LEVEL_QUESTIONS: LevelQuestion[] = [
     title: "AI로 간단한 도구를 만들어 봤나요?",
     subtitle: "코드를 돌려 본 것도 괜찮아요.",
     hints: [
-      { term: "코딩 에이전트", text: "코드를 읽고 고치고 실행까지 하는 AI예요. 예: Claude Code", glossaryId: "coding-agent" },
+      { term: "코딩 에이전트 (AI로 만드는 도구)", text: "코드를 읽고 고치고 실행까지 하는 AI예요. 예: Claude Code", glossaryId: "coding-agent" },
     ],
     options: [
       { id: "none", label: "아직 없어요", points: 0 },
