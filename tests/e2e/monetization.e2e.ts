@@ -1,10 +1,10 @@
-import { expect, RESULT_QUERY, test } from "./fixtures";
+import { expect, learn, RESULT_QUERY, test } from "./fixtures";
 
 /**
  * 수익화 기본 상태(광고·제휴 꺼짐) 점검.
  * 광고용 환경 변수 없이 빌드한 결과만 검사한다.
  */
-const PAGES = ["/", "/diagnosis", `/result?${RESULT_QUERY}`, "/result", "/glossary", "/privacy"];
+const PAGES = ["/", "/diagnosis", `/result?${RESULT_QUERY}`, "/result", learn("lectures", RESULT_QUERY), "/glossary", "/privacy"];
 
 test.describe("기본 빌드: 광고 없음", () => {
   for (const path of PAGES) {
@@ -19,8 +19,8 @@ test.describe("기본 빌드: 광고 없음", () => {
     });
   }
 
-  test("결과: 제휴 영역도 없고 로드맵 끝과 선별 기준 사이에 빈 틈이 없다", async ({ page }) => {
-    await page.goto(`/result?${RESULT_QUERY}`);
+  test("강의 쪽: 제휴 영역도 없고 로드맵 끝과 선별 기준 사이에 빈 틈이 없다", async ({ page }) => {
+    await page.goto(learn("lectures", RESULT_QUERY));
     await expect(page.getByText("제휴 링크")).toHaveCount(0);
     const gap = await page.evaluate(() => {
       // 광고 자리는 '강의' 탭의 마지막 로드맵 단계 바로 아래

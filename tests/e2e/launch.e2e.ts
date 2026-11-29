@@ -59,9 +59,10 @@ test.describe("'잘 모르겠어요' 선택지", () => {
 
     await page.waitForURL(/\/result\?/, { timeout: 5_000 });
     expect(Object.fromEntries(new URL(page.url()).searchParams)).toEqual({ l: "beginner", d: "", g: "understand", ko: "1", s: "all" });
-    await expect(page.getByRole("heading", { level: 1 })).toContainText("입문 과정 맞춤 로드맵");
-    await expect(page.getByTestId("summary-toggle")).toContainText("입문 과정 · 분야 미정 · 목표 1개");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("입문 과정에서 시작해요.");
+    await expect(page.getByTestId("summary-toggle")).toContainText("분야 미정 · 목표 1개 · 골고루");
     await expect(await openSummary(page)).toContainText("분야 미정");
+    await page.goto(`/learn/lectures?${new URL(page.url()).search.slice(1)}`);
     expect(await page.locator("article").count()).toBeGreaterThanOrEqual(3);
     // 분야 문구 없이 사유가 만들어진다
     await expect(page.locator("article").first()).not.toContainText("에 AI를 적용하려는");
@@ -70,7 +71,7 @@ test.describe("'잘 모르겠어요' 선택지", () => {
 
   test("분야 미정 결과 링크(d=)는 유효하지만, d 파라미터가 아예 없으면 빈 상태", async ({ page }) => {
     await page.goto("/result?l=user&d=&g=use_tools&ko=0");
-    await expect(page.getByRole("heading", { level: 1 })).toContainText("활용 과정 맞춤 로드맵");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("활용 과정에서 시작해요.");
     await page.goto("/result?l=user&g=use_tools&ko=0");
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("아직 진단 결과가 없어요");
   });
@@ -117,9 +118,11 @@ test.describe("공유·런칭 메타데이터", () => {
     await expect(page.locator('link[rel="apple-touch-icon"]')).toHaveCount(1);
   });
 
-  test("/result는 noindex", async ({ page }) => {
-    await page.goto("/result?l=user&d=coding&g=use_tools&ko=0");
-    await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
+  test("/result와 /learn/*는 noindex", async ({ page }) => {
+    for (const p of ["/result", "/learn/terms", "/learn/lectures", "/learn/practice", "/learn/skills", "/learn/summary"]) {
+      await page.goto(`${p}?l=user&d=coding&g=use_tools&ko=0`);
+      await expect(page.locator('meta[name="robots"]'), p).toHaveAttribute("content", /noindex/);
+    }
   });
 
   test("정적 파일이 200으로 내려온다 (og.png, manifest, robots, sitemap, 아이콘)", async ({ request }) => {
@@ -131,10 +134,12 @@ test.describe("공유·런칭 메타데이터", () => {
     expect(og.headers()["content-type"]).toContain("image/png");
     const robots = await (await request.get("/robots.txt")).text();
     expect(robots).toMatch(/Disallow: \/result/);
+    expect(robots).toMatch(/Disallow: \/learn/);
     expect(robots).toMatch(/Sitemap: https?:\/\/.+\/sitemap\.xml/);
     const sitemap = await (await request.get("/sitemap.xml")).text();
     for (const p of ["/diagnosis", "/glossary"]) expect(sitemap).toContain(p);
     expect(sitemap).not.toContain("/result");
+    expect(sitemap).not.toContain("/learn");
     const manifest = await (await request.get("/manifest.webmanifest")).json();
     expect(manifest.name).toBe("AI 강의 길잡이");
     expect(manifest.icons.length).toBeGreaterThan(0);

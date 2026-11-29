@@ -1,5 +1,5 @@
 /**
- * 결과 화면 '내 학습 여정' = 지금 과정의 로드맵 단계 (순수 함수).
+ * 강의 쪽 '내 학습 여정' = 지금 과정의 로드맵 단계 (순수 함수).
  *
  *   [1단계] → [2단계] → [3단계]   (과정 지도는 그 위에 따로: course.ts · CourseMap)
  *
@@ -17,7 +17,7 @@ import { COURSE_LABELS, stepIndexForOrder } from "./course";
 import type { SavedState } from "./saved";
 import { conceptSubstitutes } from "./study-style";
 
-/** 단계 한 줄 설명 (강의 탭 단계 제목 아래) */
+/** 단계 한 줄 설명 (강의 쪽 단계 제목 아래) */
 export const STEP_SUMMARIES: Record<string, string> = {
   "기초 다지기": "먼저 기본기를 채워 두면 다음 단계가 수월해요.",
   "실전 활용": "이 과정에서 바로 써먹을 수 있는 강의예요.",
@@ -192,14 +192,14 @@ export function stepAccessibleName(s: JourneyStep, isCurrent: boolean): string {
   return `${s.number}단계 ${s.label}, ${state}${isCurrent ? ", 지금 할 단계" : ""}`;
 }
 
-/** 진단 요약 한 줄. 예: "입문 과정 · 업무 자동화 외 1 · 목표 2개" */
-export function summaryLine(levelLabel: string, domainLabels: readonly string[], goalCount: number): string {
+/** 진단 요약 한 줄 (분야 · 목표 · 공부 방법). 예: "업무 자동화 외 1 · 목표 2개 · 실습 위주" */
+export function summaryLine(domainLabels: readonly string[], goalCount: number, studyLabel: string): string {
   const domain =
     domainLabels.length === 0 ? "분야 미정" : domainLabels.length === 1 ? domainLabels[0] : `${domainLabels[0]} 외 ${domainLabels.length - 1}`;
-  return `${levelLabel} · ${domain} · 목표 ${goalCount}개`;
+  return `${domain} · 목표 ${goalCount}개 · ${studyLabel}`;
 }
 
-/** 단계 구역 앵커 id (강의 탭) */
+/** 단계 구역 앵커 id (강의 쪽) */
 export const stepAnchorId = (n: number) => `step-${n}`;
-/** 실습 탭의 단계 구역 앵커 id */
+/** 실습 쪽의 단계 구역 앵커 id */
 export const practiceStepAnchorId = (n: number) => `practice-group-${n}`;

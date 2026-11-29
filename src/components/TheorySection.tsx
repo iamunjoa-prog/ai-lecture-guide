@@ -4,21 +4,23 @@ import { IconArrowRight, Slide } from "@/components/ui";
 import { lectureAnchorId, lecturesForConcept } from "@/lib/theory";
 import { TheoryConceptCard, type TheoryLectureLink } from "./TheoryConceptCard";
 
-/** 결과 화면 개념 카드 앵커 (용어집 3분 이론 탭과 같은 규칙) */
+/** 개념 카드 앵커 (용어집 3분 이론 탭과 같은 규칙) */
 export const conceptAnchorId = (conceptId: string) => `theory-${conceptId}`;
 
-/** 개념과 연결된 강의 링크 (로드맵에 있으면 카드 앵커, 없으면 유튜브 새 탭) */
+/** 개념과 연결된 강의 링크 (로드맵에 있으면 강의 쪽의 카드, 없으면 유튜브 새 탭) */
 export function theoryLectureLinks(
   concept: TheoryConcept,
   roadmapVideos: readonly Video[],
   allVideos: readonly Video[],
   instructors: readonly Instructor[],
+  /** 로드맵 강의 쪽 주소(/learn/lectures?…). 같은 쪽이면 비운다 */
+  lecturesHref = "",
 ): TheoryLectureLink[] {
   return lecturesForConcept(concept, roadmapVideos, allVideos).map(({ video, inRoadmap }) => ({
     videoId: video.id,
     title: video.title,
     instructorName: instructors.find((i) => i.id === video.instructorId)?.name ?? "",
-    href: inRoadmap ? `#${lectureAnchorId(video.id)}` : video.url,
+    href: inRoadmap ? `${lecturesHref}#${lectureAnchorId(video.id)}` : video.url,
     external: !inRoadmap,
   }));
 }
@@ -34,7 +36,7 @@ export function TheorySection({
   instructors,
   levelLabel,
   theoryHref,
-  roadmapHref = "#lectures",
+  roadmapHref,
   leading = false,
 }: {
   concepts: TheoryConcept[];
@@ -43,7 +45,8 @@ export function TheorySection({
   instructors: readonly Instructor[];
   levelLabel: string;
   theoryHref: string;
-  roadmapHref?: string;
+  /** 강의 쪽 주소 (/learn/lectures?…) */
+  roadmapHref: string;
   leading?: boolean;
 }) {
   if (concepts.length === 0) return null;
@@ -64,7 +67,7 @@ export function TheorySection({
             index={i + 1}
             defaultOpen={i === 0}
             anchorId={conceptAnchorId(c.id)}
-            lectures={theoryLectureLinks(c, roadmapVideos, allVideos, instructors)}
+            lectures={theoryLectureLinks(c, roadmapVideos, allVideos, instructors, roadmapHref)}
           />
         ))}
       </div>
@@ -74,13 +77,13 @@ export function TheorySection({
           <IconArrowRight size={16} strokeWidth={2} />
         </Link>
         {!leading && (
-          <a
+          <Link
             href={roadmapHref}
             className="inline-flex min-h-11 items-center gap-1.5 rounded-full text-[15px] font-semibold text-fg underline underline-offset-4"
           >
             이론은 나중에, 강의 바로 보기
             <IconArrowRight size={16} strokeWidth={2} />
-          </a>
+          </Link>
         )}
       </div>
     </Slide>

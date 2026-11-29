@@ -1,8 +1,8 @@
 /**
  * 용어집에서 실습으로 돌아가는 주소(`/glossary?from=...`) 처리. 순수 함수만 있다.
- * 열린 리다이렉트를 막으려고 /practice, /result 아래의 같은 사이트 경로만 받는다.
+ * 열린 리다이렉트를 막으려고 /practice, /result, /learn 아래의 같은 사이트 경로만 받는다.
  */
-const ALLOWED_PREFIXES = ["/practice", "/result"] as const;
+const ALLOWED_PREFIXES = ["/practice", "/result", "/learn"] as const;
 const MAX_LENGTH = 1000;
 
 /** `from` 쿼리 값 → 안전한 내부 경로 (아니면 null). 배열이면 첫 값. */

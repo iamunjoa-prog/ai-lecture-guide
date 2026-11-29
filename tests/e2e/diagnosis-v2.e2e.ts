@@ -75,7 +75,7 @@ test.describe("용어 한 입", () => {
     await submitStudy(page);
     await page.waitForURL(/\/result\?/, { timeout: 10_000 });
     expect(new URL(page.url()).searchParams.get("l")).toBe("practitioner");
-    await expect(page.getByRole("heading", { level: 1 })).toContainText("응용 과정 맞춤 로드맵");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("응용 과정에서 시작해요.");
   });
 });
 
@@ -145,16 +145,21 @@ test.describe("목표 다중 선택", () => {
       ko: "1",
       s: "all",
     });
-    await expect(page.getByRole("heading", { level: 1 })).toContainText("응용 과정 맞춤 로드맵");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("응용 과정에서 시작해요.");
     const conclusion = page.getByRole("region", { name: "진단 결론" });
     await expect(conclusion).toBeVisible();
     await expect(conclusion).toContainText("응용 과정은 AI를 일과 생활에 꾸준히 쓰는 분을 위한 과정이에요.");
     await expect(conclusion).toContainText("다음 단계는 자주 하는 일을 AI에게 맡기는 흐름을 만들어 보는 거예요.");
     // 요약은 한 줄로 접혀 있고, 누르면 칩이 펼쳐진다
-    await expect(page.getByTestId("summary-toggle")).toHaveText(/응용 과정 · 업무 자동화 · 목표 2개/);
+    await expect(page.getByTestId("summary-toggle")).toHaveText(/업무 자동화 · 목표 2개 · 골고루/);
     const summary = await openSummary(page);
     await expect(summary).toContainText("업무 도구로 쓰기");
     await expect(summary).toContainText("나만의 에이전트 만들기");
+    // 강의 목록은 결과 요약에 없고, 시작 버튼으로 이어진다
+    await expect(page.locator("article")).toHaveCount(0);
+    await page.getByTestId("start-primary").click();
+    await page.getByRole("navigation", { name: "학습 단계" }).getByRole("link", { name: "2단계 강의 보기" }).click();
+    await expect(page.locator("article").first()).toBeVisible();
     expect(await page.locator("article").count()).toBeGreaterThanOrEqual(3);
     expect(consoleErrors).toEqual([]);
   });
@@ -163,24 +168,26 @@ test.describe("목표 다중 선택", () => {
 test.describe("결과 링크 하위 호환 · 결론", () => {
   test("예전 단일 목표 링크(g=use_tools)도 열린다", async ({ page, consoleErrors }) => {
     await page.goto("/result?l=user&d=marketing&g=use_tools&ko=1");
-    await expect(page.getByRole("heading", { level: 1 })).toContainText("활용 과정 맞춤 로드맵");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("활용 과정에서 시작해요.");
     await expect(await openSummary(page)).toContainText("업무 도구로 쓰기");
     await expect(page.getByRole("region", { name: "진단 결론" })).toContainText(
       "다음 단계는 잘 되는 요청을 양식으로 만들어 내 자료와 함께 다시 쓰는 거예요.",
     );
+    await page.goto("/learn/lectures?l=user&d=marketing&g=use_tools&ko=1");
     expect(await page.locator("article").count()).toBeGreaterThanOrEqual(3);
     expect(consoleErrors).toEqual([]);
   });
 
-  test("목표 여러 개 링크: 목표마다 칩, 결론은 1순위 기준, 첫 화면에 여정과 첫 단계", async ({ page }) => {
+  test("목표 여러 개 링크: 목표마다 칩, 결론은 1순위 기준, 첫 화면에 과정 지도와 시작 버튼", async ({ page }) => {
     await page.goto("/result?l=developer&d=coding&g=build_products,build_agents,understand&ko=0");
-    await expect(page.getByTestId("summary-toggle")).toHaveText(/심화 과정 · 코딩 · 목표 3개/);
+    await expect(page.getByTestId("summary-toggle")).toHaveText(/코딩 · 목표 3개 · 골고루/);
     const chips = await (await openSummary(page)).getByRole("listitem").allInnerTexts().then(chipLabels);
     expect(chips).toEqual(expect.arrayContaining(["AI 제품 만들기", "나만의 에이전트 만들기", "개념 이해"]));
     expect(chips.indexOf("AI 제품 만들기")).toBeLessThan(chips.indexOf("개념 이해"));
     await expect(page.getByRole("region", { name: "진단 결론" })).toContainText("비용·속도·품질");
     // 결론이 있어도 과정 지도는 첫 화면에 있다
     await expect(page.getByTestId("course-map-nodes")).toBeInViewport();
+    await expect(page.getByTestId("start-primary")).toBeInViewport();
   });
 
   for (const [name, query] of [

@@ -8,7 +8,7 @@ import { INITIAL_TERMS } from "@/lib/glossary";
 import { TermAccordion } from "./TermAccordion";
 
 
-/** 결과 화면: 시작 전에 알아두면 좋은 용어 */
+/** ① 기본 용어: 시작 전에 알아두면 좋은 용어 */
 export function StarterTerms({
   terms,
   byId,

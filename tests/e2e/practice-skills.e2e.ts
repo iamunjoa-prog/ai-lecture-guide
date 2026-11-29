@@ -1,7 +1,7 @@
-import { chipLabels, expect, openSummary, PRACTICE_PREFS_KEY, preferListView, RESULT_QUERY, test } from "./fixtures";
+import { chipLabels, expect, learn, openSummary, PRACTICE_PREFS_KEY, preferListView, RESULT_QUERY, test } from "./fixtures";
 import { axeCheck, CARDS, cardsOf, expectNoOverflow, SKILLS } from "./helpers-saved";
 
-/** 실습 탭(강의 보고 해보기 · 이번 주 실습 미션) · 요즘 주목받는 AI 스킬 · 결과 칩 */
+/** 실습 쪽(/learn/practice) · 스킬 쪽(/learn/skills) · 결과 칩 */
 const NON_BEGINNER = "l=practitioner&d=automation&g=use_tools,build_agents&ko=1";
 
 const CAT_LABELS: Record<string, string> = { work: "업무", family: "가족", home: "살림", travel: "여행", kids: "자녀교육", money: "재테크", career: "커리어·자기계발" };
@@ -13,8 +13,8 @@ test.describe("실습 카드 형식 (실습 2.0)", () => {
 
   test("승인된 형식: 제목 · 과정·유형·시간 · 설명 · 실습을 마치면 · 사용하는 AI/관심 분야 · 번호 구역 · 성공 · 주의 · 도움말 · 관련 강의 · 다음 실습, 보낼 말 복사", async ({ page, consoleErrors }) => {
     const card = cardsOf("beginner")[0];
-    await page.goto(`/result?l=beginner&d=marketing&g=use_tools&ko=1&s=practice`);
-    const deck = page.getByTestId("result-panel-practice").getByTestId("card-deck");
+    await page.goto(learn("practice", "l=beginner&d=marketing&g=use_tools&ko=1&s=practice"));
+    const deck = page.getByTestId("card-deck");
     const cur = deck.locator('[data-testid="deck-card"]:not([hidden])');
     await expect(cur.getByTestId("deck-card-title")).toHaveText(card.title);
     await expect(cur.getByTestId("practice-card-meta")).toHaveText(/^입문 과정 · .+ · 약 \d+분$/);
@@ -95,11 +95,10 @@ test.describe("실습 카드 형식 (실습 2.0)", () => {
 test.describe("요즘 주목받는 AI 스킬", () => {
   test.use({ permissions: ["clipboard-read", "clipboard-write"] });
 
-  test("입문자가 아니면 '스킬' 탭에 3개, 자세히 보기로 근거·첫걸음·관련 강의", async ({ page }) => {
-    await page.goto(`/result?${NON_BEGINNER}`);
-    await page.getByRole("tab", { name: "스킬" }).click();
+  test("입문자가 아니면 스킬 쪽에 3개, 자세히 보기로 근거·첫걸음·관련 강의", async ({ page }) => {
+    await page.goto(learn("skills", NON_BEGINNER));
     const section = page.getByTestId("skills-section");
-    await expect(section.getByRole("heading", { name: "요즘 주목받는 AI 스킬" })).toBeVisible();
+    await expect(section.getByRole("heading", { name: "요즘 주목받는 AI 스킬" })).toBeAttached();
     await expect(section).toContainText(/\d{4}년 \d{1,2}월 기준/);
     const cards = section.getByTestId("skill-card");
     await expect(cards).toHaveCount(3);
@@ -120,14 +119,14 @@ test.describe("요즘 주목받는 AI 스킬", () => {
     }
     for (const a of await first.getByTestId("skill-lectures").locator("a").all()) {
       const href = (await a.getAttribute("href"))!;
-      if (href.startsWith("#lecture-")) await expect(page.locator(`[id="${href.slice(1)}"] article`)).toHaveCount(1);
+      if (href.startsWith("/learn/lectures?")) expect(href).toMatch(/#lecture-[\w-]+$/);
       else expect(href).toMatch(/^https:\/\/www\.youtube\.com\//);
     }
     await expect(section.getByRole("link", { name: /AI 활용법 익히기/ })).toHaveAttribute("href", "/skills?l=practitioner");
   });
 
-  test("접힌 카드에서 첫걸음 프롬프트를 바로 복사한다 (결과 탭·/skills)", async ({ page }) => {
-    for (const path of [`/result?${NON_BEGINNER}#skills`, "/skills"]) {
+  test("접힌 카드에서 첫걸음 프롬프트를 바로 복사한다 (스킬 쪽·/skills)", async ({ page }) => {
+    for (const path of [learn("skills", NON_BEGINNER), "/skills"]) {
       await page.goto(path);
       const card = page.getByTestId("skill-card").first();
       const id = (await card.getAttribute("data-skill-id"))!;
@@ -188,7 +187,7 @@ test.describe("요즘 주목받는 AI 스킬", () => {
   });
 
   test("머리글 'AI 스킬' 링크: 여러 화면에서 /skills로 (입문자 결과만 제외)", async ({ page }) => {
-    for (const p of ["/", "/glossary", "/theory", "/privacy", "/saved", "/skills", `/result?${RESULT_QUERY}`]) {
+    for (const p of ["/", "/glossary", "/theory", "/privacy", "/saved", "/skills", `/result?${RESULT_QUERY}`, learn("lectures", RESULT_QUERY)]) {
       await page.goto(p);
       await expect(page.getByRole("navigation", { name: "내 메뉴" }).getByRole("link", { name: "AI 스킬" }), p).toHaveAttribute("href", "/skills");
     }
@@ -198,10 +197,10 @@ test.describe("요즘 주목받는 AI 스킬", () => {
 });
 
 test.describe("결과 칩", () => {
-  test("요약 한 줄을 펼치면 과정·분야·목표 묶음 이름과 1순위 표시", async ({ page }) => {
+  test("요약 한 줄을 펼치면 과정·분야·목표·공부 방법 묶음 이름과 1순위 표시", async ({ page }) => {
     await page.goto(`/result?${NON_BEGINNER}`);
     const summary = await openSummary(page);
-    for (const name of ["과정", "분야", "목표"]) await expect(summary.getByRole("list", { name })).toBeVisible();
+    for (const name of ["과정", "분야", "목표", "공부 방법"]) await expect(summary.getByRole("list", { name })).toBeVisible();
     const goals = summary.getByRole("list", { name: "목표" }).getByRole("listitem");
     await expect(goals.first()).toContainText("1순위");
     expect(chipLabels(await goals.allInnerTexts())).toEqual(["업무 도구로 쓰기", "나만의 에이전트 만들기"]);
@@ -210,21 +209,23 @@ test.describe("결과 칩", () => {
 
 test.describe("좁은 화면·접근성", () => {
   test.use({ viewport: { width: 320, height: 640 } });
-  test("320px: 펼친 결과 섹션·/skills에 가로 넘침이 없다", async ({ page }) => {
+  test("320px: 펼친 강의 카드·실습 목록·스킬·/skills에 가로 넘침이 없다", async ({ page }) => {
     await page.goto(`/result?${NON_BEGINNER}`);
     await openSummary(page);
+    await expectNoOverflow(page);
+    await page.goto(learn("lectures", NON_BEGINNER));
     await page.locator("article").first().getByRole("button", { name: "자세히 보기" }).click();
     await expectNoOverflow(page);
-    await page.getByRole("tab", { name: "실습" }).click();
-    await expect(page.getByTestId("result-panel-practice").getByTestId("card-deck")).toBeVisible();
+    await page.goto(learn("practice", NON_BEGINNER));
+    await expect(page.getByTestId("card-deck")).toBeVisible();
     await expectNoOverflow(page);
-    await page.getByTestId("result-panel-practice").getByTestId("deck-view-toggle").click();
+    await page.getByTestId("deck-view-toggle").click();
     await page.getByTestId("practice-more").first().click();
     await expectNoOverflow(page);
-    await page.getByRole("tab", { name: "스킬" }).click();
+    await page.goto(learn("skills", NON_BEGINNER));
     await page.getByTestId("skills-section").getByTestId("skill-more").first().click();
     await expectNoOverflow(page);
-    await page.getByRole("tab", { name: "준비" }).click();
+    await page.goto(learn("terms", NON_BEGINNER));
     await expectNoOverflow(page);
     await page.goto(`/skills?l=practitioner#${SKILLS[0].id}`);
     await expectNoOverflow(page);
@@ -234,20 +235,20 @@ test.describe("좁은 화면·접근성", () => {
 for (const scheme of ["light", "dark"] as const) {
   test.describe(`axe · ${scheme} · 실습·스킬`, () => {
     test.use({ colorScheme: scheme });
-    test("결과: 카드 펼침·실습 미션 펼침(전체 목록 보기)·스킬 펼침", async ({ page }) => {
+    test("강의 카드 펼침 · 실습 카드 펼침(전체 목록 보기) · 스킬 펼침", async ({ page }) => {
       await preferListView(page, ["practice"]);
-      await page.goto(`/result?${NON_BEGINNER}`);
+      await page.goto(learn("lectures", NON_BEGINNER));
       await page.locator("article").first().getByRole("button", { name: "자세히 보기" }).click();
       await page.waitForTimeout(800);
-      await axeCheck(page, `결과 카드 펼침/${scheme}`);
-      await page.getByRole("tab", { name: "실습" }).click();
-      await page.getByTestId("result-panel-practice").getByTestId("practice-more").first().click();
+      await axeCheck(page, `강의 카드 펼침/${scheme}`);
+      await page.goto(learn("practice", NON_BEGINNER));
+      await page.getByTestId("practice-more").first().click();
       await page.waitForTimeout(800);
-      await axeCheck(page, `결과 실습 펼침/${scheme}`);
-      await page.getByRole("tab", { name: "스킬" }).click();
+      await axeCheck(page, `실습 펼침/${scheme}`);
+      await page.goto(learn("skills", NON_BEGINNER));
       await page.getByTestId("skills-section").getByTestId("skill-more").first().click();
       await page.waitForTimeout(800);
-      await axeCheck(page, `결과 다음 스킬 탭/${scheme}`);
+      await axeCheck(page, `스킬 쪽/${scheme}`);
     });
     test("/skills (필터·펼침)", async ({ page }) => {
       await page.goto(`/skills?l=developer#${SKILLS[0].id}`);

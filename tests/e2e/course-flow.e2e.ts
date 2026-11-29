@@ -2,9 +2,9 @@ import type { Page } from "@playwright/test";
 import { answerLevelQuestionsLow, chooseGoals, expect, finishStudy, SAVED_KEY, test } from "./fixtures";
 import { axeCheck, cardsOf, expectNoOverflow } from "./helpers-saved";
 
-/** 과정 흐름: 과정 지도(잠금 없음) · 예전 l=developer 링크 · 느슨한 수료 · 수료 카드(공유·이미지) */
+/** 과정 흐름: 과정 지도(잠금 없음, 결과 요약과 학습 정리에 있다) · 예전 l=developer 링크 · 느슨한 수료 · 수료 카드(공유·이미지) */
 const Q = "d=marketing&g=use_tools&ko=1&s=all";
-const BEGINNER = `/result?l=beginner&${Q}`;
+const BEGINNER_LECTURES = `/learn/lectures?l=beginner&${Q}`;
 
 const journeyReady = (page: Page) => expect(page.locator('[data-testid="journey"][data-ready]')).toHaveCount(1);
 const savedState = (page: Page) => page.evaluate((k) => JSON.parse(localStorage.getItem(k) ?? "{}"), SAVED_KEY);
@@ -12,7 +12,7 @@ const stepIndex = (order: number, n: number) => Math.min(order <= 1 ? 0 : order 
 
 /** 입문 과정의 단계마다 강의 1개 + 실습 카드 1개를 끝낸 저장 상태를 넣는다 (느슨한 수료 규칙) */
 async function seedBeginnerComplete(page: Page, { practices = true } = {}) {
-  await page.goto(BEGINNER);
+  await page.goto(BEGINNER_LECTURES);
   const stepIds = await page
     .getByTestId("roadmap-step")
     .evaluateAll((steps) => steps.map((s) => s.querySelector('[id^="lecture-"]')!.id.replace(/^lecture-/, "")));
@@ -56,7 +56,7 @@ test.describe("과정 지도", () => {
     await nodes.nth(3).click();
     await page.waitForURL(/l=developer/);
     expect(Object.fromEntries(new URL(page.url()).searchParams)).toEqual({ l: "developer", d: "marketing", g: "use_tools", ko: "1", s: "all" });
-    await expect(page.getByRole("heading", { level: 1 })).toContainText("심화 과정 맞춤 로드맵");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("심화 과정에서 시작해요.");
     const after = page.getByTestId("course-node");
     await expect(after.nth(3)).toHaveAttribute("aria-current", "page");
     await expect(after.nth(3)).toHaveAccessibleName("심화 과정, 보는 중");
@@ -67,7 +67,10 @@ test.describe("과정 지도", () => {
     await expect(page.getByTestId("course-preview-back")).toHaveAttribute("href", /^\/result\?l=user&/);
     await page.waitForTimeout(300);
     expect((await savedState(page)).course?.current).toBe("user");
-    // 미리 보는 과정도 완료 표시는 그 과정 진행으로 남는다
+    // 미리 보는 과정을 학습해도 안내가 따라오고, 완료 표시는 그 과정 진행으로 남는다
+    await page.getByTestId("start-primary").click();
+    await page.getByRole("navigation", { name: "학습 단계" }).getByRole("link", { name: "2단계 강의 보기" }).click();
+    await expect(page.getByTestId("course-preview")).toContainText("지금 과정은 활용 과정이에요");
     await page.getByTestId("roadmap-step").first().getByRole("button", { name: /다 봤어요/ }).first().click();
     await expect.poll(async () => (await savedState(page)).lectures?.filter((l: { status: string }) => l.status === "done").length).toBe(1);
     expect((await savedState(page)).course?.current).toBe("user");
@@ -102,7 +105,7 @@ test.describe("과정 지도", () => {
     await page.getByRole("button", { name: "다음", exact: true }).click();
     await chooseGoals(page, [/^업무 도구로/]);
     await finishStudy(page);
-    await expect(page.getByRole("heading", { level: 1 })).toContainText("입문 과정 맞춤 로드맵");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("입문 과정에서 시작해요.");
     await expect.poll(async () => (await savedState(page)).course?.current).toBe("beginner");
     await expect(page.getByTestId("course-preview")).toHaveCount(0);
     // 같은 주소를 다시 열어도(새로 고침) 그대로, 과정 지도로 옮겨 가면 미리 보기
@@ -115,11 +118,12 @@ test.describe("과정 지도", () => {
 
   test("예전 l=developer 링크는 심화 과정 로드맵(심화 실습 카드)으로 열린다", async ({ page }) => {
     await page.goto("/result?l=developer&d=coding&g=build_agents&ko=0");
-    await expect(page.getByRole("heading", { level: 1 })).toContainText("심화 과정 맞춤 로드맵");
-    await expect(page.getByTestId("summary-toggle")).toHaveText(/심화 과정 · 코딩/);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("심화 과정에서 시작해요.");
+    await expect(page.getByTestId("summary-toggle")).toHaveText(/^진단 요약: 코딩 · 목표 1개 · 골고루$/);
     await expect(page.getByTestId("course-node").nth(3)).toHaveAttribute("aria-current", "page");
     await expect(page.getByTestId("course-map-hint")).toHaveCount(0);
-    const ids = await page.getByTestId("result-panel-practice").getByTestId("deck-card").evaluateAll((els) => els.map((e) => e.getAttribute("data-id")));
+    await page.goto("/learn/practice?l=developer&d=coding&g=build_agents&ko=0");
+    const ids = await page.getByTestId("deck-card").evaluateAll((els) => els.map((e) => e.getAttribute("data-id")));
     expect(ids).toEqual(cardsOf("developer").map((c) => c.id));
   });
 });
@@ -146,13 +150,17 @@ test.describe("느슨한 수료 규칙 → 수료 카드", () => {
     expect(rec).toMatchObject({ course: "beginner", lectures: seeded.lectures, practices: seeded.practices });
     expect(rec.href).toMatch(/^\/result\?l=beginner/);
     expect(rec.highlights.length).toBeGreaterThanOrEqual(1);
-    // 과정 지도: 입문 ✓, 활용은 '다음으로 추천해요'
+    // 과정 지도(학습 정리): 입문 ✓, 활용은 '다음으로 추천해요'
+    await page.getByRole("navigation", { name: "학습 단계" }).getByRole("link", { name: "학습 정리" }).click();
+    await expect(page.getByTestId("summary-done")).toContainText("입문 과정을 마쳤어요");
     await expect(page.getByTestId("course-node").first()).toHaveAccessibleName(/입문 과정, 지금 과정, 수료/);
     await expect(page.locator('[data-course="beginner"][data-done]')).toHaveCount(1);
     await expect(page.getByTestId("course-map-hint")).toContainText("활용 과정 · 다음으로 추천해요");
     await expect(page.getByTestId("course-map-badge")).toHaveAttribute("href", "/complete?c=beginner");
-    // 다음 과정 시작하기 → 지금 과정이 활용 과정으로
-    const nextBtn = done.getByTestId("journey-next-course");
+    // 다음 과정 시작하기 → 지금 과정이 활용 과정으로 (강의 쪽 수료 상자의 버튼)
+    await page.goBack();
+    await journeyReady(page);
+    const nextBtn = page.getByTestId("journey-done").getByTestId("journey-next-course");
     await expect(nextBtn).toHaveText(/다음 과정 시작하기 · 활용 과정/);
     await expect(nextBtn).toHaveAttribute("href", /^\/result\?l=user&d=marketing/);
     await nextBtn.click();
@@ -188,7 +196,7 @@ test.describe("느슨한 수료 규칙 → 수료 카드", () => {
     // 다음 과정 시작하기 → 같은 진단의 활용 과정
     await page.getByTestId("completion-next").click();
     await page.waitForURL(/\/result\?l=user/);
-    await expect(page.getByRole("heading", { level: 1 })).toContainText("활용 과정 맞춤 로드맵");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("활용 과정에서 시작해요.");
     await expect.poll(async () => (await savedState(page)).course?.current).toBe("user");
     await expect(page.getByTestId("course-preview")).toHaveCount(0);
     expect(consoleErrors).toEqual([]);
@@ -235,10 +243,13 @@ test.describe("좁은 화면 · 320px", () => {
   test("과정 지도 · 실습 카드(앱 칩) · 수료 카드에 가로 넘침이 없다", async ({ page }) => {
     await page.goto(`/result?l=practitioner&${Q}`);
     await expectNoOverflow(page);
-    await page.goto(`/result?l=developer&${Q}#practice`);
-    await expect(page.getByTestId("result-panel-practice").getByTestId("card-deck")).toBeVisible();
+    await page.goto(`/learn/practice?l=developer&${Q}`);
+    await expect(page.getByTestId("card-deck")).toBeVisible();
     await expectNoOverflow(page);
     await seedBeginnerComplete(page);
+    await expectNoOverflow(page);
+    await page.goto(`/learn/summary?l=beginner&${Q}`);
+    await expect(page.getByTestId("summary-done")).toBeVisible();
     await expectNoOverflow(page);
     await page.goto("/complete?c=beginner");
     await expect(page.getByTestId("completion-card")).toBeVisible();
@@ -252,13 +263,17 @@ for (const scheme of ["light", "dark"] as const) {
     test("과정 지도(수료 표시) · 수료 카드 · 실습 카드(심화)", async ({ page }) => {
       await seedBeginnerComplete(page);
       await page.waitForTimeout(600);
-      await axeCheck(page, `과정 지도/${scheme}`);
+      await axeCheck(page, `수료한 여정/${scheme}`);
+      await page.goto(`/learn/summary?l=beginner&${Q}`);
+      await expect(page.getByTestId("summary-done")).toBeVisible();
+      await page.waitForTimeout(600);
+      await axeCheck(page, `과정 지도·학습 정리/${scheme}`);
       await page.goto("/complete?c=beginner");
       await expect(page.getByTestId("completion-card")).toBeVisible();
       await page.waitForTimeout(600);
       await axeCheck(page, `수료 카드/${scheme}`);
-      await page.goto(`/result?l=developer&${Q}#practice`);
-      const cur = page.getByTestId("result-panel-practice").locator('[data-testid="deck-card"]:not([hidden])');
+      await page.goto(`/learn/practice?l=developer&${Q}`);
+      const cur = page.locator('[data-testid="deck-card"]:not([hidden])');
       await expect(cur).toBeVisible();
       await page.waitForTimeout(600);
       await axeCheck(page, `심화 실습 카드/${scheme}`);

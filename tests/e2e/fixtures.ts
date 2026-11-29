@@ -126,8 +126,17 @@ export const PRACTICE_PREFS_KEY = "aig:practice:v1";
 /** 카드 덱 기억 저장 키 (src/lib/card-deck.ts와 같다) */
 export const DECK_KEY = "aig:deck:v1";
 
+/** 진단 쿼리로 단계 쪽 주소 만들기. 예: learn("practice", "l=user&…") → "/learn/practice?l=user&…" */
+export const learn = (step: "terms" | "lectures" | "practice" | "skills" | "summary", query: string, hash = "") => `/learn/${step}?${query}${hash}`;
+
+/** 하이드레이션이 끝날 때까지 (단계 쪽: 그 전에 해시만 바꾸면 Next 라우터의 첫 replaceState가 해시를 지운다) */
+export const stepReady = (page: Page) => expect(page.locator('[data-testid="step-ready"][data-ready][data-saved]')).toHaveCount(1);
+
+/** 내 학습함을 읽은 뒤 (강의 쪽 여정 진행이 채워진 뒤) */
+export const journeyReady = (page: Page) => expect(page.locator('[data-testid="journey"][data-ready]')).toHaveCount(1);
+
 /**
- * 결과 화면 실습·준비 탭을 '전체 목록 보기'로 연다 (예전 목록 동작을 검사하는 테스트).
+ * ③ 실습 · ① 용어 쪽을 '전체 목록 보기'로 연다 (예전 목록 동작을 검사하는 테스트).
  * 기본은 한 장씩 보는 카드 덱이다. 이미 저장된 값이 있으면 건드리지 않는다(새로고침해도 사용자가 바꾼 값 유지).
  */
 export async function preferListView(page: Page, kinds: ("practice" | "prep")[] = ["practice", "prep"]) {

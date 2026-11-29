@@ -12,97 +12,86 @@ import {
   test,
 } from "./fixtures";
 
-/** 공부 방법(s=) → 탭 순서 · 기본 탭 · 히어로 한 줄 · 여정 위치, 그리고 진단 화면 한 화면 규칙 */
+/** 공부 방법(s=) → 결과 화면의 시작 버튼만 달라진다 (단계 순서는 늘 같다), 그리고 진단 화면 한 화면 규칙 */
 
 const BASE = "l=user&d=marketing&g=use_tools&ko=1";
 const BEGINNER = "l=beginner&d=education&g=understand&ko=1";
 
-const tabNames = (page: Page) => page.getByRole("tab").allInnerTexts();
+const learn = (step: string, q: string, hash = "") => `/learn/${step}?${q}${hash}`;
+const nodeNames = (page: Page) => page.getByRole("navigation", { name: "학습 단계" }).getByRole("link").evaluateAll((els) => els.map((e) => e.getAttribute("aria-label")));
+const footer = (page: Page) => page.getByRole("navigation", { name: "단계 이동" });
+const stepReady = (page: Page) => expect(page.locator('[data-testid="step-ready"][data-ready][data-saved]')).toHaveCount(1);
+const journeyReady = (page: Page) => expect(page.locator('[data-testid="journey"][data-ready]')).toHaveCount(1);
 
 const CASES = [
-  { s: "lectures", tabs: ["강의", "실습", "준비", "스킬"], selected: "강의", panel: "lectures" },
-  { s: "practice", tabs: ["실습", "강의", "준비", "스킬"], selected: "실습", panel: "practice" },
-  { s: "theory", tabs: ["개념", "강의", "실습", "스킬"], selected: "개념", panel: "prep" },
-  { s: "practice_theory", tabs: ["실습", "개념", "강의", "스킬"], selected: "실습", panel: "practice" },
-  { s: "all", tabs: ["강의", "실습", "준비", "스킬"], selected: "강의", panel: "lectures" },
+  { s: "lectures", primary: "학습 시작하기 →", to: "terms" },
+  { s: "practice", primary: "실습부터 시작하기 →", to: "practice" },
+  { s: "theory", primary: "기본 용어부터 시작하기 →", to: "terms" },
+  { s: "practice_theory", primary: "실습부터 시작하기 →", to: "practice" },
+  { s: "all", primary: "학습 시작하기 →", to: "terms" },
 ] as const;
 
-test.describe("공부 방법별 결과 탭", () => {
+test.describe("공부 방법별 시작 버튼", () => {
   for (const c of CASES) {
-    test(`s=${c.s}: 탭 순서 ${c.tabs.join("·")}, 기본 탭 ${c.selected}, 여정은 첫 탭에`, async ({ page, consoleErrors }) => {
+    test(`s=${c.s}: [${c.primary}] → /learn/${c.to}, 단계 순서는 같다`, async ({ page, consoleErrors }) => {
       await page.goto(`/result?${BASE}&s=${c.s}`);
-      expect(await tabNames(page)).toEqual(c.tabs);
-      await expect(page.getByRole("tab", { selected: true })).toHaveText(c.selected);
-      await expect(page.getByTestId(`result-panel-${c.panel}`)).toBeVisible();
-      // 과정 지도와 내 학습 여정은 기본 탭 안에 하나만
-      await expect(page.getByTestId("journey")).toHaveCount(1);
-      await expect(page.getByTestId(`result-panel-${c.panel}`).getByTestId("journey")).toHaveCount(1);
-      await expect(page.getByTestId("course-map")).toHaveCount(1);
-      await expect(page.getByTestId(`result-panel-${c.panel}`).getByTestId("course-map")).toHaveCount(1);
-      await expect(page.getByTestId("style-note")).toBeVisible();
+      await expect(page.getByTestId("start-primary")).toHaveText(c.primary);
+      await expect(page.getByTestId("start-primary")).toHaveAttribute("href", learn(c.to, `${BASE}&s=${c.s}`));
+      // 결과 화면에는 탭도 목록도 없다
+      await expect(page.getByRole("tab")).toHaveCount(0);
+      await expect(page.getByTestId("style-note")).toHaveCount(0);
       // 진단 요약 칩에 공부 방법
       await expect(await openSummary(page)).toContainText("공부 방법");
+      await page.getByTestId("start-primary").click();
+      await expect(page).toHaveURL(new RegExp(`/learn/${c.to}\\?`));
+      expect(await nodeNames(page)).toEqual(["1단계 기본 용어 익히기", "2단계 강의 보기", "3단계 실습하기", "4단계 스킬 알아보기", "학습 정리"]);
       expect(consoleErrors).toEqual([]);
     });
   }
 
-  test("해시가 기본 탭보다 이긴다 (실습 위주인데 #lectures)", async ({ page }) => {
-    await page.goto(`/result?${BASE}&s=practice#lectures`);
-    await expect(page.getByRole("tab", { selected: true })).toHaveText("강의");
-    await expect(page.getByTestId("result-panel-lectures")).toBeVisible();
-  });
-
-  test("입문자는 공부 방법과 상관없이 스킬 탭이 없다", async ({ page }) => {
-    await page.goto(`/result?${BEGINNER}&s=theory`);
-    expect(await tabNames(page)).toEqual(["개념", "강의", "실습"]);
-    await page.goto(`/result?${BEGINNER}&s=practice`);
-    expect(await tabNames(page)).toEqual(["실습", "강의", "준비"]);
+  test("입문자는 공부 방법과 상관없이 스킬 단계가 없다", async ({ page }) => {
+    for (const s of ["theory", "practice"]) {
+      await page.goto(learn("terms", `${BEGINNER}&s=${s}`));
+      expect(await nodeNames(page)).toEqual(["1단계 기본 용어 익히기", "2단계 강의 보기", "3단계 실습하기", "학습 정리"]);
+    }
   });
 
   test("예전 링크(s 없음)는 골고루로 열리고, 모르는 s 값은 빈 상태", async ({ page }) => {
     await page.goto(`/result?${BASE}`);
-    expect(await tabNames(page)).toEqual(["강의", "실습", "준비", "스킬"]);
-    await expect(page.getByRole("tab", { selected: true })).toHaveText("강의");
+    await expect(page.getByTestId("start-primary")).toHaveText("학습 시작하기 →");
     await expect(await openSummary(page)).toContainText("골고루");
     await page.goto(`/result?${BASE}&s=video`);
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("아직 진단 결과가 없어요");
+    await page.goto(learn("practice", `${BASE}&s=video`));
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("아직 진단 결과가 없어요");
   });
 
-  test("방향키로 탭을 옮기면 화면에 보이는 순서대로 간다", async ({ page }) => {
-    await page.goto(`/result?${BASE}&s=theory`);
-    await expect(page.getByTestId("result-tabs")).toHaveAttribute("data-ready", "");
-    await page.getByRole("tab", { name: "개념" }).focus();
-    await page.keyboard.press("ArrowRight");
-    await expect(page.getByRole("tab", { selected: true })).toHaveText("강의");
-    await expect(page).toHaveURL(/#lectures$/);
-  });
-
-  test("실습 위주: 첫 화면에 과정 실습 카드(1단계), 여정의 '이 단계 실습 보기'는 그 단계 첫 카드로", async ({ page }) => {
-    await page.goto(`/result?${BASE}&s=practice`);
-    const panel = page.getByTestId("result-panel-practice");
-    const deck = panel.getByTestId("card-deck");
+  test("실습 위주: 실습 쪽 첫 카드(1단계), 강의 쪽 여정의 '이 단계 실습 보기'는 실습 쪽 그 단계 첫 카드로", async ({ page }) => {
+    await page.goto(learn("practice", `${BASE}&s=practice`));
+    const deck = page.getByTestId("card-deck");
     await expect(deck.getByTestId("deck-counter")).toBeVisible();
     const first = deck.getByTestId("deck-card").first();
     await expect(first).toBeVisible();
     await expect(first).toContainText("1단계 · 기초 다지기");
-    await expect(panel.getByTestId("journey-hint")).toContainText("실습 완료");
-    // 다른 카드로 옮긴 뒤 여정의 '이 단계 실습 보기'를 누르면 1단계 첫 카드로 돌아온다
-    await expect(page.getByTestId("result-tabs")).toHaveAttribute("data-ready", "");
+    // 다른 카드로 옮긴 뒤, 강의 쪽 여정에서 '이 단계 실습 보기'를 누르면 1단계 첫 카드로 돌아온다
+    await stepReady(page);
     await deck.getByTestId("deck-next").click();
     await expect(first).toBeHidden();
-    const go = panel.getByTestId("journey-goto");
+    await page.goto(learn("lectures", `${BASE}&s=practice`));
+    await journeyReady(page);
+    await expect(page.getByTestId("journey-hint")).toContainText("실습 완료");
+    const go = page.getByTestId("journey-goto");
     await expect(go).toHaveText(/이 단계 실습 보기/);
     await go.click();
-    await expect(page).toHaveURL(/#practice-group-1$/);
-    await expect(page.getByTestId("result-panel-practice")).toBeVisible();
-    await expect(first).toBeVisible();
-    await expect(first).toBeInViewport();
+    await expect(page).toHaveURL(/\/learn\/practice\?.*#practice-group-1$/);
+    await expect(deck.getByTestId("deck-card").first()).toBeVisible();
+    await expect(deck.getByTestId("deck-card").first()).toBeInViewport();
   });
 
-  test("개념 위주: 개념 덱이 첫 탭, 개념 4개가 먼저(이번 주 개념), '읽었어요'가 실습을 대신해 단계 조건을 채운다", async ({ page }) => {
-    await page.goto(`/result?${BASE}&s=theory`);
-    const panel = page.getByTestId("result-panel-prep");
-    const deck = panel.getByTestId("card-deck");
+  test("개념 위주: 용어 쪽은 개념 4개가 먼저(이번 주 개념), '읽었어요'가 실습을 대신해 단계 조건을 채운다", async ({ page }) => {
+    await page.goto(learn("terms", `${BASE}&s=theory`));
+    await stepReady(page);
+    const deck = page.getByTestId("card-deck");
     await expect(deck.getByTestId("deck-counter")).toBeVisible();
     // 덱 순서: 개념 4개 → 용어
     const kinds = await deck
@@ -111,24 +100,26 @@ test.describe("공부 방법별 결과 탭", () => {
     expect(kinds.slice(0, 4)).toEqual(["concept", "concept", "concept", "concept"]);
     expect(kinds.slice(4).every((k) => k === "term")).toBe(true);
     // '이번 주 개념'은 따로 카드 없이 덱의 첫 안 읽은 개념에
-    await expect(panel.getByTestId("weekly-concept")).toHaveCount(0);
+    await expect(page.getByTestId("weekly-concept")).toHaveCount(0);
     await expect(deck.getByTestId("deck-card").first()).toContainText("이번 주 개념");
-    await expect(page.getByTestId("journey")).toHaveAttribute("data-ready", "");
-    const rule = page.getByTestId("journey-rule");
-    await expect(rule.locator("[data-met]")).toHaveCount(0);
-    await expect(rule).toContainText("실습 또는 3분 이론 1개");
     await deck.getByTestId("deck-complete").click();
-    await expect(rule.locator("[data-met]")).toHaveCount(1);
     const saved = await page.evaluate((k) => JSON.parse(localStorage.getItem(k) ?? "{}"), SAVED_KEY);
     expect(saved.version).toBe(3);
     expect(saved.theoryRead).toHaveLength(1);
     // 다음 카드(두 번째 개념)가 이번 주 개념이 된다
     await expect(deck.getByTestId("deck-card").nth(1)).toBeVisible();
     await expect(deck.getByTestId("deck-card").nth(1)).toContainText("이번 주 개념");
+    // 강의 쪽 여정: 3분 이론이 실습을 대신하는 규칙, 읽었어요가 반영
+    await footer(page).getByTestId("step-next").click();
+    await journeyReady(page);
+    const rule = page.getByTestId("journey-rule");
+    await expect(rule).toContainText("실습 또는 3분 이론 1개");
+    await expect(rule.locator("[data-met]")).toHaveCount(1);
     // 목록 보기에는 3분 이론 4개 ('먼저 읽는 3분 이론')
-    await deck.getByTestId("deck-view-toggle").click();
-    await expect(panel.getByRole("heading", { name: "먼저 읽는 3분 이론" })).toBeVisible();
-    await expect(panel.getByTestId("theory-concept")).toHaveCount(4);
+    await page.goto(learn("terms", `${BASE}&s=theory`));
+    await page.getByTestId("deck-view-toggle").click();
+    await expect(page.getByRole("heading", { name: "먼저 읽는 3분 이론" })).toBeVisible();
+    await expect(page.getByTestId("theory-concept")).toHaveCount(4);
   });
 
   test("예전 v1 저장(version 1)도 그대로 읽히고 v3로 올라간다", async ({ page }) => {
@@ -137,9 +128,11 @@ test.describe("공부 방법별 결과 탭", () => {
         localStorage.setItem(k, JSON.stringify({ version: 1, lectures: [], missions: [], skills: [], terms: [{ id: "llm", savedAt: "2026-11-01T00:00:00.000Z" }], theory: [] }));
       }
     }, SAVED_KEY);
-    await page.goto(`/result?${BASE}&s=theory`);
-    await expect(page.getByTestId("journey")).toHaveAttribute("data-ready", "");
-    await page.getByTestId("result-panel-prep").getByTestId("deck-complete").click();
+    await page.goto(learn("terms", `${BASE}&s=theory`));
+    await stepReady(page);
+    await page.getByTestId("deck-complete").click();
+    await footer(page).getByTestId("step-next").click();
+    await journeyReady(page);
     await expect(page.getByTestId("journey-rule").locator("[data-met]")).toHaveCount(1);
     const saved = await page.evaluate((k) => JSON.parse(localStorage.getItem(k) ?? "{}"), SAVED_KEY);
     expect(saved.version).toBe(3);
@@ -159,8 +152,8 @@ test.describe("진단: 공부 방법 화면", () => {
     await finishStudy(page, { style: /^개념부터 알고 싶어요/ });
     const q = Object.fromEntries(new URL(page.url()).searchParams);
     expect(q).toMatchObject({ l: "beginner", d: "education", g: "understand", ko: "1", s: "theory" });
-    await expect(page.getByRole("tab", { selected: true })).toHaveText("개념");
-    await expect(page.getByTestId("style-note")).toContainText("개념 위주로 짰어요");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("입문 과정에서 시작해요.");
+    await expect(page.getByTestId("start-primary")).toHaveText("기본 용어부터 시작하기 →");
   });
 
   test("새로고침해도 공부 방법·한국어 체크가 남는다 (세션 저장)", async ({ page }) => {

@@ -1,40 +1,15 @@
 /**
- * 선호 공부 방법(StudyStyle)에 따라 결과 화면을 바꾸는 순수 함수 모음 (SPEC.md §1 "공부 방법별 결과").
+ * 선호 공부 방법(StudyStyle)에 따라 달라지는 것을 모은 순수 함수 (SPEC.md §1 "진단 뒤 학습 흐름").
  *
- * | 공부 방법 | 탭 순서(첫 탭 = 기본 탭) | 단계 완료 (과정 수료 규칙, journey.ts) | 추천 조정 |
- * |---|---|---|---|
- * | lectures 강의부터 | 강의 · 실습 · 준비 | 강의 1 + 실습 1 | 없음 |
- * | practice 실습 위주 | 실습 · 강의 · 준비 | 강의 1 + 실습 1 | 동점이면 이 과정 실습 카드의 관련 강의 먼저 |
- * | theory 개념 위주 | 개념 · 강의 · 실습 | 강의 1 + (실습 또는 3분 이론 '읽었어요') 1 | 기초에 개념 이해 강의 우선 · 3분 이론 4개 |
- * | practice_theory 실습+개념 | 실습 · 개념 · 강의 | 강의 1 + (실습 또는 3분 이론) 1 | 동점이면 실습 카드의 관련 강의 먼저 |
- * | all 골고루 (예전 링크) | 강의 · 실습 · 준비 | 강의 1 + 실습 1 | 없음 |
- *
- * 스킬 탭은 늘 마지막이고, 입문 과정에는 없다. 주소 해시(#practice 등)가 있으면 해시가 이긴다.
+ * 단계 순서(용어 → 강의 → 실습 → 스킬)는 공부 방법과 상관없이 늘 같다. 공부 방법이 바꾸는 것:
+ *  - 결과 화면의 시작 버튼 (lib/step-flow.ts `startPlan`)
+ *  - 과정 수료 규칙: 단계 완료 = 강의 1 + 실습 1. 개념이 주인공인 방법(theory · practice_theory)은 3분 이론 '읽었어요' 1개가 실습을 대신할 수 있다 (journey.ts)
+ *  - 추천 조정: practice 계열은 동점이면 이 과정 실습 카드의 관련 강의 먼저, theory는 기초에 개념 이해 강의 우선·3분 이론 4개
+ *  - ① 단계 카드 순서: 개념이 주인공이면 개념 → 용어 (card-deck.ts `prepDeckOrder`)
  */
 import type { StudyStyle } from "../types";
 
-/** 결과 화면 탭 (주소 해시와 같은 값) */
-export type ResultTabKey = "lectures" | "practice" | "prep" | "skills";
-
-const ORDER: Record<StudyStyle, readonly ResultTabKey[]> = {
-  lectures: ["lectures", "practice", "prep"],
-  practice: ["practice", "lectures", "prep"],
-  theory: ["prep", "lectures", "practice"],
-  practice_theory: ["practice", "prep", "lectures"],
-  all: ["lectures", "practice", "prep"],
-};
-
-/** 탭 순서. 스킬은 `withSkills`일 때만 맨 뒤에 붙는다 (입문 과정은 false) */
-export function tabOrder(style: StudyStyle, withSkills: boolean): ResultTabKey[] {
-  return withSkills ? [...ORDER[style], "skills"] : [...ORDER[style]];
-}
-
-/** 해시가 없을 때 열리는 탭 = 첫 탭 */
-export function defaultTab(style: StudyStyle): ResultTabKey {
-  return ORDER[style][0];
-}
-
-/** 개념이 주인공인 공부 방법 (준비 탭 이름이 '개념', 3분 이론이 용어보다 먼저, '이번 주 개념') */
+/** 개념이 주인공인 공부 방법 (3분 이론이 용어보다 먼저, '이번 주 개념') */
 export function isTheoryStyle(style: StudyStyle): boolean {
   return style === "theory" || style === "practice_theory";
 }
@@ -44,15 +19,7 @@ export function isPracticeStyle(style: StudyStyle): boolean {
   return style === "practice" || style === "practice_theory";
 }
 
-/**
- * 준비 탭 이름. 개념이 주인공인 사람에게 이 탭은 '강의 전 준비'가 아니라 본 내용이라
- * 고른 말("개념부터 알고 싶어요")과 같은 '개념'으로 부른다. 해시는 그대로 #prep.
- */
-export function prepTabLabel(style: StudyStyle): string {
-  return isTheoryStyle(style) ? "개념" : "준비";
-}
-
-/** 결과 화면 '3분 이론' 개념 수 (개념 위주면 하나 더) */
+/** '3분 이론' 개념 수 (개념 위주면 하나 더) */
 export function theoryCountFor(style: StudyStyle): number {
   return style === "theory" ? 4 : 3;
 }
@@ -74,20 +41,7 @@ export const PROGRESS_HINTS: Record<StudyStyle, string> = {
   all: "단계마다 강의 1개는 ‘다 봤어요’, 실습 1개는 ‘실습 완료’를 누르면 그 단계를 마쳐요.",
 };
 
-/** 결과 히어로의 한 줄 (공부 방법에 맞춰 어디서 시작할지) */
-export const STYLE_LINES: Record<StudyStyle, string> = {
-  lectures: "강의 위주로 짰어요. 1단계 강의부터 차례로 보세요.",
-  practice: "실습 위주로 짰어요. 실습 탭의 첫 카드부터 해 보세요.",
-  theory: "개념 위주로 짰어요. 개념 탭의 3분 이론부터 읽어 보세요.",
-  practice_theory: "실습과 개념을 함께 짰어요. 실습부터 하고, 막히면 개념 탭을 보세요.",
-  all: "강의·실습·개념을 골고루 담았어요. 강의부터 차근차근 보세요.",
-};
-
-export function styleLine(style: StudyStyle): string {
-  return STYLE_LINES[style];
-}
-
-/** 여정 노드 상세의 '이 단계 … 보기' 대상: 실습 위주면 실습 탭의 그 단계 */
+/** 여정 노드 상세의 '이 단계 … 보기' 대상: 실습 위주면 실습 쪽의 그 단계 */
 export function journeyTarget(style: StudyStyle): "lectures" | "practice" {
   return isPracticeStyle(style) ? "practice" : "lectures";
 }

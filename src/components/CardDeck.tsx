@@ -74,7 +74,7 @@ export interface CardDeckProps<T extends DeckItem> {
   className?: string;
 }
 
-/** 덱 영역이 위로 지나갔으면 탭 줄 아래로 맞춰 올린다 (긴 카드 아래에서 버튼을 눌렀을 때) */
+/** 덱 영역이 위로 지나갔으면 단계 표시줄 아래로 맞춰 올린다 (긴 카드 아래에서 버튼을 눌렀을 때) */
 function revealTop(el: HTMLElement | null) {
   if (!el) return;
   const top = el.getBoundingClientRect().top;
@@ -84,7 +84,7 @@ function revealTop(el: HTMLElement | null) {
 const reducedMotion = () => typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 
 /**
- * 한 장씩 넘기는 카드 덱 (결과 화면 실습 · 준비/개념 탭).
+ * 한 장씩 넘기는 카드 덱 (③ 실습 · ① 용어 쪽).
  * - 머리: "실습 1 / 7" + 점 진행(장식) · 이전/다음 · '전체 목록 보기'(선택 기억)
  * - 카드는 모두 서버에서 그리고 지금 카드만 보인다 → 주소 해시(#mission-…)가 늘 DOM에 있고, 해시로 오면 그 카드를 연다
  * - 바닥에 붙는 동작 줄: [건너뛰기] [완료했어요 → 다음]. 불투명 배경이라 뒤 글자와 겹쳐 보이지 않고, 끝까지 내리면 내용 아래에 놓인다
@@ -162,7 +162,7 @@ export function CardDeck<T extends DeckItem>({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [index]);
 
-  // 같은 해시 링크를 다시 눌렀을 때(해시가 그대로라 위 규칙이 안 걸린다)도 그 카드로. 결과 탭의 스크롤보다 먼저 그린다
+  // 같은 해시 링크를 다시 눌렀을 때(해시가 그대로라 위 규칙이 안 걸린다)도 그 카드로. StepEffects의 해시 스크롤보다 먼저 그린다
   const latest = useRef({ items, index, view, go });
   useEffect(() => {
     latest.current = { items, index, view, go };
