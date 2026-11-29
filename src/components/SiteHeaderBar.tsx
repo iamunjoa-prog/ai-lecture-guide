@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { AiguLogo } from "@/components/brand/AiguLogo";
 import { cn } from "@/components/ui";
 import { knownIdLists } from "./catalog";
 import { SavedHeaderLink } from "./saved/SavedHeaderLink";
@@ -27,8 +28,14 @@ export function SiteHeaderBar({
   home?: boolean;
   current?: SiteSection;
 }) {
-  const brandCls =
-    "-ml-1 inline-flex min-h-11 shrink-0 items-center rounded-full px-1 text-[15px] font-semibold tracking-[-0.01em] whitespace-nowrap text-stage-fg max-[399px]:text-[14px] max-[359px]:text-[13.5px]";
+  const brandCls = "-ml-1 inline-flex min-h-11 shrink-0 items-center rounded-full px-1 text-stage-fg";
+  /* 로고 높이: 데스크톱 28px, 모바일(<640px) 26px */
+  const logo = (
+    <>
+      <AiguLogo height={28} tone="inverse" decorative className="max-sm:hidden" />
+      <AiguLogo height={26} tone="inverse" decorative className="sm:hidden" />
+    </>
+  );
   const item = (section: SiteSection, href: string, label: string) => {
     const here = current === section;
     return (
@@ -45,10 +52,12 @@ export function SiteHeaderBar({
   return (
     <div className="flex min-h-14 items-center justify-between gap-1" data-testid="site-header">
       {home ? (
-        <p className={brandCls}>AI 강의 길잡이</p>
+        <p className={brandCls} role="img" aria-label="AIGU">
+          {logo}
+        </p>
       ) : (
-        <Link href="/" aria-label="처음 화면으로" className={brandCls}>
-          AI 강의 길잡이
+        <Link href="/" aria-label="AIGU 홈" className={brandCls}>
+          {logo}
         </Link>
       )}
       <nav aria-label="내 메뉴" className="-mr-2 flex min-w-0 items-center max-[399px]:-mr-1.5 max-[359px]:-mr-[5px]">
