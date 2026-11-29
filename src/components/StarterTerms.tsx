@@ -56,7 +56,7 @@ export function StarterTerms({
           </button>
         )}
         <Link href={glossaryHref} className="inline-flex min-h-11 items-center gap-1.5 rounded-full text-[15px] font-medium text-accent-ink">
-          용어 전체 보기
+          용어로 이해하기
           <IconArrowRight size={16} strokeWidth={2} />
         </Link>
       </div>

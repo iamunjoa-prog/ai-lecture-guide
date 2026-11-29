@@ -155,7 +155,7 @@ test.describe("실습 카드 덱", () => {
     await expect(deck.getByTestId("deck-counter")).toContainText("실습 마무리");
     await expect(deck.getByTestId("deck-actions")).toHaveCount(0);
     await expect(end).toContainText(`${total}개 중 2개를 완료했어요`);
-    await expect(end.getByRole("link", { name: "실습 모음에서 더 해 보기" })).toHaveAttribute("href", "/practice?c=beginner");
+    await expect(end.getByRole("link", { name: "실습으로 배우기" })).toHaveAttribute("href", "/practice?c=beginner");
     await end.getByRole("button", { name: "처음 카드부터 다시 보기" }).click();
     await expect(deck.getByTestId("deck-counter")).toContainText("실습 1 /");
     // 다른 탭 링크
@@ -282,7 +282,7 @@ test.describe("준비/개념 카드 덱", () => {
     for (let i = 2; i < total; i++) await deck.getByTestId("deck-skip").click();
     const end = deck.getByTestId("deck-end");
     await expect(end.getByRole("heading", { level: 3 })).toHaveText("개념 2개 읽었어요");
-    await expect(end.getByRole("link", { name: "3분 이론 전체 보기" })).toHaveAttribute("href", /\/glossary\?tab=theory/);
+    await expect(end.getByRole("link", { name: "개념 이해하기" })).toHaveAttribute("href", /\/glossary\?tab=theory/);
     await expect(end.getByRole("link", { name: "실습 탭에서 직접 해 보기" })).toHaveAttribute("href", "#practice");
   });
 

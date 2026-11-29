@@ -56,7 +56,7 @@ export function SkillsSection({
           href={`/skills?l=${level}`}
           className="mt-3 inline-flex min-h-11 items-center gap-1.5 rounded-full text-[15px] font-medium text-accent-ink"
         >
-          스킬 전체 보기
+          AI 활용법 익히기
           <IconArrowRight size={16} strokeWidth={2} />
         </Link>
       </section>

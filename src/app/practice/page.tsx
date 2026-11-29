@@ -7,7 +7,6 @@ import { practiceCards, videos } from "@/components/catalog";
 import { Slide } from "@/components/ui";
 import { COURSES } from "@/lib/course";
 import { cardsForCourse, nextCardOf, parseHubFilter } from "@/lib/practice-cards-ui";
-import { DIAGNOSIS_MINUTES } from "@/lib/questions";
 
 export const metadata: Metadata = {
   title: "실습 모음",
@@ -52,13 +51,13 @@ export default async function PracticePage({ searchParams }: { searchParams: Pro
 
       <Slide tone="light" as="footer" className="border-t border-border" innerClassName="py-12 pb-[max(48px,env(safe-area-inset-bottom))]">
         <p className="text-[15px] leading-relaxed text-fg-muted">
-          어느 과정부터 시작하면 좋을지 궁금하다면 {DIAGNOSIS_MINUTES}분 진단을 받아 보세요.
+          어느 과정부터 시작하면 좋을지 궁금하다면 몇 가지 질문으로 나에게 맞는 순서를 찾아 드려요.
         </p>
         <Link
           href="/diagnosis"
           className="mt-3 inline-flex min-h-11 items-center rounded-full text-[15px] font-medium text-accent-ink underline underline-offset-4"
         >
-          {DIAGNOSIS_MINUTES}분 진단 시작하기
+          나에게 맞는 학습 찾기
         </Link>
         <SiteFooterLinks exclude={["practice"]} className="mt-2" />
       </Slide>

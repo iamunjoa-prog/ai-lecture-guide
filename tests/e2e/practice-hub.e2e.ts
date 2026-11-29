@@ -125,7 +125,7 @@ test.describe("/practice 실습 모음 (실습 2.0 카드)", () => {
   test("내 학습함 실습 탭이 비어 있으면 실습 모음으로 안내", async ({ page }) => {
     await page.goto("/saved");
     await page.getByRole("tab", { name: /^실습/ }).click();
-    await expect(page.getByRole("tabpanel").getByRole("link", { name: "실습 모음에서 골라 보기" })).toHaveAttribute("href", "/practice");
+    await expect(page.getByRole("tabpanel").getByRole("link", { name: "실습으로 배우기" })).toHaveAttribute("href", "/practice");
   });
 
   test("sitemap: /practice 포함, /theory 없음 · /theory는 넘겨주기", async ({ request }) => {
@@ -139,7 +139,7 @@ test.describe("/practice 실습 모음 (실습 2.0 카드)", () => {
 });
 
 test.describe("결과 화면 실습 탭", () => {
-  test("지금 과정의 카드만, '실습 전체 모음 보기'는 그 과정으로 거른 /practice", async ({ page }) => {
+  test("지금 과정의 카드만, '실습으로 배우기'는 그 과정으로 거른 /practice", async ({ page }) => {
     await page.goto(`/result?${RESULT_QUERY}#practice`);
     const panel = page.getByTestId("result-panel-practice");
     await expect(panel.getByTestId("card-deck")).toBeVisible();

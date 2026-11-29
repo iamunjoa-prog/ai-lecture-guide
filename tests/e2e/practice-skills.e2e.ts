@@ -129,7 +129,7 @@ test.describe("요즘 주목받는 AI 스킬", () => {
       if (href.startsWith("#lecture-")) await expect(page.locator(`[id="${href.slice(1)}"] article`)).toHaveCount(1);
       else expect(href).toMatch(/^https:\/\/www\.youtube\.com\//);
     }
-    await expect(section.getByRole("link", { name: /스킬 전체 보기/ })).toHaveAttribute("href", "/skills?l=practitioner");
+    await expect(section.getByRole("link", { name: /AI 활용법 익히기/ })).toHaveAttribute("href", "/skills?l=practitioner");
   });
 
   test("접힌 카드에서 첫걸음 프롬프트를 바로 복사한다 (결과 탭·/skills)", async ({ page }) => {
@@ -189,7 +189,7 @@ test.describe("요즘 주목받는 AI 스킬", () => {
     await expect(page.getByTestId("skill-card")).toHaveCount(SKILLS.length);
     const note = page.getByTestId("beginner-note");
     await expect(note).toContainText("AI가 처음이라면 입문 과정의 기본 강의와 실습부터 시작해 보세요");
-    await expect(note.getByRole("link", { name: /진단하기/ })).toHaveAttribute("href", "/diagnosis");
+    await expect(note.getByRole("link", { name: /나에게 맞는 학습 찾기/ })).toHaveAttribute("href", "/diagnosis");
     expect(consoleErrors).toEqual([]);
   });
 

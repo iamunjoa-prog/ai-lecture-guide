@@ -165,7 +165,7 @@ test.describe("저장 버튼과 내 학습함", () => {
     await page.keyboard.press("End");
     await expect(page.getByRole("tab", { name: /^용어/ })).toHaveAttribute("aria-selected", "true");
     await page.getByRole("tab", { name: /^강의/ }).click();
-    await expect(page.getByTestId("saved-empty").getByRole("link", { name: "진단하기" })).toHaveAttribute("href", "/diagnosis");
+    await expect(page.getByTestId("saved-empty").getByRole("link", { name: "나에게 맞는 학습 찾기" })).toHaveAttribute("href", "/diagnosis");
   });
 
   test("내보내기 → 전체 삭제 → 가져오기 왕복", async ({ page }) => {

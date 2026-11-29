@@ -175,7 +175,7 @@ export function PracticeCardDeck({
         </>
       )}
       renderEnd={renderEnd}
-      endLinks={<EndLinkItems links={[...links, { href: hubHref, label: "실습 모음에서 더 해 보기" }]} />}
+      endLinks={<EndLinkItems links={[...links, { href: hubHref, label: "실습으로 배우기" }]} />}
       list={list}
       after={journey}
     />

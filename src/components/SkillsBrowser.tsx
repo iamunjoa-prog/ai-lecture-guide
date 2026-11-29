@@ -78,7 +78,7 @@ export function SkillsBrowser({ items, initial }: { items: SkillsBrowserItem[]; 
       <p className="mt-4 text-[14px] leading-relaxed text-fg-muted" data-testid="beginner-note">
         AI가 처음이라면 입문 과정의 기본 강의와 실습부터 시작해 보세요.{" "}
         <Link href="/diagnosis" className="inline-flex min-h-11 items-center gap-1 rounded-full font-medium whitespace-nowrap text-accent-ink align-middle">
-          진단하기
+          나에게 맞는 학습 찾기
           <IconArrowRight size={14} strokeWidth={2} />
         </Link>
       </p>

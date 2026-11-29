@@ -70,7 +70,7 @@ export function TheorySection({
       </div>
       <div className="mt-5 flex flex-col items-start gap-1">
         <Link href={theoryHref} className="inline-flex min-h-11 items-center gap-1.5 rounded-full text-[15px] font-medium text-accent-ink">
-          이론 전체 보기
+          개념 이해하기
           <IconArrowRight size={16} strokeWidth={2} />
         </Link>
         {!leading && (

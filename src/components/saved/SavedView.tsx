@@ -121,7 +121,7 @@ export function SavedHeroStatus() {
             href="/diagnosis"
             className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-stage-border px-4 text-[15px] font-medium text-stage-fg transition-colors duration-200 hover:border-stage-muted"
           >
-            진단하고 맞춤 로드맵 받기
+            나에게 맞는 학습 찾기
             <IconArrowRight size={16} strokeWidth={2} />
           </Link>
         )}
@@ -207,7 +207,7 @@ export function SavedView({ catalog }: { catalog: SavedCatalog }) {
     tabRefs.current[TABS[next].id]?.focus();
   };
 
-  const emptyCta = state.lastDiagnosis ? { href: state.lastDiagnosis.href, label: "결과 보기" } : { href: "/diagnosis", label: "진단하기" };
+  const emptyCta = state.lastDiagnosis ? { href: state.lastDiagnosis.href, label: "결과 보기" } : { href: "/diagnosis", label: "나에게 맞는 학습 찾기" };
 
   return (
     <>
@@ -335,7 +335,7 @@ function LecturesPanel({
     return (
       <EmptyState
         title="저장한 강의가 없어요"
-        desc="결과 화면의 강의 카드에서 북마크를 누르면 여기에 모여요."
+        desc="결과 화면이나 강의 모음의 강의 카드에서 북마크를 누르면 여기에 모여요."
         cta={emptyCta}
       />
     );
@@ -413,7 +413,7 @@ function PracticesPanel({ state, catalog }: { state: SavedState; catalog: SavedC
       <EmptyState
         title="완료한 실습이 없어요"
         desc="실습 카드에서 '완료했어요'를 누르면 여기에 모여요. 강의 없이 바로 해 볼 수 있어요."
-        cta={{ href: "/practice", label: "실습 모음에서 골라 보기" }}
+        cta={{ href: "/practice", label: "실습으로 배우기" }}
       />
     );
   }
@@ -462,7 +462,7 @@ function SkillsPanel({ state, catalog }: { state: SavedState; catalog: SavedCata
       <EmptyState
         title="저장한 스킬이 없어요"
         desc="요즘 주목받는 AI 스킬에서 북마크를 누르면 강의 진행도와 함께 볼 수 있어요."
-        cta={{ href: "/skills", label: "스킬 보러 가기" }}
+        cta={{ href: "/skills", label: "AI 활용법 익히기" }}
       />
     );
   }
@@ -507,7 +507,7 @@ function TheoryPanel({ state, catalog }: { state: SavedState; catalog: SavedCata
       <EmptyState
         title="저장한 이론이 없어요"
         desc="3분 이론의 북마크를 누르면 다시 읽고 싶은 개념을 모아 둘 수 있어요."
-        cta={{ href: theoryHref(), label: "3분 이론 보기" }}
+        cta={{ href: theoryHref(), label: "개념 이해하기" }}
       />
     );
   }
@@ -537,7 +537,7 @@ function TermsPanel({ state, catalog }: { state: SavedState; catalog: SavedCatal
       <EmptyState
         title="저장한 용어가 없어요"
         desc="용어 옆 북마크를 누르면 여기서 뜻을 가리고 복습할 수 있어요."
-        cta={{ href: "/glossary", label: "용어집 보기" }}
+        cta={{ href: "/glossary", label: "용어로 이해하기" }}
       />
     );
   }
