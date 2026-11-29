@@ -38,6 +38,8 @@ export interface LectureCardProps {
   terms?: { id: string; term: string; short: string; action?: ReactNode }[];
   /** true면 추천 이유 전체를 박스로, false면 첫 문장만 흐린 글씨로 보여 준다 */
   fullReason?: boolean;
+  /** true면 상자·'추천 이유' 없이 전체 문장을 흐린 글씨로 (강의 모음에서 강의 소개를 보여 줄 때) */
+  plainReason?: boolean;
   /** 로드맵에서 가장 먼저 볼 강의 표시 */
   startHere?: boolean;
   /** 카드 오른쪽 위 동작(예: 저장 버튼). 44px 정사각형을 권장 */
@@ -95,6 +97,7 @@ export function LectureCard({
   kind = "video",
   terms = [],
   fullReason = true,
+  plainReason = false,
   startHere = false,
   headerAction,
   actions,
@@ -191,7 +194,11 @@ export function LectureCard({
       </div>
 
       {/* 추천 사유: 단계의 첫 카드는 전체, 나머지는 첫 문장만 */}
-      {fullReason ? (
+      {plainReason ? (
+        <p className="mt-4 text-[15px] leading-relaxed text-fg-muted" data-testid="lecture-summary">
+          {reason}
+        </p>
+      ) : fullReason ? (
         <div className="mt-4 rounded-md bg-accent-soft px-4 py-3.5">
           <p className="text-[13px] font-semibold text-accent-soft-fg">
             추천 이유
