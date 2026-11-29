@@ -227,11 +227,51 @@ test.describe("/practice 새 구성 (요청서 §7 · §8 · §9 · §10 · §11
     const link = item.getByTestId("practice-term-link").first();
     await expect(item.getByTestId("practice-terms")).toContainText("용어 알아보기");
     await link.click();
-    await expect(page).toHaveURL(new RegExp(`/glossary#${termIds[0]}$`));
+    await expect(page).toHaveURL(new RegExp(`/glossary\\?from=.*#${termIds[0]}$`));
     await page.goBack();
     await expect(page).toHaveURL(new RegExp(`/practice\\?c=${card.course}&cat=work#pcard-${card.id}$`));
     await expect(radio(page, "학습 단계", COURSE_NAMES[card.course])).toHaveAttribute("aria-checked", "true");
     await expect(page.locator(`[id="pcard-${card.id}"]`)).toHaveAttribute("data-open", "");
+  });
+
+  test("용어집 '← 실습으로 돌아가기': 같은 필터와 카드로 돌아온다 · 탭을 바꿔도 유지", async ({ page }) => {
+    const card = CARDS.find((c) => c.course === "user" && c.termIds?.length) ?? CARDS.find((c) => c.termIds?.length)!;
+    const back = page.getByTestId("glossary-back");
+    await page.goto(`/practice?c=${card.course}#pcard-${card.id}`);
+    const item = page.locator(`[id="pcard-${card.id}"]`);
+    await expect(item).toHaveAttribute("data-open", "");
+    await item.getByTestId("practice-term-link").first().click();
+    await expect(page).toHaveURL(/\/glossary\?from=/);
+    await expect(back).toHaveText("← 실습으로 돌아가기");
+    await expect(back).toHaveAttribute("href", `/practice?c=${card.course}#pcard-${card.id}`);
+    expect((await back.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+    // 탭을 바꿔도 단추와 from이 남는다
+    await page.getByTestId("glossary-tabs").getByRole("tab", { name: "3분 이론" }).click();
+    await expect(page).toHaveURL(/tab=theory/);
+    await expect(page).toHaveURL(/from=/);
+    await expect(back).toHaveAttribute("href", `/practice?c=${card.course}#pcard-${card.id}`);
+    await page.getByTestId("glossary-tabs").getByRole("tab", { name: "용어" }).click();
+    await expect(back).toBeVisible();
+    await back.click();
+    await expect(page).toHaveURL(new RegExp(`/practice\\?c=${card.course}#pcard-${card.id}$`));
+    await expect(radio(page, "학습 단계", COURSE_NAMES[card.course])).toHaveAttribute("aria-checked", "true");
+    await expect(page.locator(`[id="pcard-${card.id}"]`)).toHaveAttribute("data-open", "");
+  });
+
+  test("활용 과정 비교 블록 용어 링크도 돌아가기를 붙인다", async ({ page }) => {
+    await page.goto("/practice?c=user");
+    await page.getByTestId("concept-term-link").first().click();
+    await expect(page.getByTestId("glossary-back")).toHaveAttribute("href", "/practice?c=user");
+    await page.getByTestId("glossary-back").click();
+    await expect(page).toHaveURL(/\/practice\?c=user$/);
+  });
+
+  test("용어집을 그냥 열거나 from이 안전하지 않으면 단추가 없다", async ({ page }) => {
+    for (const u of ["/glossary", "/glossary?tab=theory", `/glossary?from=${encodeURIComponent("https://evil.com")}`, `/glossary?from=${encodeURIComponent("//evil.com")}`, `/glossary?from=${encodeURIComponent("/glossary")}`, `/glossary?from=${encodeURIComponent("/\\evil.com")}`]) {
+      await page.goto(u);
+      await expect(page.getByTestId("glossary-tabs")).toHaveAttribute("data-ready", "");
+      await expect(page.getByTestId("glossary-back"), u).toHaveCount(0);
+    }
   });
 
   test("실습 완료는 새로고침 뒤에도 남고 진행 표시가 바뀐다", async ({ page }) => {

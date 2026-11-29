@@ -10,6 +10,7 @@ import { Slide } from "@/components/ui";
 import { SiteHeaderBar } from "@/components/SiteHeaderBar";
 import { glossaryById, groupByLevel } from "@/lib/glossary";
 import { glossaryLevelAnchor, parseGlossaryTab, theoryAnchorId, type GlossaryTab } from "@/lib/glossary-tabs";
+import { safeReturnPath } from "@/lib/return-path";
 import { LEVEL_DESCRIPTIONS } from "@/lib/questions";
 import { groupTheoryByLevel } from "@/lib/theory";
 import type { Level } from "@/types";
@@ -56,7 +57,9 @@ function LevelHeading({ tab, level, title, count }: { tab: GlossaryTab; level: L
 }
 
 export default async function GlossaryPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
-  const initialTab = parseGlossaryTab((await searchParams).tab);
+  const sp = await searchParams;
+  const initialTab = parseGlossaryTab(sp.tab);
+  const returnPath = safeReturnPath(sp.from);
   const groups = groupByLevel(glossary);
   const theoryGroups = groupTheoryByLevel(theory);
   const byId = glossaryById(glossary);
@@ -118,6 +121,20 @@ export default async function GlossaryPage({ searchParams }: { searchParams: Pro
           </p>
         </div>
       </Slide>
+
+      {returnPath && (
+        <div className="border-b border-border bg-bg">
+          <div className="mx-auto max-w-content px-5 py-2">
+            <a
+              href={returnPath}
+              className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-border-strong px-4 text-[15px] font-medium text-fg transition-colors duration-200 hover:bg-surface-2"
+              data-testid="glossary-back"
+            >
+              ← 실습으로 돌아가기
+            </a>
+          </div>
+        </div>
+      )}
 
       <GlossaryTabs
         initialTab={initialTab}

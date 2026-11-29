@@ -208,6 +208,23 @@ test.describe("실습 카드 덱", () => {
     await expect(prepDeck(page)).toBeVisible();
   });
 
+  test("실습 탭 카드의 용어 링크 → 용어집 '← 실습으로 돌아가기' → 같은 카드", async ({ page }) => {
+    await page.goto(PRACTICE);
+    await ready(page);
+    const deck = practiceDeck(page);
+    const card = visibleCard(deck);
+    const link = card.getByTestId("practice-term-link").first();
+    if ((await link.count()) === 0) test.skip(true, "첫 카드에 용어 링크가 없다");
+    const id = await card.getAttribute("data-id");
+    await link.click();
+    const back = page.getByTestId("glossary-back");
+    await expect(back).toHaveText("← 실습으로 돌아가기");
+    await expect(back).toHaveAttribute("href", `${PRACTICE}#pcard-${id}`);
+    await back.click();
+    await expect(page.getByRole("tab", { name: "실습" })).toHaveAttribute("aria-selected", "true");
+    await expect(visibleCard(practiceDeck(page))).toHaveAttribute("data-id", id!);
+  });
+
   test("#pcard-… 딥링크는 실습 탭의 그 카드를 연다", async ({ page }) => {
     await page.goto(PLECTURES);
     const ids = await page
