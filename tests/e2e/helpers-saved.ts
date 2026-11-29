@@ -15,9 +15,10 @@ export const CARDS = read<
     order: number;
     title: string;
     apps: string[];
-    appGuides: Record<string, { path: string; available: boolean; note?: string; alternative?: string }>;
-    examples: Record<string, { send?: string }>;
+    appGuides: Record<string, { path: string; available: boolean; note?: string; alternative?: string; conditions?: string[] }>;
+    examples: Record<string, { send?: string; result?: string }>;
     relatedLectureIds: string[];
+    termIds?: string[];
   }[]
 >("practice-cards.json");
 export const cardsOf = (course: string) => CARDS.filter((c) => c.course === course).sort((a, b) => a.order - b.order || (a.id < b.id ? -1 : 1));

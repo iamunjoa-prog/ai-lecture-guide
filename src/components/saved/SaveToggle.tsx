@@ -237,7 +237,7 @@ export function TheoryReadToggle({ conceptId, title, className }: { conceptId: s
 }
 
 /**
- * 실습 2.0 카드 '완료했어요' 토글 (내 학습함 `practiceDone`). 과정 수료 규칙(단계마다 실습 1개)에 들어간다.
+ * 실습 2.0 카드 '실습 완료' 토글 (내 학습함 `practiceDone`). 과정 수료 규칙(단계마다 실습 1개)에 들어간다.
  */
 export function PracticeDoneToggle({ cardId, title, className }: { cardId: string; title: string; className?: string }) {
   const { state, available, ready } = useSaved();
@@ -254,7 +254,7 @@ export function PracticeDoneToggle({ cardId, title, className }: { cardId: strin
     <button
       type="button"
       aria-pressed={done}
-      aria-label={`완료했어요: ${title}`}
+      aria-label={`실습 완료: ${title}`}
       onClick={onClick}
       data-testid="practice-done"
       className={cn(
@@ -266,7 +266,7 @@ export function PracticeDoneToggle({ cardId, title, className }: { cardId: strin
       <span aria-hidden="true" className="flex">
         <IconCheck size={16} strokeWidth={2} />
       </span>
-      완료했어요
+      실습 완료
     </button>
   );
 }

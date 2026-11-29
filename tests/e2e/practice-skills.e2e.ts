@@ -11,18 +11,20 @@ const catsOf = (c: (typeof CARDS)[number]) => Object.keys(CAT_LABELS).filter((k)
 test.describe("실습 카드 형식 (실습 2.0)", () => {
   test.use({ permissions: ["clipboard-read", "clipboard-write"] });
 
-  test("승인된 형식: 제목 · 과정·유형·시간 · 얻는 것 · 앱/생활 분야 고르기 · ①②③ · 성공 · 주의 · 도움말 · 관련 강의 · 다음 실습, 보낼 말 복사", async ({ page, consoleErrors }) => {
+  test("승인된 형식: 제목 · 과정·유형·시간 · 설명 · 실습을 마치면 · 사용하는 AI/관심 분야 · 번호 구역 · 성공 · 주의 · 도움말 · 관련 강의 · 다음 실습, 보낼 말 복사", async ({ page, consoleErrors }) => {
     const card = cardsOf("beginner")[0];
     await page.goto(`/result?l=beginner&d=marketing&g=use_tools&ko=1&s=practice`);
     const deck = page.getByTestId("result-panel-practice").getByTestId("card-deck");
     const cur = deck.locator('[data-testid="deck-card"]:not([hidden])');
     await expect(cur.getByTestId("deck-card-title")).toHaveText(card.title);
     await expect(cur.getByTestId("practice-card-meta")).toHaveText(/^입문 과정 · .+ · 약 \d+분$/);
-    await expect(cur).toContainText("이 실습으로 얻는 것");
-    await expect(cur.getByRole("radiogroup", { name: "앱 고르기" }).getByRole("radio")).toHaveCount(card.apps.length);
-    if (catsOf(card).length > 1) await expect(cur.getByRole("radiogroup", { name: "생활 분야 고르기" }).getByRole("radio")).toHaveCount(catsOf(card).length);
+    await expect(cur).not.toContainText("이 실습으로 얻는 것");
+    await expect(cur.getByTestId("practice-summary")).toBeVisible();
+    await expect(cur.getByTestId("practice-result")).toContainText("실습을 마치면");
+    await expect(cur.getByRole("radiogroup", { name: "사용하는 AI" }).getByRole("radio")).toHaveCount(card.apps.length);
+    if (catsOf(card).length > 1) await expect(cur.getByRole("radiogroup", { name: "관심 분야" }).getByRole("radio")).toHaveCount(catsOf(card).length);
     await expect(cur.getByTestId("practice-guide")).toContainText("가는 길");
-    await expect(cur.getByTestId("practice-send")).toContainText("AI에게 보낼 말");
+    await expect(cur.getByTestId("practice-send")).toContainText("이렇게 질문해 보세요.");
     await expect(cur.getByTestId("practice-check")).toBeVisible();
     await expect(cur.getByTestId("practice-success")).toContainText("이렇게 되면 성공");
     await expect(cur.getByTestId("practice-cautions")).toContainText("주의");
@@ -54,12 +56,12 @@ test.describe("실습 카드 형식 (실습 2.0)", () => {
     const [a1, a2] = card.apps;
     await expect(body).toHaveAttribute("data-app", a1);
     await expect(item.getByTestId("guide-path")).toHaveText(card.appGuides[a1].path);
-    await item.getByRole("radiogroup", { name: "앱 고르기" }).getByRole("radio", { name: APP_LABELS[a2], exact: true }).click();
+    await item.getByRole("radiogroup", { name: "사용하는 AI" }).getByRole("radio", { name: APP_LABELS[a2], exact: true }).click();
     await expect(body).toHaveAttribute("data-app", a2);
     await expect(item.getByTestId("guide-path")).toHaveText(card.appGuides[a2].path);
     await expect(item.getByTestId("practice-help")).toContainText(APP_LABELS[a2]);
     const cat = catsOf(card).find((c) => c !== "work")!;
-    await item.getByRole("radiogroup", { name: "생활 분야 고르기" }).getByRole("radio", { name: CAT_LABELS[cat], exact: true }).click();
+    await item.getByRole("radiogroup", { name: "관심 분야" }).getByRole("radio", { name: CAT_LABELS[cat], exact: true }).click();
     await expect(body).toHaveAttribute("data-category", cat);
     await expect(item.getByTestId("prompt-text")).toHaveText(card.examples[cat].send!);
     const prefs = await page.evaluate((k) => JSON.parse(localStorage.getItem(k) ?? "{}"), PRACTICE_PREFS_KEY);
@@ -80,7 +82,7 @@ test.describe("실습 카드 형식 (실습 2.0)", () => {
     const app = card.apps.find((a) => card.appGuides[a]?.available === false)!;
     await page.goto(`/practice#pcard-${card.id}`);
     const item = page.locator(`[id="pcard-${card.id}"]`);
-    await item.getByRole("radiogroup", { name: "앱 고르기" }).getByRole("radio", { name: APP_LABELS[app], exact: true }).click();
+    await item.getByRole("radiogroup", { name: "사용하는 AI" }).getByRole("radio", { name: APP_LABELS[app], exact: true }).click();
     const box = item.getByTestId("app-unavailable");
     await expect(box).toBeVisible();
     const g = card.appGuides[app];
@@ -88,14 +90,6 @@ test.describe("실습 카드 형식 (실습 2.0)", () => {
     if (g.alternative) await expect(item.getByTestId("app-alternative")).toContainText(g.alternative);
   });
 
-  test("요금제 기준: 카드마다 작은 줄(누르면 자세히), 심화 과정은 API 사용료 안내", async ({ page }) => {
-    const dev = cardsOf("developer")[0];
-    await page.goto(`/practice#pcard-${dev.id}`);
-    const note = page.locator(`[id="pcard-${dev.id}"]`).getByTestId("plan-basis");
-    await expect(note).toContainText("유료 요금제 기준");
-    await note.locator("summary").click();
-    await expect(note.getByTestId("plan-basis-advanced")).toContainText("API 사용료");
-  });
 });
 
 test.describe("요즘 주목받는 AI 스킬", () => {
@@ -160,21 +154,21 @@ test.describe("요즘 주목받는 AI 스킬", () => {
     expect(consoleErrors).toEqual([]);
   });
 
-  test("/skills: 과정 필터(활용 · 실무 · 심화)와 ?l= 주소가 맞물린다 (입문 값은 전체 + 안내)", async ({ page, consoleErrors }) => {
+  test("/skills: 과정 필터(활용 · 응용 · 심화)와 ?l= 주소가 맞물린다 (입문 값은 전체 + 안내)", async ({ page, consoleErrors }) => {
     const count = (l: string) => SKILLS.filter((s) => s.levels.includes(l)).length;
     await page.goto("/skills?l=developer");
     const filters = page.getByRole("radiogroup", { name: "과정별로 보기" });
-    await expect(filters.getByRole("radio")).toHaveText(["전체", "활용", "실무", "심화"]);
+    await expect(filters.getByRole("radio")).toHaveText(["전체", "활용", "응용", "심화"]);
     await expect(filters.getByRole("radio", { name: "심화" })).toHaveAttribute("aria-checked", "true");
     await expect(page.getByTestId("skill-card")).toHaveCount(count("developer"));
 
     await filters.getByRole("radio", { name: "활용" }).click();
     await expect(page).toHaveURL(/\/skills\?l=user$/);
     await expect(page.getByTestId("skill-card")).toHaveCount(count("user"));
-    // 화살표 키로 옮기면 바로 고른다 (활용 → 실무)
+    // 화살표 키로 옮기면 바로 고른다 (활용 → 응용)
     await page.keyboard.press("ArrowRight");
-    await expect(filters.getByRole("radio", { name: "실무" })).toBeFocused();
-    await expect(filters.getByRole("radio", { name: "실무" })).toHaveAttribute("aria-checked", "true");
+    await expect(filters.getByRole("radio", { name: "응용" })).toBeFocused();
+    await expect(filters.getByRole("radio", { name: "응용" })).toHaveAttribute("aria-checked", "true");
     await expect(page).toHaveURL(/\/skills\?l=practitioner$/);
     await filters.getByRole("radio", { name: "전체" }).click();
     await expect(page).toHaveURL(/\/skills$/);

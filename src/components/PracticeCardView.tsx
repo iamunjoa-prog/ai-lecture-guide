@@ -1,22 +1,30 @@
 "use client";
 
+import Link from "next/link";
 import { useId, useState, type ReactNode } from "react";
 import { cn, IconArrowRight, IconArrowUpRight, IconCheck, IconChevronDown, IconInfo } from "@/components/ui";
 import {
+  ADVANCED_COST_NOTE,
   APP_LABELS,
   CATEGORY_LABELS,
   categoriesOf,
   cardMetaLine,
+  CONCEPT_COMPARE,
+  conditionsOf,
+  CONDITION_LABELS,
+  glossaryTermHref,
   MONEY_NOTE,
   pickApp,
-  PLAN_BASIS,
+  PRACTICE_PAGE_COPY,
   pickCategory,
   practiceCardAnchorId,
   rememberApp,
   resolveCard,
+  resultOf,
+  summaryOf,
 } from "@/lib/practice-cards-ui";
 import { placeholdersOf } from "@/lib/practice";
-import type { LifeCategory, PracticeApp, PracticeCard } from "@/types";
+import type { LifeCategory, PracticeApp, PracticeCard, PracticeCondition } from "@/types";
 import { ChipRadioGroup } from "./ChipRadioGroup";
 import { CopyButton, PromptText } from "./saved/CopyPrompt";
 import { PracticeDoneToggle } from "./saved/SaveToggle";
@@ -36,8 +44,15 @@ export interface PracticeCardLink {
   title: string;
 }
 
+export interface PracticeCardTerm {
+  id: string;
+  term: string;
+}
+
 export interface PracticeCardProps {
   card: PracticeCard;
+  /** 카드에 연결된 용어집 용어 (이름은 용어집에서) */
+  terms?: PracticeCardTerm[];
   courseLabel: string;
   /** 앱·분야를 아직 고르지 않았을 때의 기본 분야 (진단 분야에서) */
   defaultCategory?: LifeCategory;
@@ -47,37 +62,112 @@ export interface PracticeCardProps {
   hideIntro?: boolean;
 }
 
-/** 단계 이름 (① ② ③) */
-function Section({ mark, title, children, testId }: { mark: string; title: string; children: ReactNode; testId?: string }) {
+/** 번호 붙은 안내 구역 (1. 무엇을 배우나요? …) */
+function Section({ n, title, children, testId }: { n: number; title: string; children: ReactNode; testId?: string }) {
   return (
     <section className="mt-5" data-testid={testId}>
-      <h4 className="flex items-center gap-2 text-[15px] font-bold text-fg">
-        <span aria-hidden="true" className="text-accent-ink">
-          {mark}
-        </span>
-        {title}
+      <h4 className="text-[15px] font-bold text-fg">
+        <span className="tabular-nums text-accent-ink">{n}.</span> {title}
       </h4>
       <div className="mt-1.5">{children}</div>
     </section>
   );
 }
 
+/** 이용 조건 배지 (고른 앱의 conditions만. 데이터가 없으면 아무것도 그리지 않는다) */
+export function ConditionBadges({ conditions, advanced = false }: { conditions: PracticeCondition[]; advanced?: boolean }) {
+  if (conditions.length === 0 && !advanced) return null;
+  return (
+    <div className="flex flex-col gap-1.5" data-testid="practice-conditions">
+      {conditions.length > 0 && (
+        <ul className="flex flex-wrap gap-1.5" aria-label="이용 조건">
+          {conditions.map((c) => (
+            <li
+              key={c}
+              data-condition={c}
+              className="rounded-full border border-border px-2.5 py-0.5 text-[12px] font-medium text-fg-muted"
+            >
+              {CONDITION_LABELS[c]}
+            </li>
+          ))}
+        </ul>
+      )}
+      {advanced && (
+        <p className="text-[12px] leading-relaxed text-fg-muted" data-testid="practice-cost-note">
+          {ADVANCED_COST_NOTE}
+        </p>
+      )}
+    </div>
+  );
+}
+
+/** 제목 아래 설명 + "실습을 마치면" 결과물 (접힌 목록과 덱 카드 공통) */
+function CardIntro({ card, category }: { card: PracticeCard; category: LifeCategory | null }) {
+  return (
+    <>
+      <p className="mt-1 text-[15px] leading-relaxed text-fg" data-testid="practice-summary">
+        {summaryOf(card)}
+      </p>
+      <div className="mt-2.5 rounded-md bg-surface-2 px-3 py-2" data-testid="practice-result">
+        <p className="text-[12px] font-semibold text-fg-muted">실습을 마치면</p>
+        <p className="mt-0.5 text-[14px] leading-snug text-fg">{resultOf(card, category)}</p>
+      </div>
+    </>
+  );
+}
+
+/** 용어 알아보기 링크 (같은 탭. 돌아올 때 이 카드 위치로 오도록 현재 주소에 #pcard-<id>를 남긴다) */
+function TermLinks({ cardId, terms }: { cardId: string; terms: PracticeCardTerm[] }) {
+  if (terms.length === 0) return null;
+  const remember = () => {
+    try {
+      const hash = `#${practiceCardAnchorId(cardId)}`;
+      if (window.location.hash !== hash) window.history.replaceState(window.history.state, "", `${window.location.pathname}${window.location.search}${hash}`);
+    } catch {
+      /* 주소를 못 바꿔도 링크는 그대로 간다 */
+    }
+  };
+  return (
+    <div className="mt-4 flex flex-wrap items-center gap-x-2 gap-y-1" data-testid="practice-terms">
+      <span className="text-[13px] font-semibold text-fg-muted">용어 알아보기</span>
+      {terms.map((t) => (
+        <Link
+          key={t.id}
+          href={glossaryTermHref(t.id)}
+          onClick={remember}
+          className="inline-flex min-h-8 items-center rounded-full border border-border-strong px-2.5 text-[13px] font-medium text-fg underline-offset-4 hover:underline"
+          data-testid="practice-term-link"
+          data-term={t.id}
+        >
+          {t.term}
+        </Link>
+      ))}
+    </div>
+  );
+}
+
 /**
- * 실습 2.0 카드 본문 (오너 승인 형식, 제목 아래부터):
- * 과정·유형·시간 · 얻는 것 · 앱 고르기 · 생활 분야 고르기 · ① 가는 길 · 순서 · ② 보낼 말(복사) · ③ 확인 · ✅ 성공 · ⚠️ 주의
- * · 공식 도움말 · 더 알고 싶다면 · 다음 실습.
- * 고른 앱·분야는 모든 카드에 함께 기억된다(localStorage). 서버·하이드레이션 중에는 카드의 첫 앱과 기본 분야.
+ * 실습 2.0 카드 본문 (제목 아래부터):
+ * 사용하는 AI 고르기 · 관심 분야 고르기 · 이용 조건 · 1. 무엇을 배우나요? · 2. 시작하기 전에 무엇이 필요한가요?
+ * · 3. 순서대로 따라 해 보세요(① 가는 길 + 순서) · 4. 이렇게 질문해 보세요(복사) · 5. 결과를 확인해 보세요
+ * · 6. 다른 상황에도 활용해 보세요 · 막히면 · 주의 · 용어 알아보기 · 공식 도움말 · 관련 강의 · 다음 실습.
+ * 없는 선택 필드는 그 구역을 건너뛴다. 고른 앱·분야는 모든 카드에 함께 기억된다(localStorage).
  */
-export function PracticeCardBody({ card, courseLabel, defaultCategory = "work", lectures, next, hideIntro = false }: PracticeCardProps) {
+export function PracticeCardBody({ card, courseLabel, defaultCategory = "work", lectures, next, hideIntro = false, terms = [] }: PracticeCardProps) {
   const prefs = usePracticePrefs();
   const app = pickApp(card, prefs);
   const category = pickCategory(card, prefs?.category, defaultCategory);
   const r = resolveCard(card, app, category);
   const cats = categoriesOf(card);
   const hasHole = r.send ? placeholdersOf(r.send).length > 0 : false;
+  const advanced = card.course === "developer";
+  const conditions = r.guide && r.guide.available ? conditionsOf(card, app) : [];
+  const cautions = card.cautions.filter((c) => !(advanced && c.includes("API 이용료") && c.includes("별개")));
 
   const chooseApp = (a: PracticeApp) => updatePracticePrefs((p) => rememberApp(p, a));
   const chooseCategory = (c: LifeCategory) => updatePracticePrefs((p) => ({ ...p, category: c }));
+
+  let n = 0;
 
   return (
     <div data-testid="practice-card-body" data-app={app} data-category={category ?? undefined}>
@@ -86,24 +176,22 @@ export function PracticeCardBody({ card, courseLabel, defaultCategory = "work", 
           <p className="text-[13px] font-medium text-fg-muted" data-testid="practice-card-meta">
             {cardMetaLine(card, courseLabel)}
           </p>
-          <p className="mt-2 text-[15px] leading-relaxed text-fg">
-            <span className="font-semibold">이 실습으로 얻는 것</span> · {card.outcome}
-          </p>
+          <CardIntro card={card} category={category} />
         </>
       )}
 
       <div className={cn("flex flex-col gap-3 rounded-lg bg-surface-2 px-3.5 py-3", !hideIntro && "mt-4")}>
         <ChipRadioGroup
-          label="앱 고르기"
+          label="사용하는 AI"
           options={card.apps.map((a) => ({ value: a, label: APP_LABELS[a] }))}
           value={app}
           onChange={chooseApp}
           testId="app-chips"
         />
-        <PlanBasisNote advanced={card.course === "developer"} />
+        <ConditionBadges conditions={conditions} advanced={advanced} />
         {cats.length > 1 && category && (
           <ChipRadioGroup
-            label="생활 분야 고르기"
+            label="관심 분야"
             options={cats.map((c) => ({ value: c, label: CATEGORY_LABELS[c] }))}
             value={category}
             onChange={chooseCategory}
@@ -112,7 +200,27 @@ export function PracticeCardBody({ card, courseLabel, defaultCategory = "work", 
         )}
       </div>
 
-      <Section mark="①" title={`가는 길 · ${r.appLabel}`} testId="practice-guide">
+      <Section n={++n} title="무엇을 배우나요?" testId="practice-learn">
+        <p className="text-[15px] leading-relaxed text-fg">{card.learn?.trim() || card.outcome}</p>
+      </Section>
+
+      {card.prerequisites && card.prerequisites.length > 0 && (
+        <Section n={++n} title="시작하기 전에 무엇이 필요한가요?" testId="practice-prereq">
+          <ul className="flex list-disc flex-col gap-1 pl-5 text-[15px] leading-relaxed text-fg">
+            {card.prerequisites.map((p, i) => (
+              <li key={i}>{p}</li>
+            ))}
+          </ul>
+        </Section>
+      )}
+
+      <Section n={++n} title="순서대로 따라 해 보세요." testId="practice-guide">
+        <p className="mb-1 text-[13px] font-semibold text-fg-muted">
+          <span aria-hidden="true" className="text-accent-ink">
+            ①
+          </span>{" "}
+          가는 길 · {r.appLabel}
+        </p>
         {r.guide && !r.guide.available ? (
           <div className="rounded-md border border-border px-3.5 py-3 text-[14px] leading-relaxed" data-testid="app-unavailable">
             <p className="flex gap-2 font-semibold text-fg">
@@ -139,24 +247,23 @@ export function PracticeCardBody({ card, courseLabel, defaultCategory = "work", 
           <p className="text-[14px] text-fg-muted">이 앱의 가는 길은 아직 정리하지 못했어요. 아래 공식 도움말을 봐 주세요.</p>
         )}
         <p className="mt-1.5 text-[12px] leading-relaxed text-fg-muted">앱마다 메뉴 이름이 바뀔 수 있어요. 안 보이면 공식 도움말을 눌러 주세요.</p>
+        <ol className="mt-3 flex flex-col gap-2" aria-label="해 보는 순서">
+          {card.steps.map((s, i) => (
+            <li key={i} className="flex gap-2.5 text-[15px] leading-relaxed text-fg">
+              <span
+                aria-hidden="true"
+                className="mt-[3px] flex size-5 shrink-0 items-center justify-center rounded-full border border-border-strong text-[12px] font-semibold text-fg-muted tabular-nums"
+              >
+                {i + 1}
+              </span>
+              <span className="min-w-0">{s}</span>
+            </li>
+          ))}
+        </ol>
       </Section>
 
-      <ol className="mt-4 flex flex-col gap-2" aria-label="해 보는 순서">
-        {card.steps.map((s, i) => (
-          <li key={i} className="flex gap-2.5 text-[15px] leading-relaxed text-fg">
-            <span
-              aria-hidden="true"
-              className="mt-[3px] flex size-5 shrink-0 items-center justify-center rounded-full border border-border-strong text-[12px] font-semibold text-fg-muted tabular-nums"
-            >
-              {i + 1}
-            </span>
-            <span className="min-w-0">{s}</span>
-          </li>
-        ))}
-      </ol>
-
       {r.send && (
-        <Section mark="②" title="보낼 말" testId="practice-send">
+        <Section n={++n} title="이렇게 질문해 보세요." testId="practice-send">
           <div className="rounded-md border border-border bg-surface-2 px-4 pt-3 pb-3" data-testid="prompt-box">
             <div className="flex items-center justify-between gap-3">
               <p className="min-w-0 text-[13px] font-semibold text-fg">
@@ -177,21 +284,44 @@ export function PracticeCardBody({ card, courseLabel, defaultCategory = "work", 
         </Section>
       )}
 
-      <Section mark="③" title="확인" testId="practice-check">
+      <Section n={++n} title="결과를 확인해 보세요." testId="practice-check">
         <p className="text-[15px] leading-relaxed text-fg">{r.check}</p>
+        <p className="mt-2 flex gap-2 text-[15px] leading-relaxed text-fg" data-testid="practice-success">
+          <span aria-hidden="true" className="mt-[3px] flex shrink-0 text-accent-ink">
+            <IconCheck size={16} strokeWidth={2.25} />
+          </span>
+          <span>
+            <span className="font-semibold">이렇게 되면 성공</span> · {r.success}
+          </span>
+        </p>
       </Section>
 
-      <p className="mt-4 flex gap-2 text-[15px] leading-relaxed text-fg" data-testid="practice-success">
-        <span aria-hidden="true" className="mt-[3px] flex shrink-0 text-accent-ink">
-          <IconCheck size={16} strokeWidth={2.25} />
-        </span>
-        <span>
-          <span className="font-semibold">이렇게 되면 성공</span> · {r.success}
-        </span>
-      </p>
+      {card.otherUses && card.otherUses.length > 0 && (
+        <Section n={++n} title="다른 상황에도 활용해 보세요." testId="practice-other-uses">
+          <ul className="flex list-disc flex-col gap-1 pl-5 text-[15px] leading-relaxed text-fg">
+            {card.otherUses.map((u, i) => (
+              <li key={i}>{u}</li>
+            ))}
+          </ul>
+        </Section>
+      )}
 
-      {card.cautions.length > 0 && (
-        <div className="mt-3 rounded-md border border-border px-3.5 py-3 text-[14px] leading-relaxed text-fg-muted" data-testid="practice-cautions">
+      {card.troubleshooting && card.troubleshooting.length > 0 && (
+        <div className="mt-5" data-testid="practice-troubleshooting">
+          <h4 className="text-[15px] font-bold text-fg">막히면 이렇게 해 보세요</h4>
+          <ul className="mt-1.5 flex flex-col gap-2 text-[14px] leading-relaxed">
+            {card.troubleshooting.map((t, i) => (
+              <li key={i} className="rounded-md border border-border px-3.5 py-2.5">
+                <p className="font-semibold text-fg">{t.problem}</p>
+                <p className="mt-0.5 text-fg-muted">{t.fix}</p>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+
+      {cautions.length > 0 && (
+        <div className="mt-4 rounded-md border border-border px-3.5 py-3 text-[14px] leading-relaxed text-fg-muted" data-testid="practice-cautions">
           <p className="flex items-center gap-2 font-semibold text-fg">
             <span aria-hidden="true" className="flex shrink-0">
               <IconInfo size={16} />
@@ -199,12 +329,14 @@ export function PracticeCardBody({ card, courseLabel, defaultCategory = "work", 
             주의
           </p>
           <ul className="mt-1 flex list-disc flex-col gap-1 pl-5">
-            {card.cautions.map((c, i) => (
+            {cautions.map((c, i) => (
               <li key={i}>{c}</li>
             ))}
           </ul>
         </div>
       )}
+
+      <TermLinks cardId={card.id} terms={terms} />
 
       <div className="mt-3 border-t border-border">
         {r.helpUrl && (
@@ -267,12 +399,14 @@ export function PracticeCardBody({ card, courseLabel, defaultCategory = "work", 
 }
 
 /**
- * 목록용 실습 카드 (기본은 접힘: 제목 · 과정·유형·시간 · 얻는 것 · 완료 · '하는 방법 보기').
+ * 목록용 실습 카드 (기본은 접힘: 제목 · 과정·유형·시간 · 설명 · 실습을 마치면 · 실습 완료 · '실습 시작하기').
  * 주소 해시가 #pcard-<id>이면 펼친다.
  */
 export function PracticeCardItem(props: PracticeCardProps & { titleAs?: "h3" | "h4" }) {
-  const { card, courseLabel, titleAs: Title = "h3" } = props;
+  const { card, courseLabel, titleAs: Title = "h3", defaultCategory = "work" } = props;
   const uid = useId();
+  const prefs = usePracticePrefs();
+  const category = pickCategory(card, prefs?.category, defaultCategory);
   const anchor = practiceCardAnchorId(card.id);
   const hash = useLocationHash();
   const hashOpen = hash === `#${anchor}`;
@@ -299,10 +433,8 @@ export function PracticeCardItem(props: PracticeCardProps & { titleAs?: "h3" | "
       <Title id={`${uid}-title`} className="mt-0.5 text-[17px] font-semibold leading-snug tracking-[-0.015em] text-fg">
         {card.title}
       </Title>
-      <p className="mt-1 text-[15px] leading-relaxed text-fg">
-        <span className="font-semibold">이 실습으로 얻는 것</span> · {card.outcome}
-      </p>
-      <PracticeDoneToggle cardId={card.id} title={card.title} className="mt-2" />
+      <CardIntro card={card} category={category} />
+      <PracticeDoneToggle cardId={card.id} title={card.title} className="mt-3" />
       <div className="mt-3 border-t border-border pt-1">
         <button
           type="button"
@@ -312,7 +444,7 @@ export function PracticeCardItem(props: PracticeCardProps & { titleAs?: "h3" | "
           className="flex min-h-11 w-full items-center justify-between text-[15px] font-medium text-fg"
           data-testid="practice-more"
         >
-          <span>{open ? "접기" : "하는 방법 보기"}</span>
+          <span>{open ? "접기" : "실습 시작하기"}</span>
           <span aria-hidden="true" className={cn("flex text-fg-muted transition-transform duration-300", open && "rotate-180")}>
             <IconChevronDown size={18} />
           </span>
@@ -325,36 +457,48 @@ export function PracticeCardItem(props: PracticeCardProps & { titleAs?: "h3" | "
   );
 }
 
-/** 카드 안 작은 '유료 요금제 기준' 줄 (누르면 자세히). 심화 과정은 API 사용료 안내를 함께 */
-export function PlanBasisNote({ advanced = false }: { advanced?: boolean }) {
+/** 실습 목록·탭 맨 위에 한 번: 요금제 안내 (실습별 이용 조건은 카드 안 배지) */
+export function PlanNotice({ className }: { className?: string }) {
   return (
-    <details className="group -mt-1 text-[13px] leading-relaxed text-fg-muted" data-testid="plan-basis">
-      <summary className="inline-flex min-h-11 cursor-pointer list-none items-center gap-1.5 font-semibold [&::-webkit-details-marker]:hidden">
-        <IconInfo size={14} />
-        {PLAN_BASIS.label}
-        <span className="font-normal underline underline-offset-4">자세히</span>
-      </summary>
-      <p className="pb-1">{PLAN_BASIS.detail}</p>
-      {advanced && (
-        <p className="pb-1 font-medium text-fg" data-testid="plan-basis-advanced">
-          {PLAN_BASIS.advanced}
-        </p>
-      )}
-    </details>
-  );
-}
-
-/** 실습 목록·탭 맨 위에 한 번: 요금제 기준 안내 */
-export function PlanBasisBanner({ advanced = false, className }: { advanced?: boolean; className?: string }) {
-  return (
-    <div className={cn("flex gap-2 rounded-md border border-border px-3.5 py-3 text-[13px] leading-relaxed text-fg-muted", className)} data-testid="plan-basis-banner">
+    <div className={cn("flex gap-2 rounded-md border border-border px-3.5 py-3 text-[13px] leading-relaxed text-fg-muted", className)} data-testid="plan-notice">
       <span aria-hidden="true" className="mt-[3px] flex shrink-0">
         <IconInfo size={15} />
       </span>
-      <span>
-        <span className="font-semibold text-fg">{PLAN_BASIS.label}</span> · {PLAN_BASIS.detail}
-        {advanced && <span className="mt-1 block font-medium text-fg">{PLAN_BASIS.advanced}</span>}
-      </span>
+      <span>{PRACTICE_PAGE_COPY.planNotice}</span>
     </div>
+  );
+}
+
+/**
+ * 활용 과정 맨 위: 메모리 · 프로젝트 · 스킬 비교 (3개 짧은 카드, 모바일은 세로로 쌓는다).
+ * 제목은 용어집 용어로 연결(링크할 용어 id가 있을 때만).
+ */
+export function ConceptCompare({ termIds, className }: { termIds: Partial<Record<"memory" | "project" | "skill", string>>; className?: string }) {
+  return (
+    <section aria-labelledby="concept-compare-title" className={className} data-testid="concept-compare">
+      <h3 id="concept-compare-title" className="text-[15px] font-bold text-fg">
+        메모리, 프로젝트, 스킬은 뭐가 다를까요?
+      </h3>
+      <ul className="mt-2 grid gap-2 sm:grid-cols-3">
+        {CONCEPT_COMPARE.map((c) => {
+          const id = termIds[c.key];
+          return (
+            <li key={c.key} className="rounded-lg border border-border bg-surface px-3.5 py-3" data-testid="concept-card" data-concept={c.key}>
+              <p className="text-[15px] font-semibold text-fg">
+                {id ? (
+                  <Link href={glossaryTermHref(id)} className="underline decoration-border-strong underline-offset-4" data-testid="concept-term-link">
+                    {c.title}
+                  </Link>
+                ) : (
+                  c.title
+                )}
+              </p>
+              <p className="mt-0.5 text-[14px] leading-snug text-fg">{c.what}</p>
+              <p className="mt-1 text-[13px] leading-snug text-fg-muted">예: {c.example}</p>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
   );
 }

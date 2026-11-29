@@ -7,7 +7,7 @@ import { practiceCardAnchorId } from "@/lib/practice-cards-ui";
 import { addRef, removeRef } from "@/lib/saved";
 import type { LifeCategory, PracticeCard } from "@/types";
 import { CardDeck, type DeckEndContext, type DeckItem } from "./CardDeck";
-import { PracticeCardBody, PracticeCardItem, type PracticeCardLecture, type PracticeCardLink } from "./PracticeCardView";
+import { PracticeCardBody, PracticeCardItem, type PracticeCardLecture, type PracticeCardLink, type PracticeCardTerm } from "./PracticeCardView";
 import { DoneLine, EndLinkItems, type DeckLink } from "./deck-parts";
 import { applySaved } from "./saved/SaveToggle";
 import { nowIso, useSaved } from "./saved/use-saved";
@@ -17,6 +17,7 @@ export interface PracticeDeckEntry {
   stepNumber: number;
   stepLabel: string;
   lectures: PracticeCardLecture[];
+  terms?: PracticeCardTerm[];
   next?: PracticeCardLink;
 }
 
@@ -92,6 +93,7 @@ export function PracticeCardDeck({
                 courseLabel={courseLabel}
                 defaultCategory={defaultCategory}
                 lectures={e.lectures}
+                terms={e.terms}
                 next={e.next}
                 titleAs="h4"
               />
@@ -135,7 +137,7 @@ export function PracticeCardDeck({
       counterLabel="실습"
       items={items}
       doneIds={doneIds}
-      primaryLabel={(_, done) => (done ? null : "완료했어요")}
+      primaryLabel={(_, done) => (done ? null : "실습 완료")}
       onComplete={(it, done) => {
         if (done) return true;
         if (!ready) return false;
@@ -168,6 +170,7 @@ export function PracticeCardDeck({
                 courseLabel={courseLabel}
                 defaultCategory={defaultCategory}
                 lectures={it.e.lectures}
+                terms={it.e.terms}
                 next={it.e.next}
               />
             )}

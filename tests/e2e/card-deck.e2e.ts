@@ -47,9 +47,10 @@ test.describe("실습 카드 덱", () => {
     for (const id of ["deck-prev", "deck-next", "deck-skip", "deck-complete", "deck-view-toggle"]) {
       expect((await deck.getByTestId(id).boundingBox())!.height, id).toBeGreaterThanOrEqual(44);
     }
-    // 요금제 기준 안내는 탭 위에 한 번, 카드 안에는 작은 줄
-    await expect(page.getByTestId("result-panel-practice").getByTestId("plan-basis-banner")).toHaveCount(1);
-    await expect(visibleCard(deck).getByTestId("plan-basis")).toContainText("유료 요금제 기준");
+    // 요금제 안내는 탭 위에 한 번, 카드 안에는 예전 '유료 요금제 기준' 줄 없음 (이용 조건은 데이터가 있을 때만 배지)
+    await expect(page.getByTestId("result-panel-practice").getByTestId("plan-notice")).toHaveCount(1);
+    await expect(page.getByTestId("result-panel-practice").getByText("유료 요금제 기준")).toHaveCount(0);
+    await expect(visibleCard(deck).getByTestId("plan-basis")).toHaveCount(0);
     expect(consoleErrors).toEqual([]);
   });
 
@@ -71,7 +72,7 @@ test.describe("실습 카드 덱", () => {
     await expect(deck.getByTestId("deck-end")).toBeVisible();
   });
 
-  test("[완료했어요 → 다음]: 실습 카드 완료로 저장하고 다음 카드로, 여정의 실습 조건이 바로 채워진다. 다음 방문은 끝내지 않은 첫 카드", async ({ page }) => {
+  test("[실습 완료 → 다음]: 실습 카드 완료로 저장하고 다음 카드로, 여정의 실습 조건이 바로 채워진다. 다음 방문은 끝내지 않은 첫 카드", async ({ page }) => {
     await page.goto(PRACTICE);
     await journeyReady(page);
     const deck = practiceDeck(page);

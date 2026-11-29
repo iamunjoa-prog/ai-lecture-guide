@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { COURSE_LABELS, COURSES } from "@/lib/course";
 import {
+  APP_GROUPS,
   APP_LABELS,
   CATEGORY_LABELS,
   DEFAULT_HUB_FILTER,
@@ -12,17 +13,20 @@ import {
   parseHubFilter,
   PRACTICE_APPS,
   rememberApp,
+  stepHeading,
+  STEP_INFO,
   type HubFilter,
 } from "@/lib/practice-cards-ui";
 import type { Level, LifeCategory, PracticeApp, PracticeCard } from "@/types";
 import { ChipRadioGroup, type ChipOption } from "./ChipRadioGroup";
-import { PlanBasisBanner, PracticeCardItem, type PracticeCardLecture } from "./PracticeCardView";
+import { ConceptCompare, PlanNotice, PracticeCardItem, type PracticeCardLecture, type PracticeCardTerm } from "./PracticeCardView";
 import { updatePracticePrefs } from "./use-practice-prefs";
 import { HASH_EVENT, useLocationHash } from "./use-location-hash";
 
 export interface PracticeHubItem {
   card: PracticeCard;
   lectures: PracticeCardLecture[];
+  terms?: PracticeCardTerm[];
   next?: { id: string; title: string };
 }
 
@@ -34,16 +38,26 @@ const CATEGORY_OPTIONS: ChipOption<LifeCategory | "all">[] = [
   { value: "all", label: "전체" },
   ...LIFE_CATEGORIES.map((c) => ({ value: c, label: CATEGORY_LABELS[c] })),
 ];
-const APP_OPTIONS: ChipOption<PracticeApp | "all">[] = [
-  { value: "all", label: "전체" },
-  ...PRACTICE_APPS.map((a) => ({ value: a, label: APP_LABELS[a] })),
-];
+// 일반 AI 서비스(전체 · ChatGPT · Claude · Gemini) / 개발 및 코딩 도구(심화 학습용) 두 묶음 (PRACTICE_APPS 순서와 같다)
+const APP_OPTIONS: ChipOption<PracticeApp | "all">[] = APP_GROUPS.flatMap((g) => [
+  ...(g.hasAll ? [{ value: "all" as const, label: "전체", group: g.label }] : []),
+  ...g.apps.filter((a) => PRACTICE_APPS.includes(a)).map((a) => ({ value: a, label: APP_LABELS[a], group: g.label })),
+]);
 
 /**
- * /practice 실습 모음: 과정 · 생활 분야 · 앱 필터(주소 `?c=&cat=&app=`와 맞춤) + 과정별 카드 목록(접힘).
+ * /practice 실습 모음: 학습 단계 · 관심 분야 · 사용하는 AI 필터(주소 `?c=&cat=&app=`와 맞춤) + 과정별 카드 목록(접힘).
  * 생활 분야·앱을 고르면 카드 안 예시·가는 길도 그 분야·앱으로 바뀐다(모든 카드에 함께 기억).
  */
-export function PracticeHub({ items, initialFilter }: { items: PracticeHubItem[]; initialFilter: HubFilter }) {
+export function PracticeHub({
+  items,
+  initialFilter,
+  conceptTermIds = {},
+}: {
+  items: PracticeHubItem[];
+  initialFilter: HubFilter;
+  /** 메모리 · 프로젝트 · 스킬 비교의 용어집 링크 (용어집에 있는 것만) */
+  conceptTermIds?: Partial<Record<"memory" | "project" | "skill", string>>;
+}) {
   const [filter, setFilterState] = useState<HubFilter>(initialFilter);
 
   useEffect(() => {
@@ -82,17 +96,17 @@ export function PracticeHub({ items, initialFilter }: { items: PracticeHubItem[]
 
   return (
     <>
-      <PlanBasisBanner advanced={filter.course === "developer"} className="mb-6" />
+      <PlanNotice className="mb-6" />
       <div className="flex flex-col gap-4" data-testid="practice-filters">
-        <ChipRadioGroup label="과정" options={COURSE_OPTIONS} value={filter.course} onChange={(course) => update({ ...filter, course })} testId="filter-course" />
+        <ChipRadioGroup label="학습 단계" options={COURSE_OPTIONS} value={filter.course} onChange={(course) => update({ ...filter, course })} testId="filter-course" />
         <ChipRadioGroup
-          label="생활 분야"
+          label="관심 분야"
           options={CATEGORY_OPTIONS}
           value={filter.category}
           onChange={(category) => update({ ...filter, category })}
           testId="filter-category"
         />
-        <ChipRadioGroup label="앱" options={APP_OPTIONS} value={filter.app} onChange={(app) => update({ ...filter, app })} testId="filter-app" />
+        <ChipRadioGroup label="사용하는 AI" options={APP_OPTIONS} value={filter.app} onChange={(app) => update({ ...filter, app })} testId="filter-app" />
       </div>
 
       <div className="mt-6 flex items-center justify-between gap-3 border-b border-border pb-2">
@@ -114,7 +128,7 @@ export function PracticeHub({ items, initialFilter }: { items: PracticeHubItem[]
       {shown.length === 0 ? (
         <div className="mt-6 rounded-xl border border-border px-5 py-8 text-center" data-testid="practice-empty">
           <p className="text-[16px] font-semibold text-fg">조건에 맞는 실습이 아직 없어요</p>
-          <p className="mt-1.5 text-[14px] leading-relaxed text-fg-muted">과정이나 앱을 바꿔 보거나 필터를 처음으로 돌려 보세요.</p>
+          <p className="mt-1.5 text-[14px] leading-relaxed text-fg-muted">학습 단계나 사용하는 AI를 바꿔 보거나 필터를 처음으로 돌려 보세요.</p>
           <button
             type="button"
             onClick={() => update(DEFAULT_HUB_FILTER)}
@@ -126,11 +140,15 @@ export function PracticeHub({ items, initialFilter }: { items: PracticeHubItem[]
       ) : (
         <div data-testid="practice-list">
           {groups.map((g) => (
-            <section key={g.course} aria-labelledby={`hub-${g.course}`} className="mt-6" data-testid="practice-course-group" data-course={g.course}>
-              <h2 id={`hub-${g.course}`} className="text-[17px] font-bold tracking-[-0.02em] text-fg">
-                {COURSE_LABELS[g.course]}
+            <section key={g.course} aria-labelledby={`hub-${g.course}`} className="mt-8" data-testid="practice-course-group" data-course={g.course}>
+              <h2 id={`hub-${g.course}`} className="text-[19px] font-bold tracking-[-0.02em] text-fg" data-testid="step-heading">
+                {stepHeading(g.course, COURSES.indexOf(g.course))}
               </h2>
-              <div className="mt-2.5 flex flex-col gap-3">
+              <p className="mt-1 text-[14px] leading-relaxed text-fg-muted" data-testid="step-description">
+                {STEP_INFO[g.course].description}
+              </p>
+              {g.course === "user" && <ConceptCompare termIds={conceptTermIds} className="mt-4" />}
+              <div className="mt-3 flex flex-col gap-3">
                 {g.items.map((it) => (
                   <PracticeCardItem
                     key={it.card.id}
@@ -138,6 +156,7 @@ export function PracticeHub({ items, initialFilter }: { items: PracticeHubItem[]
                     courseLabel={COURSE_LABELS[it.card.course]}
                     defaultCategory={filter.category !== "all" ? filter.category : "work"}
                     lectures={it.lectures}
+                    terms={it.terms}
                     next={it.next}
                   />
                 ))}
