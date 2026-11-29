@@ -62,9 +62,9 @@ export function TermAccordion({
         <div className="pb-5 pr-8">
           <p className="text-[15px] leading-relaxed text-fg">{term.detail}</p>
           {term.example && (
-            <div className="mt-3 rounded-md bg-accent-soft px-4 py-3">
-              <p className="text-[13px] font-semibold text-accent-soft-fg">예시</p>
-              <p className="mt-0.5 text-[15px] leading-relaxed text-accent-soft-fg">{term.example}</p>
+            <div className="mt-3 rounded-md bg-brand-soft px-4 py-3">
+              <p className="text-[13px] font-semibold text-brand-soft-fg">예시</p>
+              <p className="mt-0.5 text-[15px] leading-relaxed text-brand-soft-fg">{term.example}</p>
             </div>
           )}
           {related.length > 0 && (

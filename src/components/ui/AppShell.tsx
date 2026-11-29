@@ -6,7 +6,7 @@ export interface AppShellProps {
   className?: string;
   /** 콘텐츠 영역 기본 좌우 여백(20px) 적용 여부. 기본 true */
   padded?: boolean;
-  /** default: 흰 본문 · stage: 어두운 키노트 면 */
+  /** default: 흰 본문 · stage: 어두운 무대 면 */
   tone?: "default" | "stage";
   /** 렌더링할 태그. 기본 "main" */
   as?: "main" | "div" | "section";

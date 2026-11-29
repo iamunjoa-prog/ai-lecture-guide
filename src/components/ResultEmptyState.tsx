@@ -15,7 +15,7 @@ export function ResultEmptyState() {
 
   return (
     <div className="flex flex-1 animate-fade-in flex-col justify-center py-16">
-      <p className="eyebrow text-fg-muted">AI Lecture Guide</p>
+      <p className="eyebrow text-fg-muted">AIGU</p>
       <h1 className="display mt-4 text-[34px] text-fg text-balance">아직 진단 결과가 없어요</h1>
       <p className="mt-4 text-[17px] leading-relaxed text-fg-muted">
         링크가 잘못되었거나 만료된 것 같습니다. 몇 가지 질문에 답하고 나에게 맞는 강의 순서를 받아 보세요.

@@ -11,7 +11,7 @@ import affiliateJson from "@data/affiliate.json";
 
 export const metadata: Metadata = {
   title: "개인정보 처리방침",
-  description: "AI 강의 길잡이가 어떤 정보를 다루는지, 내 학습함 저장과 광고·제휴 링크가 있을 때 무엇이 달라지는지 알려 드립니다.",
+  description: "AIGU가 어떤 정보를 다루는지, 내 학습함 저장과 광고·제휴 링크가 있을 때 무엇이 달라지는지 알려 드립니다.",
 };
 
 function Section({ id, title, children }: { id: string; title: string; children: ReactNode }) {
@@ -25,7 +25,7 @@ function Section({ id, title, children }: { id: string; title: string; children:
   );
 }
 
-const linkCls = "text-accent-ink underline underline-offset-4";
+const linkCls = "text-brand underline underline-offset-4";
 
 export default function PrivacyPage() {
   const flags = getPrivacyFlags(
@@ -51,7 +51,7 @@ export default function PrivacyPage() {
       <Slide tone="light" innerClassName="pt-4 pb-6">
         <Section id="p-collect" title="수집하는 정보">
           <p>
-            AI 강의 길잡이는 계정이 없고, 운영자가 서버에 개인정보를 수집하거나 저장하지 않습니다. 진단 답변은 방문자의 브라우저(sessionStorage)와 결과 화면 주소(URL)에만
+            AIGU는 계정이 없고, 운영자가 서버에 개인정보를 수집하거나 저장하지 않습니다. 진단 답변은 방문자의 브라우저(sessionStorage)와 결과 화면 주소(URL)에만
             담기며, 브라우저를 닫거나 &quot;다시 진단하기&quot;를 누르면 사라집니다. 결과 주소를 다른 사람에게 공유하면 그 안의 진단 답변(수준·분야·목표)도 함께 전달되는
             점에 유의해 주세요. 다만 &quot;내 학습함&quot;은 마지막으로 본 결과 화면 주소를 이 브라우저에 기억해 &quot;최근 진단 결과 다시 보기&quot;에 씁니다(아래
             &quot;저장 기능&quot; 참고).
@@ -157,7 +157,7 @@ export default function PrivacyPage() {
       </Slide>
 
       <Slide tone="light" as="footer" innerClassName="pt-2 pb-[max(48px,env(safe-area-inset-bottom))]">
-        <Link href="/" className="inline-flex min-h-11 items-center rounded-full text-[15px] font-medium text-accent-ink underline underline-offset-4">
+        <Link href="/" className="inline-flex min-h-11 items-center rounded-full text-[15px] font-medium text-brand underline underline-offset-4">
           처음 화면으로
         </Link>
         <SiteFooterLinks exclude={["home", "privacy"]} className="mt-1" />

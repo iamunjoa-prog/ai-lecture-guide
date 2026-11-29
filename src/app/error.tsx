@@ -6,7 +6,7 @@ export default function ErrorPage({ reset }: { error: Error & { digest?: string 
   return (
     <AppShell tone="stage">
       <div className="flex flex-1 animate-fade-in flex-col justify-center py-16">
-        <p className="eyebrow text-stage-muted">AI Lecture Guide</p>
+        <p className="eyebrow text-stage-muted">AIGU</p>
         <h1 className="display mt-5 text-[clamp(32px,10vw,48px)] text-stage-fg text-balance">
           잠깐 <span className="text-accent">문제가 생겼어요</span>
         </h1>

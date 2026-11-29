@@ -66,7 +66,7 @@ export default async function LecturesPage({ searchParams }: { searchParams: Pro
         <p className="text-[15px] leading-relaxed text-fg-muted">어떤 강의부터 볼지 고민된다면, 몇 가지 질문으로 나에게 맞는 순서를 찾아 드려요.</p>
         <Link
           href="/diagnosis"
-          className="mt-3 inline-flex min-h-11 items-center gap-1.5 rounded-full text-[15px] font-medium text-accent-ink underline underline-offset-4"
+          className="mt-3 inline-flex min-h-11 items-center gap-1.5 rounded-full text-[15px] font-medium text-brand underline underline-offset-4"
         >
           나에게 맞는 학습 찾기
           <IconArrowRight size={16} strokeWidth={2} />

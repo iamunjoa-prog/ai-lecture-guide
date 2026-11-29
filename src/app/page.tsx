@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { AiguLogo } from "@/components/brand/AiguLogo";
 import { Button, IconArrowRight, IconCheck, IconChevronRight, Reveal, Slide } from "@/components/ui";
 import { CriteriaSheet } from "@/components/CriteriaSheet";
 import { credentialBadge, instructors, videos } from "@/components/catalog";
@@ -105,7 +106,7 @@ export default function Home() {
         <ul className="mt-8 grid grid-cols-1 gap-px overflow-hidden rounded-xl border border-border bg-border">
           {CRITERIA.map((c, i) => (
             <Reveal as="li" key={c.title} delay={i * 60} className="flex items-start gap-3.5 bg-bg px-5 py-5">
-              <span aria-hidden="true" className="mt-[3px] flex shrink-0 text-accent-ink">
+              <span aria-hidden="true" className="mt-[3px] flex shrink-0 text-brand">
                 <IconCheck size={18} strokeWidth={2} />
               </span>
               <span className="min-w-0">
@@ -144,7 +145,7 @@ export default function Home() {
         </ul>
         <Link
           href="/lectures"
-          className="mt-5 inline-flex min-h-11 items-center gap-1.5 rounded-full text-[15px] font-semibold text-accent-ink"
+          className="mt-5 inline-flex min-h-11 items-center gap-1.5 rounded-full text-[15px] font-semibold text-brand"
           data-testid="instructors-lectures-link"
         >
           강의로 배우기
@@ -172,7 +173,10 @@ export default function Home() {
           </Button>
         </Reveal>
         <div className="mt-20 border-t border-stage-border pt-6 text-[14px] text-stage-muted">
-          <p>AI 강의 길잡이</p>
+          <p className="flex items-center gap-3">
+            <AiguLogo height={24} tone="inverse" decorative />
+            <span>AIGU | AI 학습 가이드</span>
+          </p>
           <SiteFooterLinks onStage exclude={["saved", "home"]} className="mt-1 gap-x-4" />
         </div>
       </Slide>

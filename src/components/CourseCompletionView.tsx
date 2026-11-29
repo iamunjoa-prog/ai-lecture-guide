@@ -49,14 +49,16 @@ export function drawCompletionCard(c: CourseCompletion, dark: boolean): HTMLCanv
   canvas.height = H;
   const g = canvas.getContext("2d");
   if (!g) return canvas;
-  const bg = dark ? "#000000" : "#ffffff";
-  const fg = dark ? "#f5f5f7" : "#0b0b0c";
-  const muted = dark ? "#a1a1a6" : "#57575c";
-  const accent = "#ff6a1a";
-  const accentInk = dark ? "#ff8a4c" : "#c2410c";
+  // globals.css 토큰과 같은 값 (캔버스는 CSS 변수를 못 읽는다)
+  const bg = dark ? "#0f1513" : "#faf8f4";
+  const fg = dark ? "#eef2ef" : "#1b1f1d";
+  const muted = dark ? "#a9b8b1" : "#4f5a55";
+  const brand = dark ? "#7fc4ae" : "#1f4d43";
+  const accent = dark ? "#f5c25e" : "#f2b33d";
+  const accentInk = brand;
   g.fillStyle = bg;
   g.fillRect(0, 0, W, H);
-  g.strokeStyle = accent;
+  g.strokeStyle = brand;
   g.lineWidth = 6;
   const r = 56;
   g.beginPath();
@@ -72,7 +74,7 @@ export function drawCompletionCard(c: CourseCompletion, dark: boolean): HTMLCanv
   g.beginPath();
   g.arc(W / 2, 360, 96, 0, Math.PI * 2);
   g.fill();
-  g.strokeStyle = dark ? "#000000" : "#0b0b0c";
+  g.strokeStyle = dark ? "#0f1513" : "#1b1f1d";
   g.lineWidth = 16;
   g.lineCap = "round";
   g.lineJoin = "round";
@@ -177,7 +179,7 @@ export function CourseCompletionView({ course }: { course: Level }) {
     <div className="flex flex-col items-center pt-6 pb-10">
       <article
         aria-labelledby="completion-title"
-        className="w-full max-w-[360px] rounded-[28px] border-2 border-accent bg-surface px-7 pt-8 pb-8 text-center"
+        className="w-full max-w-[360px] rounded-[28px] border-2 border-brand bg-surface px-7 pt-8 pb-8 text-center"
         data-testid="completion-card"
       >
         <p className="text-[13px] font-semibold tracking-[0.02em] text-fg-muted">{SITE_NAME}</p>
@@ -190,7 +192,7 @@ export function CourseCompletionView({ course }: { course: Level }) {
         <p className="mt-1.5 text-[15px] text-fg-muted tabular-nums" data-testid="completion-date">
           {completionDateLabel(record.completedAt)}
         </p>
-        <p className="mt-6 border-t border-border pt-5 text-[17px] font-bold text-accent-ink tabular-nums" data-testid="completion-summary">
+        <p className="mt-6 border-t border-border pt-5 text-[17px] font-bold text-brand tabular-nums" data-testid="completion-summary">
           {completionSummaryLine(record)}
         </p>
         {record.highlights.length > 0 && (

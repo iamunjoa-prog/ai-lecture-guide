@@ -45,13 +45,13 @@ test.describe("개인정보 처리방침", () => {
     await expect(page.getByRole("link", { name: "GitHub 저장소 이슈" })).toBeVisible();
   });
 
-  test("랜딩·용어집·결과 바닥에서 링크된다", async ({ page }) => {
+  test("랜딩·용어집·학습 정리 바닥에서 링크된다 (결과 요약은 바닥 링크 줄을 뺐음)", async ({ page }) => {
     await page.goto("/");
     await page.getByRole("link", { name: "개인정보 처리방침" }).click();
     await expect(page).toHaveURL(/\/privacy$/);
     await page.goto("/glossary");
     await expect(page.getByRole("link", { name: "개인정보 처리방침" })).toBeVisible();
-    await page.goto(`/result?${RESULT_QUERY}`);
+    await page.goto(`/learn/summary?${RESULT_QUERY}`);
     await expect(page.getByRole("link", { name: "개인정보 처리방침" })).toBeVisible();
   });
 

@@ -15,7 +15,7 @@ export function PromptText({ text, className }: { text: string; className?: stri
     const i = m.index ?? 0;
     if (i > last) parts.push(text.slice(last, i));
     parts.push(
-      <mark key={i} className="rounded-[4px] bg-accent-soft px-0.5 font-semibold text-accent-soft-fg" data-placeholder>
+      <mark key={i} className="rounded-[4px] bg-brand-soft px-0.5 font-semibold text-brand-soft-fg" data-placeholder>
         {m[0]}
       </mark>,
     );

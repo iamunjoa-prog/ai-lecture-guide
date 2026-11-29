@@ -82,7 +82,7 @@ export function LearningJourney({
               {i > 0 && (
                 <span aria-hidden="true" className="absolute top-[15px] right-1/2 h-0.5 w-full bg-border">
                   <span
-                    className="block h-full origin-left bg-accent transition-transform duration-500"
+                    className="block h-full origin-left bg-course-3 transition-transform duration-500"
                     style={{ transform: `scaleX(${journey.steps[i - 1].complete ? 1 : 0})` }}
                   />
                 </span>
@@ -101,16 +101,16 @@ export function LearningJourney({
                   className={cn(
                     "relative z-10 flex size-7 items-center justify-center rounded-full text-[13px] font-semibold tabular-nums transition-colors duration-300",
                     s.complete
-                      ? "bg-accent text-accent-fg"
+                      ? "bg-ink text-ink-fg"
                       : current
-                        ? "border-2 border-accent bg-bg text-accent-ink"
+                        ? "border-2 border-brand bg-bg text-brand"
                         : "border border-border-strong bg-bg text-fg-muted",
                     isSel && "ring-2 ring-fg/25 ring-offset-2 ring-offset-bg",
                   )}
                 >
                   {s.complete ? <IconCheck size={15} strokeWidth={2.5} /> : s.number}
                 </span>
-                <span aria-hidden="true" className={cn("mt-1.5 text-[11px] font-medium", current ? "text-accent-ink" : "text-fg-muted")}>
+                <span aria-hidden="true" className={cn("mt-1.5 text-[11px] font-medium", current ? "text-brand" : "text-fg-muted")}>
                   {s.number}단계
                 </span>
                 <span
@@ -132,9 +132,9 @@ export function LearningJourney({
             <p className="flex flex-wrap items-center gap-x-2 text-[15px] font-semibold text-fg">
               {step.number}단계 · {step.label}
               {step.complete ? (
-                <span className="text-[12px] font-semibold text-accent-ink">완료</span>
+                <span className="text-[12px] font-semibold text-brand">완료</span>
               ) : (
-                selected === journey.activeIndex && <span className="text-[12px] font-semibold text-accent-ink">지금 할 단계</span>
+                selected === journey.activeIndex && <span className="text-[12px] font-semibold text-brand">지금 할 단계</span>
               )}
             </p>
             <p className="mt-0.5 text-[13px] text-fg-muted tabular-nums" data-testid="journey-detail-line">
@@ -162,7 +162,7 @@ export function LearningJourney({
               toPractice && step.practices > 0 ? (
                 <Link
                   href={`${practiceHref}#${practiceStepAnchorId(step.number)}`}
-                  className="mt-1 inline-flex min-h-11 items-center gap-1 text-[14px] font-semibold text-accent-ink"
+                  className="mt-1 inline-flex min-h-11 items-center gap-1 text-[14px] font-semibold text-brand"
                   data-testid="journey-goto"
                 >
                   이 단계 실습 보기
@@ -171,7 +171,7 @@ export function LearningJourney({
               ) : (
                 <a
                   href={`#${stepAnchorId(step.number)}`}
-                  className="mt-1 inline-flex min-h-11 items-center gap-1 text-[14px] font-semibold text-accent-ink"
+                  className="mt-1 inline-flex min-h-11 items-center gap-1 text-[14px] font-semibold text-brand"
                   data-testid="journey-goto"
                 >
                   이 단계 강의 보기
@@ -186,7 +186,7 @@ export function LearningJourney({
       </div>
 
       {journey.allDone && (
-        <div className="mt-3 rounded-xl border border-accent px-4 py-4" data-testid="journey-done">
+        <div className="mt-3 rounded-xl border border-brand px-4 py-4" data-testid="journey-done">
           <p className="text-[16px] font-bold text-fg">{COURSE_LABELS[course]}을 마쳤어요</p>
           <p className="mt-0.5 text-[14px] leading-relaxed text-fg-muted">
             모든 단계에서 강의와 실습을 하나씩 해냈어요. 남은 것은 더 하기(선택)로 언제든 볼 수 있어요.
@@ -222,7 +222,7 @@ function Req({ met, label }: { met: boolean; label: string }) {
     <span
       className={cn(
         "inline-flex min-h-7 items-center gap-1 rounded-full border px-2.5 text-[13px] font-semibold",
-        met ? "border-transparent bg-accent-soft text-accent-soft-fg" : "border-border-strong text-fg-muted",
+        met ? "border-transparent bg-brand-soft text-brand-soft-fg" : "border-border-strong text-fg-muted",
       )}
       data-met={met ? "" : undefined}
     >

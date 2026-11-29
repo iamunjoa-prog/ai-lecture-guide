@@ -80,7 +80,7 @@ export function SkillCard({ skill, lectures, terms, anchor = false, defaultOpen 
         <ul className="mt-2 flex flex-col gap-1.5">
           {skill.whatYouCanDo.slice(0, 3).map((t, i) => (
             <li key={i} className="flex gap-2.5 text-[15px] leading-relaxed text-fg">
-              <span aria-hidden="true" className="mt-[4px] flex shrink-0 text-accent-ink">
+              <span aria-hidden="true" className="mt-[4px] flex shrink-0 text-brand">
                 <IconCheck size={16} strokeWidth={2} />
               </span>
               <span>{t}</span>
@@ -110,7 +110,7 @@ export function SkillCard({ skill, lectures, terms, anchor = false, defaultOpen 
                         {l.instructorName} · {l.external ? "유튜브에서 보기" : "내 로드맵에 있어요"}
                       </span>
                     </span>
-                    <span aria-hidden="true" className="mt-0.5 flex shrink-0 text-accent-ink">
+                    <span aria-hidden="true" className="mt-0.5 flex shrink-0 text-brand">
                       {l.external ? <IconArrowUpRight size={16} strokeWidth={2} /> : <IconArrowRight size={16} strokeWidth={2} />}
                     </span>
                     {l.external && <span className="sr-only">(새 탭에서 열림)</span>}

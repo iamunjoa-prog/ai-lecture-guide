@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 152 76" width="152" height="76" role="img" aria-label="AIGU">
+  <title>AIGU</title>
+  <g fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="20" cy="40" r="15"/><path d="M35 25 V55"/>
+    <path d="M52 25 V55"/>
+    <circle cx="84" cy="40" r="15"/><path d="M99 25 V57 C99 68 92 72 84 72 C78 72 74 70 71 67"/>
+    <path d="M118 25 V43 Q118 56 131 56 Q144 56 144 43 M144 25 V55"/>
+  </g>
+  <path d="M49 17 L57 7" stroke="currentColor" stroke-width="7" stroke-linecap="round"/>
+</svg>

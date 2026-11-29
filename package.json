@@ -11,6 +11,7 @@
     "check-links": "tsx scripts/check-links.ts",
     "report": "tsx scripts/roadmap-report.ts",
     "og": "tsx scripts/make-og.ts",
+    "icons": "tsx scripts/make-icons.ts",
     "e2e": "playwright test --trace off"
   },
   "dependencies": {

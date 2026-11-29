@@ -3,8 +3,8 @@ import type { ButtonHTMLAttributes, ReactNode } from "react";
 import { cn } from "./cn";
 
 /**
- * primary   잉크(검정) 알약 — 본문 화면의 주 버튼
- * accent    시그널 오렌지 — 어두운 무대 위의 대표 CTA 전용
+ * primary   잉크(딥 그린) 알약 — 본문 화면의 주 버튼
+ * accent    마리골드 — 어두운 무대 위의 대표 CTA 전용
  * secondary 헤어라인 테두리
  * ghost     글자만
  */

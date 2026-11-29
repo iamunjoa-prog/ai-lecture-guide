@@ -10,7 +10,7 @@ const Q = {
 test.describe("랜딩", () => {
   test("첫 화면이 보이고 CTA를 누르면 진단으로 간다", async ({ page, consoleErrors }) => {
     await page.goto("/");
-    await expect(page).toHaveTitle(/AI 강의 길잡이/);
+    await expect(page).toHaveTitle(/AIGU/);
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("AI, 나에게 맞는 방식으로 배우세요.");
     await expect(page.getByTestId("landing-stats")).toContainText(/엄선된 AI 강사진\s*\d+명/);
     await expect(page.getByTestId("landing-stats")).toContainText(/선별된 무료 강의\s*\d+개/);
@@ -63,10 +63,10 @@ test.describe("진단", () => {
     await expect(marketing).not.toHaveAttribute("disabled", /.*/); // 네이티브 disabled 아님
     const helper = page.getByText(/3개를 모두 골랐어요/);
     await expect(helper).toBeVisible();
-    await expect(helper).not.toHaveClass(/bg-accent-soft/);
+    await expect(helper).not.toHaveClass(/bg-brand-soft/);
     await marketing.click({ force: true }); // Playwright는 aria-disabled를 "눌 수 없음"으로 보므로 force
     await expect(marketing).toHaveAttribute("aria-checked", "false");
-    await expect(helper).toHaveClass(/bg-accent-soft/);
+    await expect(helper).toHaveClass(/bg-brand-soft/);
     await expect(page.getByRole("checkbox", { checked: true })).toHaveCount(3);
     await next.click();
 

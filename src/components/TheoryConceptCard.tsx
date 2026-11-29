@@ -81,13 +81,13 @@ export function TheoryConceptCard({
             ))}
           </div>
 
-          <div className="mt-5 rounded-md bg-accent-soft px-4 py-3.5">
-            <p className="text-[13px] font-semibold text-accent-soft-fg">쉽게 말하면</p>
-            <p className="mt-1 text-[15px] leading-relaxed text-accent-soft-fg">{concept.analogy}</p>
+          <div className="mt-5 rounded-md bg-brand-soft px-4 py-3.5">
+            <p className="text-[13px] font-semibold text-brand-soft-fg">쉽게 말하면</p>
+            <p className="mt-1 text-[15px] leading-relaxed text-brand-soft-fg">{concept.analogy}</p>
           </div>
 
           {concept.tryIt && (
-            <div className="mt-4 border-l-2 border-accent pl-3.5">
+            <div className="mt-4 border-l-2 border-brand pl-3.5">
               <p className="text-[13px] font-semibold text-fg">바로 해보기</p>
               <p className="mt-0.5 text-[15px] leading-relaxed text-fg-muted">{concept.tryIt}</p>
             </div>
@@ -110,7 +110,7 @@ export function TheoryConceptCard({
                           {l.instructorName} · {l.external ? "유튜브에서 보기" : "내 로드맵에 있어요"}
                         </span>
                       </span>
-                      <span aria-hidden="true" className="mt-0.5 flex shrink-0 text-accent-ink">
+                      <span aria-hidden="true" className="mt-0.5 flex shrink-0 text-brand">
                         {l.external ? (
                           <IconArrowUpRight size={16} strokeWidth={2} />
                         ) : (

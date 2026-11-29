@@ -124,7 +124,7 @@ describe("수료 카드 문구", () => {
     expect(completionSummaryLine({ lectures: 1, practices: 1, concepts: 0 })).toBe("강의 1개 · 실습 1개");
     expect(completionDateLabel("2026-11-28T03:00:00.000Z")).toMatch(/^2026\. 11\. 2[89]\.$/);
     expect(completionDateLabel("x")).toBe("");
-    expect(completionShareText("user")).toBe("AI 강의 길잡이에서 활용 과정을 마쳤어요.");
+    expect(completionShareText("user")).toBe("AIGU에서 활용 과정을 마쳤어요.");
     expect(completionHref("practitioner")).toBe("/complete?c=practitioner");
   });
 });

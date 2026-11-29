@@ -141,7 +141,7 @@ test.describe("공유·런칭 메타데이터", () => {
     expect(sitemap).not.toContain("/result");
     expect(sitemap).not.toContain("/learn");
     const manifest = await (await request.get("/manifest.webmanifest")).json();
-    expect(manifest.name).toBe("AI 강의 길잡이");
+    expect(manifest.name).toBe("AIGU");
     expect(manifest.icons.length).toBeGreaterThan(0);
   });
 

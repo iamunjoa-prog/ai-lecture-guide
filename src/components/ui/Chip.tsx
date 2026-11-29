@@ -4,7 +4,7 @@ import { cn } from "./cn";
 /**
  * neutral 본문 위 헤어라인 알약
  * stage   어두운 무대 위 밝은 회색 테두리 알약
- * accent  연한 오렌지 배지
+ * accent  연한 그린 배지
  */
 export type ChipTone = "neutral" | "stage" | "accent";
 
@@ -20,7 +20,7 @@ export interface ChipProps {
 const tones: Record<ChipTone, string> = {
   neutral: "border-border-strong text-fg-muted",
   stage: "border-stage-border text-stage-fg",
-  accent: "border-transparent bg-accent-soft text-accent-soft-fg",
+  accent: "border-transparent bg-brand-soft text-brand-soft-fg",
 };
 
 /** 요약 칩 / 배지 */

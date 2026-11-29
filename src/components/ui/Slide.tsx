@@ -5,7 +5,7 @@ export type SlideTone = "stage" | "light" | "muted";
 
 export interface SlideProps {
   children: ReactNode;
-  /** stage: 거의 검은 키노트 면 · light: 흰 본문 · muted: #f5f5f7 */
+  /** stage: 딥 그린 무대 면 · light: 흰 본문 · muted: #f5f5f7 */
   tone?: SlideTone;
   className?: string;
   /** 안쪽 480px 컬럼에 붙일 클래스 */

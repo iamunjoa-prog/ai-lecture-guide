@@ -71,7 +71,7 @@ export default async function PracticePage({ searchParams }: { searchParams: Pro
           <p className="text-[14px] leading-relaxed text-fg-muted">다른 과정의 실습도 관심 분야와 사용하는 AI별로 골라 해 볼 수 있어요.</p>
           <Link
             href={practiceHubHref}
-            className="mt-1 inline-flex min-h-11 items-center gap-1.5 rounded-full text-[15px] font-semibold text-accent-ink"
+            className="mt-1 inline-flex min-h-11 items-center gap-1.5 rounded-full text-[15px] font-semibold text-brand"
             data-testid="practice-all-link"
           >
             실습으로 배우기

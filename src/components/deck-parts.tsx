@@ -14,7 +14,7 @@ export interface DeckLink {
 export function DoneLine({ text, undo, onUndo }: { text: string; undo: string; onUndo: () => void }) {
   return (
     <p
-      className="mt-2 flex flex-wrap items-center gap-x-2 text-[14px] font-semibold text-accent-ink"
+      className="mt-2 flex flex-wrap items-center gap-x-2 text-[14px] font-semibold text-brand"
       data-testid="deck-done-line"
     >
       <IconCheck size={16} strokeWidth={2.25} />
@@ -42,12 +42,12 @@ export function EndLinkItems({ links }: { links: DeckLink[] }) {
           {l.href.startsWith("#") ? (
             <a href={l.href} className={END_ROW}>
               <span className="min-w-0 flex-1">{l.label}</span>
-              <IconArrowRight size={16} strokeWidth={2} className="shrink-0 text-accent-ink" />
+              <IconArrowRight size={16} strokeWidth={2} className="shrink-0 text-brand" />
             </a>
           ) : (
             <Link href={l.href} className={END_ROW}>
               <span className="min-w-0 flex-1">{l.label}</span>
-              <IconArrowRight size={16} strokeWidth={2} className="shrink-0 text-accent-ink" />
+              <IconArrowRight size={16} strokeWidth={2} className="shrink-0 text-brand" />
             </Link>
           )}
         </li>
