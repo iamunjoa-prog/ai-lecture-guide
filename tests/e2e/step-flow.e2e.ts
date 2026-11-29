@@ -783,3 +783,12 @@ for (const scheme of ["light", "dark"] as const) {
   });
 }
 
+
+test.describe("진단 결과 화면 바닥 링크 줄 제거 (2026-11-29)", () => {
+  test("결과 요약에는 '강의로 배우기' 같은 바닥 링크 줄이 없다", async ({ page }) => {
+    await page.goto("/result?l=user&d=marketing&g=use_tools&ko=1&s=all");
+    await expect(page.getByTestId("start-area")).toBeVisible();
+    await expect(page.locator("main").getByRole("link", { name: "강의로 배우기", exact: true })).toHaveCount(0);
+    await expect(page.locator("main").getByRole("link", { name: "실습으로 배우기", exact: true })).toHaveCount(0);
+  });
+});

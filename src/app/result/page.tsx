@@ -4,7 +4,6 @@ import { CourseMap } from "@/components/CourseMap";
 import { AdoptCurrentCourse, CoursePreviewNote, ResultEyebrow } from "@/components/CurrentCourse";
 import { ResultEmptyState } from "@/components/ResultEmptyState";
 import { ResultHeroActions } from "@/components/ResultHeroActions";
-import { SiteFooterLinks } from "@/components/SiteFooterLinks";
 import { SiteHeaderBar } from "@/components/SiteHeaderBar";
 import { RememberDiagnosis } from "@/components/saved/RememberDiagnosis";
 import { LegacyHashRedirect } from "@/components/steps/LegacyHashRedirect";
@@ -97,7 +96,6 @@ export default async function ResultPage({ searchParams }: { searchParams: Promi
         <div className="mt-6" data-testid="start-area">
           <StartActions plan={startPlan(style, course)} course={course} query={query} />
         </div>
-        <SiteFooterLinks exclude={course === "beginner" ? ["home", "skills"] : ["home"]} className="mt-8" />
       </Slide>
     </main>
   );
