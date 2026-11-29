@@ -314,14 +314,14 @@ test.describe("결과: 용어와 간결한 카드", () => {
 });
 
 test.describe("용어집", () => {
-  test("수준별 4개 구역과 빠른 이동이 있다", async ({ page, consoleErrors }) => {
+  test("과정별 4개 구역(입문·활용·실무·심화 용어)과 빠른 이동이 있다", async ({ page, consoleErrors }) => {
     await page.goto("/glossary");
     await expect(page).toHaveTitle(/용어집/);
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("용어집");
-    for (const t of ["입문 용어", "활용 용어", "실무 용어", "개발 용어"]) {
+    for (const t of ["입문 용어", "활용 용어", "실무 용어", "심화 용어"]) {
       await expect(page.getByRole("heading", { level: 2, name: t })).toBeVisible();
     }
-    await expect(page.getByRole("navigation", { name: "수준별 바로가기" }).getByRole("link")).toHaveCount(4);
+    await expect(page.getByRole("navigation", { name: "용어 과정별 바로가기" }).getByRole("link")).toHaveCount(4);
     expect(await page.locator("main details").count()).toBeGreaterThanOrEqual(40);
     expect(consoleErrors).toEqual([]);
   });

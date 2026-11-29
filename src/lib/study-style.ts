@@ -9,7 +9,7 @@
  * | practice_theory 실습+개념 | 실습 · 개념 · 강의 | 강의 1 + (실습 또는 3분 이론) 1 | 동점이면 실습 카드의 관련 강의 먼저 |
  * | all 골고루 (예전 링크) | 강의 · 실습 · 준비 | 강의 1 + 실습 1 | 없음 |
  *
- * 스킬 탭은 늘 마지막이고, 입문자에게는 없다. 주소 해시(#practice 등)가 있으면 해시가 이긴다.
+ * 스킬 탭은 늘 마지막이고, 입문 과정에는 없다. 주소 해시(#practice 등)가 있으면 해시가 이긴다.
  */
 import type { StudyStyle } from "../types";
 
@@ -24,7 +24,7 @@ const ORDER: Record<StudyStyle, readonly ResultTabKey[]> = {
   all: ["lectures", "practice", "prep"],
 };
 
-/** 탭 순서. 스킬은 `withSkills`일 때만 맨 뒤에 붙는다 (입문자는 false) */
+/** 탭 순서. 스킬은 `withSkills`일 때만 맨 뒤에 붙는다 (입문 과정은 false) */
 export function tabOrder(style: StudyStyle, withSkills: boolean): ResultTabKey[] {
   return withSkills ? [...ORDER[style], "skills"] : [...ORDER[style]];
 }

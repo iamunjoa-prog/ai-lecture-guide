@@ -4,7 +4,7 @@
  * 결과 화면 "시작 전에 알아두면 좋은 용어"는 `selectStarterTerms`로 고른다.
  *
  * 고르는 규칙
- *  - 후보: 사용자 수준과 한 단계 아래 수준의 용어 (입문자는 입문 용어만)
+ *  - 후보: 사용자 수준과 한 단계 아래 수준의 용어 (입문 과정은 입문 용어만)
  *  - 점수: 고른 목표 중 하나라도 일치 3점
  *        + 로드맵 강의 `terms`에 나온 횟수 × 1점 (최대 2점)
  *        + 현재 수준 용어 2점
@@ -41,7 +41,7 @@ export const GLOSSARY_LEVEL_TITLES: Record<Level, string> = {
   beginner: "입문 용어",
   user: "활용 용어",
   practitioner: "실무 용어",
-  developer: "개발 용어",
+  developer: "심화 용어",
 };
 
 export type GlossaryById = Record<string, GlossaryTerm>;

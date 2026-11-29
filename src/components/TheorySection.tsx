@@ -54,7 +54,7 @@ export function TheorySection({
         {leading ? "먼저 읽는 3분 이론" : "강의 보기 전 3분 이론"}
       </h2>
       <p className="mt-3 text-[15px] leading-relaxed text-fg-muted">
-        {levelLabel}에게 꼭 필요한 개념 {concepts.length}가지만 골랐어요. 하나에 1분이면 읽을 수 있습니다.
+        {levelLabel}에 꼭 필요한 개념 {concepts.length}가지만 골랐어요. 하나에 1분이면 읽을 수 있습니다.
       </p>
       <div className="mt-6 border-t border-border" data-testid="theory-list">
         {concepts.map((c, i) => (

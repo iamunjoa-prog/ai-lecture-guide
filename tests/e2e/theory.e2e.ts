@@ -101,15 +101,15 @@ test.describe("결과: 3분 이론 (전체 목록 보기)", () => {
 test.describe("용어집 3분 이론 탭 (예전 /theory)", () => {
   const theoryTab = (page: import("@playwright/test").Page) => page.getByRole("tab", { name: "3분 이론" });
 
-  test("수준별 4개 구역과 빠른 이동, 개념 23개", async ({ page, consoleErrors }) => {
+  test("과정별 4개 구역과 빠른 이동, 개념 23개", async ({ page, consoleErrors }) => {
     await page.goto("/glossary?tab=theory");
     await expect(page).toHaveTitle(/용어집/);
     await expect(theoryTab(page)).toHaveAttribute("aria-selected", "true");
     const panel = page.getByRole("tabpanel", { name: "3분 이론" });
-    for (const t of ["입문 이론", "활용 이론", "실무 이론", "개발 이론"]) {
+    for (const t of ["입문 이론", "활용 이론", "실무 이론", "심화 이론"]) {
       await expect(panel.getByRole("heading", { level: 2, name: t })).toBeVisible();
     }
-    await expect(page.getByRole("navigation", { name: "3분 이론 수준별 바로가기" }).getByRole("link")).toHaveCount(4);
+    await expect(page.getByRole("navigation", { name: "3분 이론 과정별 바로가기" }).getByRole("link")).toHaveCount(4);
     await expect(panel.getByTestId("theory-concept")).toHaveCount(23);
     expect(consoleErrors).toEqual([]);
   });

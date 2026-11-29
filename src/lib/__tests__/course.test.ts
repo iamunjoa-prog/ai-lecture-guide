@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  adoptCourse,
   buildCourseMap,
   completionDateLabel,
   completionHref,
@@ -8,13 +9,15 @@ import {
   COURSE_LABELS,
   courseHref,
   courseNodeName,
+  courseNodeTag,
   COURSES,
+  currentCourseLine,
   isCourse,
   nextCourse,
   recommendHint,
   stepIndexForOrder,
 } from "../course";
-import { decodeDiagnosis } from "../diagnosis-state";
+import { decodeDiagnosis, markFreshResult, takeFreshResult } from "../diagnosis-state";
 import type { DiagnosisResult, Level } from "../../types";
 
 const d: DiagnosisResult = { level: "user", domains: ["marketing"], goals: ["use_tools", "understand"], preferKorean: true, studyStyle: "practice" };
@@ -55,6 +58,50 @@ describe("과정 지도", () => {
     expect(courseNodeName(map[0], true)).toBe("입문 과정, 지금 과정, 수료");
     expect(courseNodeName(map[1], true)).toBe("활용 과정, 다음으로 추천해요");
     expect(courseNodeName(map[3], true)).toBe("심화 과정");
+  });
+  it("다른 과정을 미리 보면: 지금 과정은 '지금', 보는 과정은 '보는 중' (추천은 지금 과정 기준)", () => {
+    const map = buildCourseMap("user", new Set(), hrefFor, "developer");
+    expect(map.map((n) => [n.short, n.current, n.viewing, courseNodeTag(n)])).toEqual([
+      ["입문", false, false, "\u00a0"],
+      ["활용", true, false, "지금"],
+      ["실무", false, false, "추천"],
+      ["심화", false, true, "보는 중"],
+    ]);
+    expect(courseNodeName(map[1], false)).toBe("활용 과정, 지금 과정");
+    expect(courseNodeName(map[3], false)).toBe("심화 과정, 보는 중");
+    // 보는 과정 = 지금 과정이면 '지금'만
+    const same = buildCourseMap("user", new Set(), hrefFor);
+    expect(same.filter((n) => n.viewing).map((n) => n.course)).toEqual(["user"]);
+    expect(courseNodeTag(same[1])).toBe("지금");
+    expect(currentCourseLine("user")).toBe("지금 과정은 활용 과정이에요");
+  });
+});
+
+describe("지금 과정이 바뀌는 때 (adoptCourse)", () => {
+  it("과정 지도로 다른 과정을 여는 미리 보기는 지금 과정을 바꾸지 않는다", () => {
+    expect(adoptCourse("user", "developer", false)).toBeNull();
+    expect(adoptCourse("user", "user", false)).toBeNull();
+  });
+  it("방금 마친 진단의 결과면 진단이 정한 과정으로 바꾼다", () => {
+    expect(adoptCourse("practitioner", "beginner", true)).toBe("beginner");
+    expect(adoptCourse("beginner", "beginner", true)).toBeNull();
+  });
+  it("아직 지금 과정이 없으면 보는 과정을 지금 과정으로", () => {
+    expect(adoptCourse(undefined, "practitioner", false)).toBe("practitioner");
+    expect(adoptCourse(undefined, "expert" as never, true)).toBeNull();
+  });
+  it("진단 표시는 같은 결과 주소에서 한 번만 맞는다", () => {
+    const mem = new Map<string, string>();
+    const storage = {
+      getItem: (k: string) => mem.get(k) ?? null,
+      setItem: (k: string, v: string) => void mem.set(k, v),
+      removeItem: (k: string) => void mem.delete(k),
+    };
+    markFreshResult("/result?l=user&d=&g=understand&ko=1&s=all", storage);
+    expect(takeFreshResult("/result?l=developer&d=&g=understand&ko=1&s=all", storage)).toBe(false);
+    expect(takeFreshResult("/result?l=user&d=&g=understand&ko=1&s=all", storage)).toBe(true);
+    expect(takeFreshResult("/result?l=user&d=&g=understand&ko=1&s=all", storage)).toBe(false);
+    expect(takeFreshResult("/x", null)).toBe(false);
   });
 });
 

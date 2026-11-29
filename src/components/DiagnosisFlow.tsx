@@ -11,7 +11,7 @@ import {
   type DiagnosisAnswers,
   type Question,
 } from "@/lib/questions";
-import { diagnosisHref, saveDiagnosisToSession } from "@/lib/diagnosis-state";
+import { diagnosisHref, markFreshResult, saveDiagnosisToSession } from "@/lib/diagnosis-state";
 import { loadProgress, saveProgress } from "./progress-storage";
 
 const AUTO_ADVANCE_MS = 400;
@@ -140,6 +140,7 @@ export function DiagnosisFlow() {
       }
       saveDiagnosisToSession(d);
       const href = diagnosisHref(d, "/result");
+      markFreshResult(href);
       resultHref.current = href;
       router.prefetch(href);
       setPhase("loading");

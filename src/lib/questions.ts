@@ -57,11 +57,12 @@ export const isStudyStyle = (v: unknown): v is StudyStyle =>
 // 표시용 라벨 (UI에서 재사용)
 // ---------------------------------------------------------------------------
 
+/** 수준 = 과정 이름 (course.ts `COURSE_LABELS`와 같다). 화면에는 사람 이름(입문자·활용자 등) 대신 과정 이름만 쓴다 */
 export const LEVEL_LABELS: Record<Level, string> = {
-  beginner: "입문자",
-  user: "활용자",
-  practitioner: "실무자",
-  developer: "개발자",
+  beginner: "입문 과정",
+  user: "활용 과정",
+  practitioner: "실무 과정",
+  developer: "심화 과정",
 };
 
 export const LEVEL_DESCRIPTIONS: Record<Level, string> = {
@@ -260,7 +261,7 @@ export const LEVEL_QUESTIONS: LevelQuestion[] = [
     title: "AI로 간단한 도구를 만들어 봤나요?",
     subtitle: "코드를 돌려 본 것도 괜찮아요.",
     hints: [
-      { term: "코딩 에이전트", text: "코드를 읽고 고치고 실행까지 하는 AI예요. 예: Claude Code", glossaryId: "coding-agent" },
+      { term: "코딩 에이전트 (AI로 만드는 도구)", text: "코드를 읽고 고치고 실행까지 하는 AI예요. 예: Claude Code", glossaryId: "coding-agent" },
     ],
     options: [
       { id: "none", label: "아직 없어요", points: 0 },

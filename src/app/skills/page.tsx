@@ -29,7 +29,7 @@ export default async function SkillsPage({ searchParams }: { searchParams: Promi
           <p className="eyebrow text-stage-muted">Trending skills</p>
           <h1 className="display mt-4 text-[clamp(34px,10vw,50px)] text-stage-fg text-balance">요즘 주목받는 AI 스킬</h1>
           <p className="mt-5 text-[17px] leading-relaxed text-stage-muted">
-            AI를 써 본 분이 다음에 익히면 좋은 스킬 {skills.length}가지를 공개 자료를 근거로 골랐어요. 수준을 고르면 맞는 스킬만 볼 수 있어요.
+            AI를 써 본 분이 다음에 익히면 좋은 스킬 {skills.length}가지를 공개 자료를 근거로 골랐어요. 과정을 고르면 맞는 스킬만 볼 수 있어요.
           </p>
           {asOf && <p className="mt-3 text-[14px] text-stage-muted">{formatAsOf(asOf)}</p>}
         </div>
@@ -54,7 +54,7 @@ export default async function SkillsPage({ searchParams }: { searchParams: Promi
 
       <Slide tone="light" as="footer" innerClassName="py-12 pb-[max(48px,env(safe-area-inset-bottom))]">
         <p className="text-[15px] leading-relaxed text-fg-muted">
-          내 수준에 맞는 스킬과 강의 순서가 궁금하다면 {DIAGNOSIS_MINUTES}분 진단을 받아 보세요.
+          내 과정에 맞는 스킬과 강의 순서가 궁금하다면 {DIAGNOSIS_MINUTES}분 진단을 받아 보세요.
         </p>
         <Link
           href="/diagnosis"

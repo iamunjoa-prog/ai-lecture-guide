@@ -1,32 +1,29 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect } from "react";
 import { cn, IconArrowRight, IconCheck } from "@/components/ui";
-import { buildCourseMap, completionHref, COURSE_DESCRIPTIONS, COURSES, courseNodeName, recommendHint } from "@/lib/course";
-import { setCurrentCourse } from "@/lib/saved";
+import { buildCourseMap, completionHref, COURSE_DESCRIPTIONS, COURSES, courseNodeName, courseNodeTag, recommendHint } from "@/lib/course";
 import type { Level } from "@/types";
-import { nowIso, updateSaved, useSaved } from "./saved/use-saved";
+import { useCurrentCourse } from "./CurrentCourse";
+import { useSaved } from "./saved/use-saved";
 
 /**
  * 과정 지도: 입문 → 활용 → 실무 → 심화. 결과 화면 첫 탭 맨 위.
  * - 모든 과정을 언제든 열 수 있다(잠금 없음): 노드 = 같은 진단으로 `l=`만 바꾼 결과 주소
- * - 지금 보는 과정 = '지금', 수료한 과정 = ✓ (내 학습함 `completedCourses`), 다음 과정에는 추천 안내만
- * - 이 화면을 열면 지금 과정을 내 학습함에 기억한다(`course.current`)
+ * - 지금 과정(내 학습함 `course.current`) = '지금', 다른 과정을 열어 보는 중이면 그 과정 = '보는 중'(미리 보기, 지금 과정은 그대로)
+ * - 수료한 과정 = ✓ (내 학습함 `completedCourses`), 지금 과정 다음 과정에는 추천 안내만
+ * - 지금 과정은 이 지도가 바꾸지 않는다: 진단 결과 · '다음 과정 시작하기' · '이 과정으로 바꾸기'만 바꾼다 (CurrentCourse.tsx)
  * 서버·하이드레이션 중에는 수료 표시 없이 그리고, 브라우저 저장을 읽은 뒤 채운다.
  */
 export function CourseMap({ course, hrefs }: { course: Level; hrefs: Record<Level, string> }) {
   const { state, ready, available } = useSaved();
   const loaded = ready && available;
+  const { current, previewing } = useCurrentCourse(course);
   const completed = new Set(loaded ? state.completedCourses.map((c) => c.course) : []);
-  const nodes = buildCourseMap(course, completed, (c) => hrefs[c]);
-  const currentDone = completed.has(course);
+  const nodes = buildCourseMap(current, completed, (c) => hrefs[c], course);
+  const currentDone = completed.has(current);
+  const viewingDone = completed.has(course);
   const next = nodes.find((n) => n.recommended);
-
-  const remembered = state.course?.current;
-  useEffect(() => {
-    if (loaded && remembered !== course) updateSaved((s) => setCurrentCourse(s, course, nowIso()));
-  }, [loaded, remembered, course]);
 
   return (
     <nav aria-labelledby="course-map-title" className="pt-5" data-testid="course-map" data-ready={ready ? "" : undefined}>
@@ -49,7 +46,7 @@ export function CourseMap({ course, hrefs }: { course: Level; hrefs: Record<Leve
             )}
             <Link
               href={n.href}
-              aria-current={n.current ? "page" : undefined}
+              aria-current={n.viewing ? "page" : undefined}
               aria-label={courseNodeName(n, currentDone)}
               className="flex min-h-11 w-full flex-col items-center rounded-md px-0.5 pt-0.5 text-center"
               data-testid="course-node"
@@ -63,26 +60,31 @@ export function CourseMap({ course, hrefs }: { course: Level; hrefs: Record<Leve
                     : n.current
                       ? "border-2 border-accent bg-bg text-accent-ink"
                       : "border border-border-strong bg-bg text-fg-muted",
-                  n.current && "ring-2 ring-fg/25 ring-offset-2 ring-offset-bg",
+                  n.viewing && "ring-2 ring-fg/25 ring-offset-2 ring-offset-bg",
                 )}
               >
                 {n.done ? <IconCheck size={15} strokeWidth={2.5} /> : COURSES.indexOf(n.course) + 1}
               </span>
-              <span aria-hidden="true" className={cn("mt-1.5 text-[14px] leading-tight", n.current ? "font-bold text-fg" : "font-medium text-fg-muted")}>
+              <span aria-hidden="true" className={cn("mt-1.5 text-[14px] leading-tight", n.current || n.viewing ? "font-bold text-fg" : "font-medium text-fg-muted")}>
                 {n.short}
               </span>
               <span
                 aria-hidden="true"
-                className={cn("text-[11px] leading-tight", n.current ? "font-semibold text-accent-ink" : "text-fg-muted")}
+                className={cn("text-[11px] leading-tight", n.current ? "font-semibold text-accent-ink" : n.viewing ? "font-semibold text-fg" : "text-fg-muted")}
+                data-testid="course-node-tag"
               >
-                {n.current ? "지금" : n.done ? "수료" : n.recommended ? "추천" : " "}
+                {courseNodeTag(n)}
               </span>
             </Link>
           </li>
         ))}
       </ol>
       <div className="mt-2 flex flex-wrap items-center justify-between gap-x-3 border-b border-border pb-1" data-testid="course-map-detail">
-        {next ? (
+        {previewing ? (
+          <p className="min-w-0 py-2 text-[14px] leading-snug text-fg-muted" data-testid="course-map-preview">
+            {COURSE_DESCRIPTIONS[course]}
+          </p>
+        ) : next ? (
           <p className="min-w-0 py-2 text-[14px] leading-snug text-fg-muted" data-testid="course-map-hint">
             <Link href={next.href} className="font-semibold text-fg underline decoration-border-strong underline-offset-4">
               {next.label}
@@ -92,7 +94,7 @@ export function CourseMap({ course, hrefs }: { course: Level; hrefs: Record<Leve
         ) : (
           <p className="min-w-0 py-2 text-[14px] leading-snug text-fg-muted">{COURSE_DESCRIPTIONS[course]}</p>
         )}
-        {currentDone && (
+        {viewingDone && (
           <Link
             href={completionHref(course)}
             className="inline-flex min-h-11 shrink-0 items-center gap-1 text-[14px] font-semibold text-accent-ink"

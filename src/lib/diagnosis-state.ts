@@ -20,6 +20,9 @@ export const PARAM_KEYS = { level: "l", domains: "d", goals: "g", preferKorean: 
 /** sessionStorage 키 */
 export const DIAGNOSIS_STORAGE_KEY = "ai-lecture-guide:diagnosis";
 
+/** sessionStorage 키: 방금 진단을 마치고 여는 결과 주소 (지금 과정을 진단이 정한 과정으로 바꾼다, course.ts `adoptCourse`) */
+export const FRESH_RESULT_KEY = "ai-lecture-guide:fresh-result";
+
 /** Next.js 페이지의 `searchParams` 객체 형태 */
 export type SearchParamsRecord = Record<string, string | string[] | undefined>;
 
@@ -111,6 +114,34 @@ export function loadDiagnosisFromSession(): DiagnosisResult | null {
   try {
     if (typeof window === "undefined") return null;
     return decodeDiagnosis(window.sessionStorage.getItem(DIAGNOSIS_STORAGE_KEY));
+  } catch {
+    return null;
+  }
+}
+
+/** 진단을 마쳤다고 표시 (결과 주소). 막혀 있으면 조용히 무시 */
+export function markFreshResult(href: string, storage: Pick<Storage, "setItem"> | null = sessionStore()): void {
+  try {
+    storage?.setItem(FRESH_RESULT_KEY, href);
+  } catch {
+    /* noop */
+  }
+}
+
+/** 이 결과 주소가 방금 마친 진단의 결과인지. 맞으면 표시를 지운다(한 번만 true) */
+export function takeFreshResult(href: string, storage: Pick<Storage, "getItem" | "removeItem"> | null = sessionStore()): boolean {
+  try {
+    if (!storage || storage.getItem(FRESH_RESULT_KEY) !== href) return false;
+    storage.removeItem(FRESH_RESULT_KEY);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function sessionStore(): Storage | null {
+  try {
+    return typeof window === "undefined" ? null : window.sessionStorage;
   } catch {
     return null;
   }

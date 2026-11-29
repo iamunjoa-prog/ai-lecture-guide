@@ -17,6 +17,7 @@ import {
 import { completionOf, HIGHLIGHT_MAX, recordCourseCompletion } from "@/lib/saved";
 import { journeyTarget, PROGRESS_HINTS } from "@/lib/study-style";
 import type { Level, StudyStyle } from "@/types";
+import { switchCurrentCourse } from "./CurrentCourse";
 import { showToast } from "./saved/toast";
 import { nowIso, updateSaved, useSaved } from "./saved/use-saved";
 
@@ -221,10 +222,11 @@ export function LearningJourney({
             {next && nextHref && (
               <Link
                 href={nextHref}
+                onClick={() => switchCurrentCourse(next)}
                 className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-border-strong px-5 text-[15px] font-semibold text-fg"
                 data-testid="journey-next-course"
               >
-                {COURSE_LABELS[next]} 보기
+                다음 과정 시작하기 · {COURSE_LABELS[next]}
                 <IconArrowRight size={16} strokeWidth={2} />
               </Link>
             )}

@@ -177,6 +177,10 @@ describe("용어 한 입", () => {
       for (const o of q.options) if (o.hint) expect(len(o.hint), `${q.id}/${o.id}`).toBeLessThanOrEqual(OPTION_HINT_MAX_CHARS);
     }
   });
+  it("4번째 수준 질문(AI로 도구 만들기)의 용어는 '코딩 에이전트 (AI로 만드는 도구)' → 용어집 coding-agent", () => {
+    const q = LEVEL_QUESTIONS.find((x) => x.id === "lv_build")!;
+    expect(q.hints![0]).toMatchObject({ term: "코딩 에이전트 (AI로 만드는 도구)", glossaryId: "coding-agent" });
+  });
   it("glossaryId는 모두 data/glossary.json에 있다", () => {
     let linked = 0;
     for (const q of DIAGNOSIS_QUESTIONS) {

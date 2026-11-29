@@ -9,7 +9,7 @@ export { skillTerms } from "./skill-links";
 
 /**
  * 결과 화면 '다음 스킬' 탭: 요즘 주목받는 AI 스킬.
- * 입문자에게는 이 탭 자체를 만들지 않는다 (결과 페이지에서 걸러 낸다).
+ * 입문 과정에는 이 탭 자체를 만들지 않는다 (결과 페이지에서 걸러 낸다).
  */
 export function SkillsSection({
   skills,
@@ -39,7 +39,7 @@ export function SkillsSection({
           요즘 주목받는 AI 스킬
         </h2>
         <p className="mt-1.5 text-[15px] leading-relaxed text-fg-muted">
-          {levelLabel}가 다음에 익히면 좋은 스킬 {skills.length}가지예요.
+          {levelLabel} 학습자가 다음에 익히면 좋은 스킬 {skills.length}가지예요.
           {asOf && <span className="whitespace-nowrap"> {formatAsOf(asOf)}</span>}
         </p>
         <div className="mt-5 border-t border-border">

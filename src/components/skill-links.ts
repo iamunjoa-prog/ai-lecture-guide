@@ -50,12 +50,12 @@ export type SkillFilter = "all" | Exclude<Level, "beginner">;
 
 export const SKILL_FILTERS: readonly { value: SkillFilter; label: string }[] = [
   { value: "all", label: "전체" },
-  { value: "user", label: "활용자" },
-  { value: "practitioner", label: "실무자" },
-  { value: "developer", label: "개발자" },
+  { value: "user", label: "활용" },
+  { value: "practitioner", label: "실무" },
+  { value: "developer", label: "심화" },
 ];
 
-/** `?l=` 값 → 필터 (입문자·모르는 값은 전체) */
+/** `?l=` 값 → 필터 (입문 과정·모르는 값은 전체) */
 export function parseSkillFilter(v: string | string[] | undefined): SkillFilter {
   const s = Array.isArray(v) ? v[0] : v;
   return SKILL_FILTERS.some((f) => f.value === s) ? (s as SkillFilter) : "all";

@@ -49,7 +49,7 @@ test.describe("용어 한 입", () => {
       await expect(box.getByRole("listitem")).toHaveCount(1);
       if (titles[i] === LEVEL_TITLES.build) {
         await expect(page.getByRole("radio")).toHaveCount(4);
-        await expect(box).toContainText("코딩 에이전트");
+        await expect(box.locator("strong")).toHaveText("코딩 에이전트 (AI로 만드는 도구)");
         await expect(page.getByText("AI 활용 수준 · 4/4")).toBeVisible();
         // 비전문가 대상: API·배포 같은 말은 선택지에 없다
         await expect(page.getByRole("radiogroup")).not.toContainText(/API|배포/);

@@ -1,5 +1,5 @@
 import type { Page } from "@playwright/test";
-import { expect, SAVED_KEY, test } from "./fixtures";
+import { answerLevelQuestionsLow, chooseGoals, expect, finishStudy, SAVED_KEY, test } from "./fixtures";
 import { axeCheck, cardsOf, expectNoOverflow } from "./helpers-saved";
 
 /** 과정 흐름: 과정 지도(잠금 없음) · 예전 l=developer 링크 · 느슨한 수료 · 수료 카드(공유·이미지) */
@@ -49,15 +49,68 @@ test.describe("과정 지도", () => {
     await expect(nodes.nth(1)).toHaveAccessibleName("활용 과정, 지금 과정");
     await expect(nodes.nth(2)).toHaveAccessibleName("실무 과정, 지금 과정을 마치면 추천해요");
     await expect(page.getByTestId("course-map-hint")).toContainText("실무 과정 · 지금 과정을 마치면 추천해요");
-    // 잠금 없음: 수료하지 않아도 심화 과정이 열린다
+    // 처음 연 결과(지금 과정 없음) → 이 과정이 지금 과정
+    await expect.poll(async () => (await savedState(page)).course?.current).toBe("user");
+    await expect(page.getByTestId("course-preview")).toHaveCount(0);
+    // 잠금 없음: 수료하지 않아도 심화 과정이 열린다 (미리 보기: 지금 과정은 그대로)
     await nodes.nth(3).click();
     await page.waitForURL(/l=developer/);
     expect(Object.fromEntries(new URL(page.url()).searchParams)).toEqual({ l: "developer", d: "marketing", g: "use_tools", ko: "1", s: "all" });
     await expect(page.getByRole("heading", { level: 1 })).toContainText("심화 과정 맞춤 로드맵");
-    await expect(page.getByTestId("course-node").nth(3)).toHaveAttribute("aria-current", "page");
-    // 지금 과정을 내 학습함에 기억한다
-    await expect.poll(async () => (await savedState(page)).course?.current).toBe("developer");
+    const after = page.getByTestId("course-node");
+    await expect(after.nth(3)).toHaveAttribute("aria-current", "page");
+    await expect(after.nth(3)).toHaveAccessibleName("심화 과정, 보는 중");
+    await expect(after.nth(1)).toHaveAccessibleName("활용 과정, 지금 과정");
+    await expect(page.getByTestId("course-node-tag")).toHaveText(["", "지금", "추천", "보는 중"].map((t) => (t ? t : /^\s*$/)));
+    const note = page.getByTestId("course-preview");
+    await expect(note).toContainText("지금 과정은 활용 과정이에요");
+    await expect(page.getByTestId("course-preview-back")).toHaveAttribute("href", /^\/result\?l=user&/);
+    await page.waitForTimeout(300);
+    expect((await savedState(page)).course?.current).toBe("user");
+    // 미리 보는 과정도 완료 표시는 그 과정 진행으로 남는다
+    await page.getByTestId("roadmap-step").first().getByRole("button", { name: /다 봤어요/ }).first().click();
+    await expect.poll(async () => (await savedState(page)).lectures?.filter((l: { status: string }) => l.status === "done").length).toBe(1);
+    expect((await savedState(page)).course?.current).toBe("user");
+    // 지금 과정으로 돌아가기
+    await page.getByTestId("course-preview-back").click();
+    await page.waitForURL(/l=user/);
+    await expect(page.getByTestId("course-preview")).toHaveCount(0);
+    await expect(page.getByTestId("course-node").nth(1)).toHaveAttribute("aria-current", "page");
     expect(consoleErrors).toEqual([]);
+  });
+
+  test("미리 보는 과정에서 '이 과정으로 바꾸기'를 눌러야 지금 과정이 바뀐다", async ({ page }) => {
+    await page.goto(`/result?l=beginner&${Q}`);
+    await expect.poll(async () => (await savedState(page)).course?.current).toBe("beginner");
+    await page.getByTestId("course-node").nth(2).click();
+    await page.waitForURL(/l=practitioner/);
+    await expect(page.getByTestId("course-preview")).toContainText("지금 과정은 입문 과정이에요");
+    await page.getByTestId("course-preview-switch").click();
+    await expect.poll(async () => (await savedState(page)).course?.current).toBe("practitioner");
+    await expect(page.getByTestId("course-preview")).toHaveCount(0);
+    await expect(page.getByTestId("course-node").nth(2)).toHaveAccessibleName(/^실무 과정, 지금 과정/);
+    // 내 학습함도 새 지금 과정
+    await page.goto("/saved");
+    await expect(page.getByTestId("saved-courses")).toContainText("지금 과정 · 실무 과정");
+  });
+
+  test("방금 마친 진단의 결과는 저장된 지금 과정과 달라도 진단이 정한 과정을 지금 과정으로", async ({ page }) => {
+    await page.goto(`/result?l=practitioner&${Q}`);
+    await expect.poll(async () => (await savedState(page)).course?.current).toBe("practitioner");
+    await answerLevelQuestionsLow(page);
+    await page.getByRole("checkbox", { name: /마케팅/ }).click();
+    await page.getByRole("button", { name: "다음", exact: true }).click();
+    await chooseGoals(page, [/^업무 도구로/]);
+    await finishStudy(page);
+    await expect(page.getByRole("heading", { level: 1 })).toContainText("입문 과정 맞춤 로드맵");
+    await expect.poll(async () => (await savedState(page)).course?.current).toBe("beginner");
+    await expect(page.getByTestId("course-preview")).toHaveCount(0);
+    // 같은 주소를 다시 열어도(새로 고침) 그대로, 과정 지도로 옮겨 가면 미리 보기
+    await page.reload();
+    await page.getByTestId("course-node").nth(1).click();
+    await page.waitForURL(/l=user/);
+    await expect(page.getByTestId("course-preview")).toContainText("지금 과정은 입문 과정이에요");
+    expect((await savedState(page)).course?.current).toBe("beginner");
   });
 
   test("예전 l=developer 링크는 심화 과정 로드맵(심화 실습 카드)으로 열린다", async ({ page }) => {
@@ -98,8 +151,14 @@ test.describe("느슨한 수료 규칙 → 수료 카드", () => {
     await expect(page.locator('[data-course="beginner"][data-done]')).toHaveCount(1);
     await expect(page.getByTestId("course-map-hint")).toContainText("활용 과정 · 다음으로 추천해요");
     await expect(page.getByTestId("course-map-badge")).toHaveAttribute("href", "/complete?c=beginner");
-    // 다음 과정 보기
-    await expect(done.getByTestId("journey-next-course")).toHaveAttribute("href", /^\/result\?l=user&d=marketing/);
+    // 다음 과정 시작하기 → 지금 과정이 활용 과정으로
+    const nextBtn = done.getByTestId("journey-next-course");
+    await expect(nextBtn).toHaveText(/다음 과정 시작하기 · 활용 과정/);
+    await expect(nextBtn).toHaveAttribute("href", /^\/result\?l=user&d=marketing/);
+    await nextBtn.click();
+    await page.waitForURL(/l=user/);
+    await expect.poll(async () => (await savedState(page)).course?.current).toBe("user");
+    await expect(page.getByTestId("course-preview")).toHaveCount(0);
   });
 
   test("수료 카드: 배지 · 앱 이름 · 날짜 · 요약 · 해 본 것, [다음 과정 시작하기] [공유하기] [이미지로 저장], 내 학습함에서 다시 보기", async ({ page, consoleErrors }) => {
@@ -130,6 +189,8 @@ test.describe("느슨한 수료 규칙 → 수료 카드", () => {
     await page.getByTestId("completion-next").click();
     await page.waitForURL(/\/result\?l=user/);
     await expect(page.getByRole("heading", { level: 1 })).toContainText("활용 과정 맞춤 로드맵");
+    await expect.poll(async () => (await savedState(page)).course?.current).toBe("user");
+    await expect(page.getByTestId("course-preview")).toHaveCount(0);
     expect(consoleErrors).toEqual([]);
   });
 
