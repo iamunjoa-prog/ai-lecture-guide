@@ -27,6 +27,7 @@ import {
 import { placeholdersOf } from "@/lib/practice";
 import { glossaryHrefWithReturn } from "@/lib/return-path";
 import type { LifeCategory, PracticeApp, PracticeCard, PracticeCondition } from "@/types";
+import { AppLink } from "./AppLink";
 import { ChipRadioGroup } from "./ChipRadioGroup";
 import { CopyButton, PromptText } from "./saved/CopyPrompt";
 import { PracticeDoneToggle } from "./saved/SaveToggle";
@@ -387,9 +388,9 @@ export function PracticeCardBody({ card, courseLabel, defaultCategory = "work", 
             <ul>
               {lectures.map((l) => (
                 <li key={l.id}>
-                  <a
+                  <AppLink
                     href={l.href}
-                    {...(l.external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
+                    external={l.external}
                     className="flex min-h-11 items-center gap-2 text-[14px] leading-snug text-fg"
                     data-testid="practice-lecture-link"
                   >
@@ -402,7 +403,7 @@ export function PracticeCardBody({ card, courseLabel, defaultCategory = "work", 
                     ) : (
                       <IconArrowRight size={15} strokeWidth={2} className="shrink-0 text-fg-muted" />
                     )}
-                  </a>
+                  </AppLink>
                 </li>
               ))}
             </ul>

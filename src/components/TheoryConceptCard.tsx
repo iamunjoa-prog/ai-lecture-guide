@@ -1,5 +1,6 @@
 import type { TheoryConcept } from "@/types";
 import { cn, IconArrowRight, IconArrowUpRight, IconChevronDown } from "@/components/ui";
+import { AppLink } from "./AppLink";
 import { SaveToggle, TheoryReadToggle } from "./saved/SaveToggle";
 
 export interface TheoryLectureLink {
@@ -100,11 +101,7 @@ export function TheoryConceptCard({
               <ul className="mt-2 border-t border-border" data-testid="theory-lectures">
                 {lectures.map((l) => (
                   <li key={l.videoId} className="border-b border-border">
-                    <a
-                      href={l.href}
-                      {...(l.external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-                      className="flex min-h-11 items-start gap-3 py-3 text-left"
-                    >
+                    <AppLink href={l.href} external={l.external} className="flex min-h-11 items-start gap-3 py-3 text-left">
                       <span className="min-w-0 flex-1">
                         <span className="block text-[15px] leading-snug font-medium text-fg underline-offset-4 hover:underline">
                           {l.title}
@@ -121,7 +118,7 @@ export function TheoryConceptCard({
                         )}
                       </span>
                       {l.external && <span className="sr-only">(새 탭에서 열림)</span>}
-                    </a>
+                    </AppLink>
                   </li>
                 ))}
               </ul>

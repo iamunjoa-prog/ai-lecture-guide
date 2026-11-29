@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect } from "react";
+import { cn } from "@/components/ui";
 import { adoptCourse, COURSE_LABELS, currentCourseLine } from "@/lib/course";
 import { takeFreshResult } from "@/lib/diagnosis-state";
 import { setCurrentCourse } from "@/lib/saved";
@@ -41,15 +42,31 @@ export function switchCurrentCourse(course: Level): boolean {
  * 미리 보는 중 안내 (결과 히어로, 어두운 무대 위).
  * "지금 과정은 {지금 과정}이에요 · [지금 과정으로 돌아가기] [이 과정으로 바꾸기]". 지금 과정을 보고 있으면 아무것도 그리지 않는다.
  */
-export function CoursePreviewNote({ course, hrefs }: { course: Level; hrefs: Record<Level, string> }) {
+export function CoursePreviewNote({
+  course,
+  hrefs,
+  tone = "stage",
+}: {
+  course: Level;
+  hrefs: Record<Level, string>;
+  /** stage: 어두운 무대 위 (진단 결과) · light: 흰 본문 위 (학습 단계 쪽) */
+  tone?: "stage" | "light";
+}) {
   const { current, previewing } = useCurrentCourse(course);
   if (!previewing) return null;
+  const light = tone === "light";
   return (
-    <div className="mt-2 flex flex-wrap items-center gap-x-3 text-[14px] leading-snug text-stage-muted" data-testid="course-preview">
+    <div
+      className={cn("mt-2 flex flex-wrap items-center gap-x-3 text-[14px] leading-snug", light ? "text-fg-muted" : "text-stage-muted")}
+      data-testid="course-preview"
+    >
       <span>{currentCourseLine(current)} ·</span>
       <Link
         href={hrefs[current]}
-        className="inline-flex min-h-11 items-center font-semibold text-stage-fg underline decoration-stage-muted underline-offset-4"
+        className={cn(
+          "inline-flex min-h-11 items-center font-semibold underline underline-offset-4",
+          light ? "text-fg decoration-border-strong" : "text-stage-fg decoration-stage-muted",
+        )}
         data-testid="course-preview-back"
       >
         지금 과정으로 돌아가기
@@ -62,7 +79,12 @@ export function CoursePreviewNote({ course, hrefs }: { course: Level; hrefs: Rec
         className="group inline-flex min-h-11 items-center"
         data-testid="course-preview-switch"
       >
-        <span className="rounded-full border border-stage-border px-3 py-1.5 text-[13px] font-semibold text-stage-fg transition-colors duration-200 group-hover:border-stage-muted">
+        <span
+          className={cn(
+            "rounded-full border px-3 py-1.5 text-[13px] font-semibold transition-colors duration-200",
+            light ? "border-border-strong text-fg group-hover:border-fg-subtle" : "border-stage-border text-stage-fg group-hover:border-stage-muted",
+          )}
+        >
           이 과정으로 바꾸기
         </span>
       </button>

@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useId, useState } from "react";
+import { useId, useState } from "react";
 import { cn, IconArrowRight, IconCheck } from "@/components/ui";
 import { completionHref, COURSE_LABELS, nextCourse } from "@/lib/course";
 import {
@@ -14,12 +14,10 @@ import {
   stepRuleLine,
   type JourneyStepInput,
 } from "@/lib/journey";
-import { completionOf, HIGHLIGHT_MAX, recordCourseCompletion } from "@/lib/saved";
 import { journeyTarget, PROGRESS_HINTS } from "@/lib/study-style";
 import type { Level, StudyStyle } from "@/types";
 import { switchCurrentCourse } from "./CurrentCourse";
-import { showToast } from "./saved/toast";
-import { nowIso, updateSaved, useSaved } from "./saved/use-saved";
+import { useSaved } from "./saved/use-saved";
 
 /**
  * 내 학습 여정: 지금 과정의 [1단계] → [2단계] → [3단계]
@@ -31,19 +29,16 @@ export function LearningJourney({
   course,
   steps,
   studyStyle = "all",
-  resultHref,
+  practiceHref,
   nextHref,
-  titles,
 }: {
   course: Level;
   steps: JourneyStepInput[];
   studyStyle?: StudyStyle;
-  /** 지금 과정 결과 주소 (수료 기록에 남긴다) */
-  resultHref: string;
+  /** 실습 쪽 주소 (실습 위주 공부 방법의 '이 단계 실습 보기'가 간다. 앵커는 여기서 붙인다) */
+  practiceHref: string;
   /** 다음 과정 결과 주소 (심화면 없음) */
   nextHref?: string;
-  /** 수료 카드 '배운 것'에 쓰는 이름: 실습 카드 id · 강의 id → 제목 */
-  titles: Record<string, string>;
 }) {
   const uid = useId();
   const { state, ready, available } = useSaved();
@@ -54,33 +49,7 @@ export function LearningJourney({
   const selected = picked ?? Math.min(journey.activeIndex, journey.steps.length - 1);
   const step = journey.steps[selected];
   const detailId = `${uid}-detail`;
-  const recorded = loaded ? completionOf(state, course) : undefined;
   const next = nextCourse(course);
-
-  // 과정을 처음 마친 순간: 수료 기록 (그때의 요약을 남겨 두면 나중에 다시 볼 수 있다)
-  useEffect(() => {
-    if (!loaded || !journey.allDone || recorded) return;
-    const done = new Set(state.practiceDone.map((p) => p.id));
-    const doneLectures = new Set(state.lectures.filter((l) => l.status === "done").map((l) => l.id));
-    const practiceTitles = steps.flatMap((s) => s.practiceIds).filter((id) => done.has(id)).map((id) => titles[id]);
-    const lectureTitles = steps.flatMap((s) => s.lectureIds).filter((id) => doneLectures.has(id)).map((id) => titles[id]);
-    const highlights = [...new Set([...practiceTitles, ...lectureTitles].filter(Boolean))].slice(0, HIGHLIGHT_MAX);
-    const ok = updateSaved((s) =>
-      recordCourseCompletion(
-        s,
-        {
-          course,
-          href: resultHref,
-          lectures: journey.lecturesDone,
-          practices: journey.practicesDone,
-          concepts: journey.conceptsRead,
-          highlights,
-        },
-        nowIso(),
-      ),
-    );
-    if (ok) showToast(`${COURSE_LABELS[course]}을 마쳤어요`, "ok");
-  }, [loaded, journey.allDone, recorded, course, resultHref, steps, titles, state, journey.lecturesDone, journey.practicesDone, journey.conceptsRead]);
 
   return (
     <section aria-labelledby={`${uid}-title`} className="pt-6 pb-2" data-testid="journey" data-ready={ready ? "" : undefined}>
@@ -190,14 +159,25 @@ export function LearningJourney({
               </p>
             )}
             {picked !== null || step.number > 1 || toPractice ? (
-              <a
-                href={`#${toPractice && step.practices > 0 ? practiceStepAnchorId(step.number) : stepAnchorId(step.number)}`}
-                className="mt-1 inline-flex min-h-11 items-center gap-1 text-[14px] font-semibold text-accent-ink"
-                data-testid="journey-goto"
-              >
-                {toPractice && step.practices > 0 ? "이 단계 실습 보기" : "이 단계 강의 보기"}
-                <IconArrowRight size={15} strokeWidth={2} />
-              </a>
+              toPractice && step.practices > 0 ? (
+                <Link
+                  href={`${practiceHref}#${practiceStepAnchorId(step.number)}`}
+                  className="mt-1 inline-flex min-h-11 items-center gap-1 text-[14px] font-semibold text-accent-ink"
+                  data-testid="journey-goto"
+                >
+                  이 단계 실습 보기
+                  <IconArrowRight size={15} strokeWidth={2} />
+                </Link>
+              ) : (
+                <a
+                  href={`#${stepAnchorId(step.number)}`}
+                  className="mt-1 inline-flex min-h-11 items-center gap-1 text-[14px] font-semibold text-accent-ink"
+                  data-testid="journey-goto"
+                >
+                  이 단계 강의 보기
+                  <IconArrowRight size={15} strokeWidth={2} />
+                </a>
+              )
             ) : (
               <div className="h-3" />
             )}

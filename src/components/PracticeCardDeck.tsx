@@ -1,6 +1,5 @@
 "use client";
 
-import type { ReactNode } from "react";
 import { countDoneToday } from "@/lib/card-deck";
 import { practiceStepAnchorId } from "@/lib/journey";
 import { practiceCardAnchorId } from "@/lib/practice-cards-ui";
@@ -26,7 +25,7 @@ interface Item extends DeckItem {
 }
 
 /**
- * 결과 화면 실습 탭: 지금 과정의 실습 2.0 카드를 한 장씩(기본) ↔ 전체 목록.
+ * ③ 실습: 지금 과정의 실습 2.0 카드를 한 장씩(기본) ↔ 전체 목록.
  * 순서 = 카드 순서(1→1단계, 2→2단계, 3·4→3단계). 완료는 내 학습함 `practiceDone`.
  */
 export function PracticeCardDeck({
@@ -36,7 +35,6 @@ export function PracticeCardDeck({
   defaultCategory,
   hubHref,
   links,
-  journey,
 }: {
   storageKey: string;
   entries: PracticeDeckEntry[];
@@ -44,8 +42,6 @@ export function PracticeCardDeck({
   defaultCategory: LifeCategory;
   hubHref: string;
   links: DeckLink[];
-  /** 과정 지도 · 내 학습 여정 (실습이 첫 탭일 때) */
-  journey?: ReactNode;
 }) {
   const { state, ready, available } = useSaved();
   const loaded = ready && available;
@@ -69,7 +65,6 @@ export function PracticeCardDeck({
 
   const list = (
     <>
-      {journey}
       <h2 className="mt-8 text-[19px] font-bold tracking-[-0.02em] text-fg">{courseLabel} 실습</h2>
       <p className="mt-3 text-[14px] leading-relaxed text-fg-muted">
         단계마다 실습 1개를 마치면 그 단계의 실습 조건이 채워져요. 나머지는 더 하기(선택)예요.
@@ -180,7 +175,6 @@ export function PracticeCardDeck({
       renderEnd={renderEnd}
       endLinks={<EndLinkItems links={[...links, { href: hubHref, label: "실습으로 배우기" }]} />}
       list={list}
-      after={journey}
     />
   );
 }

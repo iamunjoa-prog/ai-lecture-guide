@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useId, useState } from "react";
 import { cn, IconArrowRight, IconArrowUpRight, IconCheck, IconChevronDown } from "@/components/ui";
 import type { TrendingSkill } from "@/lib/skills";
+import { AppLink } from "./AppLink";
 import { CopyButton, PromptBox } from "./saved/CopyPrompt";
 import { SaveToggle } from "./saved/SaveToggle";
 import { formatAsOf, type SkillLectureLink } from "./skill-links";
@@ -100,11 +101,7 @@ export function SkillCard({ skill, lectures, terms, anchor = false, defaultOpen 
             <ul className="mt-1.5 border-t border-border" data-testid="skill-lectures">
               {lectures.map((l) => (
                 <li key={l.videoId} className="border-b border-border">
-                  <a
-                    href={l.href}
-                    {...(l.external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-                    className="flex min-h-11 items-start gap-3 py-2.5"
-                  >
+                  <AppLink href={l.href} external={l.external} className="flex min-h-11 items-start gap-3 py-2.5">
                     <span className="min-w-0 flex-1">
                       <span className="block text-[15px] leading-snug font-medium text-fg underline-offset-4 hover:underline">
                         {l.title}
@@ -117,7 +114,7 @@ export function SkillCard({ skill, lectures, terms, anchor = false, defaultOpen 
                       {l.external ? <IconArrowUpRight size={16} strokeWidth={2} /> : <IconArrowRight size={16} strokeWidth={2} />}
                     </span>
                     {l.external && <span className="sr-only">(새 탭에서 열림)</span>}
-                  </a>
+                  </AppLink>
                 </li>
               ))}
             </ul>

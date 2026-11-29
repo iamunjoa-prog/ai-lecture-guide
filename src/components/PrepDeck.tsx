@@ -11,15 +11,15 @@ import { applySaved, SaveToggle } from "./saved/SaveToggle";
 import { nowIso, useSaved } from "./saved/use-saved";
 import { LEVEL_TAGS } from "./TermAccordion";
 
-/** 결과 화면 개념 카드 앵커 (용어집 3분 이론 탭과 같은 규칙) */
+/** 개념 카드 앵커 (용어집 3분 이론 탭과 같은 규칙) */
 const conceptAnchor = (id: string) => `theory-${id}`;
-/** 결과 화면 용어 카드 앵커 */
+/** 용어 카드 앵커 */
 export const termCardAnchor = (id: string) => `term-${id}`;
 
 type PrepCard = DeckItem & ({ kind: "concept"; concept: TheoryConcept } | { kind: "term"; term: GlossaryTerm });
 
 /**
- * 결과 화면 준비/개념 탭: 카드 덱(기본) ↔ 전체 목록(시작 전 용어 · 3분 이론).
+ * ① 기본 용어 익히기: 카드 덱(기본) ↔ 전체 목록(시작 전 용어 · 3분 이론).
  * 순서(lib/card-deck.ts `prepDeckOrder`): 개념이 주인공이면 개념 → 용어, 아니면 용어(몸풀기) → 개념.
  * 개념 카드: 제목·요약·첫 문단 → '더 보기'로 나머지 문단·쉽게 말하면·바로 해보기 → 출처(작게). [읽었어요 → 다음]
  * 용어 카드: 앞면 용어·영어 → '뜻 보기'로 한 줄 뜻·설명·예시.
@@ -35,8 +35,6 @@ export function PrepDeck({
   theoryHref,
   links,
   list,
-  journey,
-  before,
 }: {
   storageKey: string;
   style: StudyStyle;
@@ -49,9 +47,6 @@ export function PrepDeck({
   theoryHref: string;
   links: DeckLink[];
   list: ReactNode;
-  journey?: ReactNode;
-  /** 덱 위 (과정 지도: 개념이 첫 탭일 때) */
-  before?: ReactNode;
 }) {
   const { state, ready, available } = useSaved();
   const loaded = ready && available;
@@ -99,7 +94,6 @@ export function PrepDeck({
 
   const frame = (children: ReactNode) => (
     <Slide tone="light" innerClassName="pb-10">
-      {before}
       {children}
     </Slide>
   );
@@ -139,8 +133,6 @@ export function PrepDeck({
       }
       list={list}
       frame={frame}
-      after={journey}
-      listBefore={journey}
     />
   );
 }

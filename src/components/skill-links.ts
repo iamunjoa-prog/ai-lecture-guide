@@ -6,7 +6,7 @@ export interface SkillLectureLink {
   videoId: string;
   title: string;
   instructorName: string;
-  /** 로드맵 카드 앵커 또는 유튜브 URL */
+  /** 로드맵 강의 카드 주소(/learn/lectures?…#lecture-…) 또는 유튜브 URL */
   href: string;
   external: boolean;
 }
@@ -28,6 +28,8 @@ export function skillLectureLinks(
   videosById: ReadonlyMap<string, Video>,
   instructors: readonly Instructor[],
   roadmapIds: ReadonlySet<string> = new Set(),
+  /** 로드맵 강의 쪽 주소(/learn/lectures?…). 같은 쪽이면 비운다 */
+  lecturesHref = "",
 ): SkillLectureLink[] {
   return lecturesForSkill(skill, videosById).map((v) => {
     const inRoadmap = roadmapIds.has(v.id);
@@ -35,7 +37,7 @@ export function skillLectureLinks(
       videoId: v.id,
       title: v.title,
       instructorName: instructors.find((i) => i.id === v.instructorId)?.name ?? "",
-      href: inRoadmap ? `#${lectureAnchorId(v.id)}` : v.url,
+      href: inRoadmap ? `${lecturesHref}#${lectureAnchorId(v.id)}` : v.url,
       external: !inRoadmap,
     };
   });
