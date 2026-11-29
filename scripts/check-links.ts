@@ -348,7 +348,21 @@ for (const s of skills) {
     for (const f of ["title", "outcome", "success"] as const) if (!isNonEmptyString(c[f])) bad(where, `${f} 누락`);
     if (typeof c.minutes !== "number" || c.minutes <= 0) bad(where, "minutes가 양수가 아님");
     const steps = c.steps;
-    if (!Array.isArray(steps) || steps.length < 3 || steps.length > 5 || !steps.every(isNonEmptyString)) bad(where, "steps는 비어 있지 않은 문자열 3~5개여야 함");
+    if (!Array.isArray(steps) || steps.length < 3 || steps.length > 6 || !steps.every(isNonEmptyString)) bad(where, "steps는 비어 있지 않은 문자열 3~6개여야 함");
+    // 실습 페이지 개선(2026-11-29) 선택 필드: 있으면 형식만 점검
+    for (const f of ["summary", "result", "learn"] as const) if (c[f] !== undefined && !isNonEmptyString(c[f])) bad(where, `${f}가 비었음`);
+    for (const f of ["prerequisites", "otherUses"] as const) {
+      const v = c[f];
+      if (v !== undefined && (!Array.isArray(v) || v.length === 0 || !v.every(isNonEmptyString))) bad(where, `${f}는 비어 있지 않은 문자열 목록이어야 함`);
+    }
+    if (c.troubleshooting !== undefined) {
+      const ts = c.troubleshooting as { problem?: unknown; fix?: unknown }[];
+      if (!Array.isArray(ts) || !ts.every((t) => isNonEmptyString(t?.problem) && isNonEmptyString(t?.fix))) bad(where, "troubleshooting은 problem·fix 목록이어야 함");
+    }
+    if (c.termIds !== undefined) {
+      if (!Array.isArray(c.termIds)) bad(where, "termIds가 목록이 아님");
+      else for (const t of c.termIds as unknown[]) if (!termIds.has(String(t))) bad(where, `termIds에 없는 용어: ${String(t)}`);
+    }
     if (!Array.isArray(c.cautions) || c.cautions.length === 0 || !c.cautions.every(isNonEmptyString)) bad(where, "cautions가 비었음");
     checkEnumList(where, "apps", c.apps, APPS);
     const apps = Array.isArray(c.apps) ? (c.apps as string[]) : [];
@@ -359,6 +373,8 @@ for (const s of skills) {
       if (!g || !isNonEmptyString(g.path) || typeof g.available !== "boolean") bad(where, `appGuides.${a}: path·available 누락`);
       else if (g.available === false && !isNonEmptyString(g.alternative)) bad(where, `appGuides.${a}: 못 쓰는 앱인데 alternative 없음`);
       if (typeof help[a] !== "string" || !String(help[a]).startsWith("https://")) bad(where, `help.${a}: https URL 아님`);
+      const conds = (g as { conditions?: unknown } | undefined)?.conditions;
+      if (conds !== undefined) checkEnumList(where, `appGuides.${a}.conditions`, conds, ["free", "paid", "partly_paid", "pc", "setup", "api_cost"]);
     }
     for (const k of Object.keys(guides)) if (!apps.includes(k)) bad(where, `appGuides에 apps에 없는 앱: ${k}`);
     const examples = (c.examples ?? {}) as Record<string, { send?: unknown }>;
