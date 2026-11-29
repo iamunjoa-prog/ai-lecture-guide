@@ -47,10 +47,15 @@ export function SkillsSection({
         >
           요즘 주목받는 AI 스킬
         </h2>
-        <p className={showHeading ? "mt-1.5 text-[15px] leading-relaxed text-fg-muted" : "text-[14px] leading-relaxed text-fg-muted"}>
-          {levelLabel} 학습자가 다음에 익히면 좋은 스킬 {skills.length}가지예요.
-          {asOf && <span className="whitespace-nowrap"> {formatAsOf(asOf)}</span>}
-        </p>
+        {showHeading ? (
+          <p className="mt-1.5 text-[15px] leading-relaxed text-fg-muted">
+            {levelLabel} 학습자가 다음에 익히면 좋은 스킬 {skills.length}가지예요.
+            {asOf && <span className="whitespace-nowrap"> {formatAsOf(asOf)}</span>}
+          </p>
+        ) : (
+          // 단계 쪽에는 이미 머리말("익숙해졌다면, 한 단계 더 나아가 봐요.")이 있으니 기준 시점만 남긴다
+          asOf && <p className="text-[14px] leading-relaxed text-fg-muted">{formatAsOf(asOf)}</p>
+        )}
         <div className="mt-5 border-t border-border">
           {skills.map((s) => (
             <SkillCard
