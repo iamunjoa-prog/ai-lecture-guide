@@ -207,11 +207,12 @@ describe("practice-cards helpers", () => {
 
 import { PLAN_BASIS } from "../practice-cards";
 describe("안내 기준", () => {
-  it("유료 요금제 기준 문구가 있다", () => {
-    expect(PLAN_BASIS.label).toBe("유료 요금제 기준");
-    expect(PLAN_BASIS.detail).toContain("ChatGPT Plus");
-    expect(PLAN_BASIS.detail).toContain("Claude Pro");
-    expect(PLAN_BASIS.detail).toContain("Google AI Pro");
+  it("요금제 안내는 요청서 §2 문구이고, '유료 요금제 기준'으로 단정하지 않는다", () => {
+    expect(PLAN_BASIS.detail).toBe(
+      "무료 AI 서비스로도 시작할 수 있어요. 일부 실습은 유료 요금제나 추가 설정이 필요하며, 필요한 조건은 실습별로 안내해 드려요.",
+    );
+    expect(PLAN_BASIS.advanced).toContain("API 이용료는 별개");
+    expect(PLAN_BASIS.label).not.toContain("유료 요금제 기준");
   });
 });
 
