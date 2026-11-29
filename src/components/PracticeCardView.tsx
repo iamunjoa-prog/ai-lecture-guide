@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useId, useState, type ReactNode } from "react";
+import { useRouter } from "next/navigation";
+import { useId, useState, type MouseEvent, type ReactNode } from "react";
 import { cn, IconArrowRight, IconArrowUpRight, IconCheck, IconChevronDown, IconInfo } from "@/components/ui";
 import {
   ADVANCED_COST_NOTE,
@@ -24,6 +25,7 @@ import {
   summaryOf,
 } from "@/lib/practice-cards-ui";
 import { placeholdersOf } from "@/lib/practice";
+import { glossaryHrefWithReturn } from "@/lib/return-path";
 import type { LifeCategory, PracticeApp, PracticeCard, PracticeCondition } from "@/types";
 import { ChipRadioGroup } from "./ChipRadioGroup";
 import { CopyButton, PromptText } from "./saved/CopyPrompt";
@@ -116,31 +118,56 @@ function CardIntro({ card, category }: { card: PracticeCard; category: LifeCateg
   );
 }
 
-/** 용어 알아보기 링크 (같은 탭. 돌아올 때 이 카드 위치로 오도록 현재 주소에 #pcard-<id>를 남긴다) */
-function TermLinks({ cardId, terms }: { cardId: string; terms: PracticeCardTerm[] }) {
-  if (terms.length === 0) return null;
-  const remember = () => {
+/**
+ * 용어집 링크 클릭 처리: 돌아올 곳(현재 주소 + 앵커)을 `from`에 담아 이동한다.
+ * 주소는 클릭 시점에 읽는다 (필터가 바뀌어도 맞도록). 새 탭·보조 클릭이면 href만 바꿔 둔다.
+ */
+function useGlossaryLink(termId: string, anchor: string | null) {
+  const router = useRouter();
+  return (e: MouseEvent<HTMLAnchorElement>) => {
+    let href = glossaryTermHref(termId);
     try {
-      const hash = `#${practiceCardAnchorId(cardId)}`;
-      if (window.location.hash !== hash) window.history.replaceState(window.history.state, "", `${window.location.pathname}${window.location.search}${hash}`);
+      const { pathname, search } = window.location;
+      const here = `${pathname}${search}${anchor ?? ""}`;
+      href = glossaryHrefWithReturn(termId, here);
+      // 뒤로 가기로도 이 카드 위치로 오도록 현재 주소에 앵커를 남긴다
+      if (anchor && window.location.hash !== anchor) window.history.replaceState(window.history.state, "", `${pathname}${search}${anchor}`);
     } catch {
       /* 주소를 못 바꿔도 링크는 그대로 간다 */
     }
+    if (e.defaultPrevented) return;
+    if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) {
+      e.currentTarget.setAttribute("href", href);
+      return;
+    }
+    e.preventDefault();
+    router.push(href);
   };
+}
+
+function TermLink({ cardId, term }: { cardId: string; term: PracticeCardTerm }) {
+  const onClick = useGlossaryLink(term.id, `#${practiceCardAnchorId(cardId)}`);
+  return (
+    <Link
+      href={glossaryTermHref(term.id)}
+      onClick={onClick}
+      className="inline-flex min-h-8 items-center rounded-full border border-border-strong px-2.5 text-[13px] font-medium text-fg underline-offset-4 hover:underline"
+      data-testid="practice-term-link"
+      data-term={term.id}
+    >
+      {term.term}
+    </Link>
+  );
+}
+
+/** 용어 알아보기 링크 (같은 탭) */
+function TermLinks({ cardId, terms }: { cardId: string; terms: PracticeCardTerm[] }) {
+  if (terms.length === 0) return null;
   return (
     <div className="mt-4 flex flex-wrap items-center gap-x-2 gap-y-1" data-testid="practice-terms">
       <span className="text-[13px] font-semibold text-fg-muted">용어 알아보기</span>
       {terms.map((t) => (
-        <Link
-          key={t.id}
-          href={glossaryTermHref(t.id)}
-          onClick={remember}
-          className="inline-flex min-h-8 items-center rounded-full border border-border-strong px-2.5 text-[13px] font-medium text-fg underline-offset-4 hover:underline"
-          data-testid="practice-term-link"
-          data-term={t.id}
-        >
-          {t.term}
-        </Link>
+        <TermLink key={t.id} cardId={cardId} term={t} />
       ))}
     </div>
   );
@@ -469,6 +496,15 @@ export function PlanNotice({ className }: { className?: string }) {
   );
 }
 
+function ConceptTermLink({ id, title }: { id: string; title: string }) {
+  const onClick = useGlossaryLink(id, null);
+  return (
+    <Link href={glossaryTermHref(id)} onClick={onClick} className="underline decoration-border-strong underline-offset-4" data-testid="concept-term-link">
+      {title}
+    </Link>
+  );
+}
+
 /**
  * 활용 과정 맨 위: 메모리 · 프로젝트 · 스킬 비교 (3개 짧은 카드, 모바일은 세로로 쌓는다).
  * 제목은 용어집 용어로 연결(링크할 용어 id가 있을 때만).
@@ -486,9 +522,7 @@ export function ConceptCompare({ termIds, className }: { termIds: Partial<Record
             <li key={c.key} className="rounded-lg border border-border bg-surface px-3.5 py-3" data-testid="concept-card" data-concept={c.key}>
               <p className="text-[15px] font-semibold text-fg">
                 {id ? (
-                  <Link href={glossaryTermHref(id)} className="underline decoration-border-strong underline-offset-4" data-testid="concept-term-link">
-                    {c.title}
-                  </Link>
+                  <ConceptTermLink id={id} title={c.title} />
                 ) : (
                   c.title
                 )}

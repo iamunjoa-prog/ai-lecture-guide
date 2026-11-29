@@ -69,7 +69,13 @@ export function GlossaryTabs({
     if (focus) tabRefs.current[t]?.focus();
     if (t === active && !window.location.hash) return;
     setQueryTab(t);
-    window.history.pushState(null, "", t === "theory" ? "/glossary?tab=theory" : "/glossary");
+    // 실습에서 넘어왔다면(?from=) 탭을 바꿔도 돌아가기 주소를 지킨다
+    const from = new URLSearchParams(window.location.search).get("from");
+    const qs = new URLSearchParams();
+    if (t === "theory") qs.set("tab", "theory");
+    if (from) qs.set("from", from);
+    const q = qs.toString();
+    window.history.pushState(null, "", `/glossary${q ? `?${q}` : ""}`);
     window.dispatchEvent(new Event(HASH_EVENT));
   };
 
