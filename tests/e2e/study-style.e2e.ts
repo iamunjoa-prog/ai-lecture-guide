@@ -18,7 +18,7 @@ const BASE = "l=user&d=marketing&g=use_tools&ko=1";
 const BEGINNER = "l=beginner&d=education&g=understand&ko=1";
 
 const learn = (step: string, q: string, hash = "") => `/learn/${step}?${q}${hash}`;
-const nodeNames = (page: Page) => page.getByRole("navigation", { name: "학습 쪽 이동" }).getByRole("link").evaluateAll((els) => els.map((e) => e.getAttribute("aria-label")));
+const nodeNames = (page: Page) => page.getByRole("navigation", { name: "학습 쪽 이동" }).getByRole("link").evaluateAll((els) => els.map((e) => e.getAttribute("aria-label")?.replace(", 다음 단계", "")));
 const footer = (page: Page) => page.getByRole("navigation", { name: "단계 이동" });
 const stepReady = (page: Page) => expect(page.locator('[data-testid="step-ready"][data-ready][data-saved]')).toHaveCount(1);
 const journeyReady = (page: Page) => expect(page.locator('[data-testid="journey"][data-ready]')).toHaveCount(1);

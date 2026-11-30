@@ -17,7 +17,7 @@ const BY_LEVEL = {
 
 const indicator = (page: Page) => page.getByRole("navigation", { name: "학습 쪽 이동" });
 const footer = (page: Page) => page.getByRole("navigation", { name: "단계 이동" });
-const nodeNames = (page: Page) => indicator(page).getByRole("link").evaluateAll((els) => els.map((e) => e.getAttribute("aria-label")));
+const nodeNames = (page: Page) => indicator(page).getByRole("link").evaluateAll((els) => els.map((e) => e.getAttribute("aria-label")?.replace(", 다음 단계", "")));
 
 test.describe("진단 결과 요약 (/result)", () => {
   test("짧은 요약만: 제목 · 결론 · 요약 한 줄 · 과정 지도 · 시작 버튼. 강의 목록은 없다", async ({ page, consoleErrors }) => {
@@ -162,7 +162,7 @@ test.describe("시작 버튼: 공부 방법은 이것만 바꾼다", () => {
 test.describe("단계 표시줄", () => {
   test("응용 과정: 용어 · 강의 · 실습 · 스킬 · 정리, 지금 단계는 aria-current=step, 누르면 바로 이동 (잠금 없음)", async ({ page }) => {
     await page.goto(learn("terms", PRACTITIONER));
-    await expect(indicator(page).getByRole("listitem")).toHaveText(["용어", "강의", "실습", "스킬", "정리"]);
+    await expect(indicator(page).getByTestId("step-label")).toHaveText(["용어", "강의", "실습", "스킬", "정리"]);
     await expect(indicator(page).locator('[aria-current="page"]')).toHaveCount(1);
     await expect(indicator(page).getByRole("link", { name: "기본 용어 익히기" })).toHaveAttribute("aria-current", "page");
     for (const node of [
@@ -190,10 +190,23 @@ test.describe("단계 표시줄", () => {
     await expect(page.getByTestId("journey")).not.toContainText("학습 여정");
   });
 
+  test("'다음' 꼬리표는 지금 바로 다음 탭에만 하나, 정리 쪽에는 없다", async ({ page }) => {
+    const caption = indicator(page).getByTestId("step-next-caption");
+    await page.goto(learn("lectures", PRACTITIONER));
+    await expect(caption).toHaveCount(1);
+    await expect(indicator(page).locator('[data-step="practice"]').getByTestId("step-next-caption")).toHaveText("다음");
+    await expect(indicator(page).locator('[data-step="practice"] a')).toHaveAttribute("aria-label", "실습하기, 다음 단계");
+    await expect(indicator(page).locator('[data-step="terms"]')).not.toContainText("다음");
+    await page.goto(learn("summary", PRACTITIONER));
+    await expect(caption).toHaveCount(0);
+    await page.goto(learn("terms", BEGINNER));
+    await expect(indicator(page).locator('[data-step="lectures"]').getByTestId("step-next-caption")).toHaveCount(1);
+  });
+
   test("입문 과정: 3단계 + 정리, 스킬 노드가 없다", async ({ page }) => {
     await page.goto(learn("practice", BEGINNER));
     expect(await nodeNames(page)).toEqual(["기본 용어 익히기", "강의 보기", "실습하기", "학습 정리"]);
-    await expect(indicator(page).getByRole("listitem")).toHaveText(["용어", "강의", "실습", "정리"]);
+    await expect(indicator(page).getByTestId("step-label")).toHaveText(["용어", "강의", "실습", "정리"]);
   });
 
   test("쿼리(과정·분야·목표·한국어·공부 방법)를 그대로 가져간다", async ({ page }) => {

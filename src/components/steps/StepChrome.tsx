@@ -25,7 +25,8 @@ import { StepEffects } from "./StepEffects";
 /**
  * 위에 붙는 쪽 이동 탭: 용어 · 강의 · 실습 · 스킬 · 정리 (입문 과정은 스킬 없음).
  * '어느 쪽을 보고 있나'(이동)만 알려 준다. 진도(얼마나 했나)는 '내 진도' 블록이 따로 보여 준다.
- * 숫자·동그라미·이음선 없이 글자 + 밑줄. 어느 쪽으로든 바로 갈 수 있다(잠금 없음). 지금 쪽은 aria-current="page".
+ * 숫자·동그라미 없이 글자 + 밑줄, 사이에 작은 '›'로 순서를 보여 주고 지금 바로 다음 쪽에만 '다음' 꼬리표를 붙인다.
+ * (지나온 쪽에 ✓를 달지 않는다: 지나감 ≠ 해냄.) 어느 쪽으로든 바로 갈 수 있다(잠금 없음). 지금 쪽은 aria-current="page".
  */
 export function StepIndicator({ course, current, query }: { course: Level; current: LearnPage; query: string }) {
   const nodes: { page: LearnPage; short: string }[] = [
@@ -38,19 +39,39 @@ export function StepIndicator({ course, current, query }: { course: Level; curre
         className="mx-auto grid max-w-content px-3"
         style={{ gridTemplateColumns: `repeat(${nodes.length}, minmax(0, 1fr))` }}
       >
-        {nodes.map((node) => {
+        {nodes.map((node, i) => {
           const here = node.page === current;
+          const curIdx = nodes.findIndex((n) => n.page === current);
+          const isNext = i === curIdx + 1;
           return (
-            <li key={node.page} className="flex" data-step={node.page}>
+            <li key={node.page} className="relative flex" data-step={node.page}>
+              {i > 0 ? (
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute left-0 top-1/2 -translate-x-1/2 -translate-y-1/2 text-[14px] leading-none text-fg-muted/60"
+                >
+                  ›
+                </span>
+              ) : null}
               <Link
                 href={learnHref(node.page, query)}
                 aria-current={here ? "page" : undefined}
-                aria-label={PAGE_TITLES[node.page]}
-                className="flex min-h-12 w-full items-center justify-center px-1 text-center"
+                aria-label={isNext ? `${PAGE_TITLES[node.page]}, 다음 단계` : PAGE_TITLES[node.page]}
+                className="relative flex min-h-12 w-full items-center justify-center px-1 text-center"
                 data-testid="step-node"
               >
+                {isNext ? (
+                  <span
+                    aria-hidden="true"
+                    className="absolute inset-x-0 top-0.5 text-center text-[11px] leading-none text-fg-muted"
+                    data-testid="step-next-caption"
+                  >
+                    다음
+                  </span>
+                ) : null}
                 <span
                   aria-hidden="true"
+                  data-testid="step-label"
                   className={cn(
                     "border-b-[3px] py-2 text-[15px] leading-tight break-keep transition-colors duration-200",
                     here ? "border-ink font-bold text-fg" : "border-transparent font-medium text-fg-muted",
