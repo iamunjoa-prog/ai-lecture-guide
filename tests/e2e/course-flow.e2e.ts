@@ -69,7 +69,7 @@ test.describe("과정 지도", () => {
     expect((await savedState(page)).course?.current).toBe("user");
     // 미리 보는 과정을 학습해도 안내가 따라오고, 완료 표시는 그 과정 진행으로 남는다
     await page.getByTestId("start-primary").click();
-    await page.getByRole("navigation", { name: "학습 단계" }).getByRole("link", { name: "2단계 강의 보기" }).click();
+    await page.getByRole("navigation", { name: "학습 쪽 이동" }).getByRole("link", { name: "강의 보기" }).click();
     await expect(page.getByTestId("course-preview")).toContainText("지금 과정은 활용 과정이에요");
     await page.getByTestId("roadmap-step").first().getByRole("button", { name: /다 봤어요/ }).first().click();
     await expect.poll(async () => (await savedState(page)).lectures?.filter((l: { status: string }) => l.status === "done").length).toBe(1);
@@ -151,7 +151,7 @@ test.describe("느슨한 수료 규칙 → 수료 카드", () => {
     expect(rec.href).toMatch(/^\/result\?l=beginner/);
     expect(rec.highlights.length).toBeGreaterThanOrEqual(1);
     // 과정 지도(학습 정리): 입문 ✓, 활용은 '다음으로 추천해요'
-    await page.getByRole("navigation", { name: "학습 단계" }).getByRole("link", { name: "학습 정리" }).click();
+    await page.getByRole("navigation", { name: "학습 쪽 이동" }).getByRole("link", { name: "학습 정리" }).click();
     await expect(page.getByTestId("summary-done")).toContainText("입문 과정을 마쳤어요");
     await expect(page.getByTestId("course-node").first()).toHaveAccessibleName(/입문 과정, 지금 과정, 수료/);
     await expect(page.locator('[data-course="beginner"][data-done]')).toHaveCount(1);

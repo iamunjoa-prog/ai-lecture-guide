@@ -158,7 +158,7 @@ test.describe("목표 다중 선택", () => {
     // 강의 목록은 결과 요약에 없고, 시작 버튼으로 이어진다
     await expect(page.locator("article")).toHaveCount(0);
     await page.getByTestId("start-primary").click();
-    await page.getByRole("navigation", { name: "학습 단계" }).getByRole("link", { name: "2단계 강의 보기" }).click();
+    await page.getByRole("navigation", { name: "학습 쪽 이동" }).getByRole("link", { name: "강의 보기" }).click();
     await expect(page.locator("article").first()).toBeVisible();
     expect(await page.locator("article").count()).toBeGreaterThanOrEqual(3);
     expect(consoleErrors).toEqual([]);

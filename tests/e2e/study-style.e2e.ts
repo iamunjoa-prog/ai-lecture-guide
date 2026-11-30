@@ -18,7 +18,7 @@ const BASE = "l=user&d=marketing&g=use_tools&ko=1";
 const BEGINNER = "l=beginner&d=education&g=understand&ko=1";
 
 const learn = (step: string, q: string, hash = "") => `/learn/${step}?${q}${hash}`;
-const nodeNames = (page: Page) => page.getByRole("navigation", { name: "학습 단계" }).getByRole("link").evaluateAll((els) => els.map((e) => e.getAttribute("aria-label")));
+const nodeNames = (page: Page) => page.getByRole("navigation", { name: "학습 쪽 이동" }).getByRole("link").evaluateAll((els) => els.map((e) => e.getAttribute("aria-label")));
 const footer = (page: Page) => page.getByRole("navigation", { name: "단계 이동" });
 const stepReady = (page: Page) => expect(page.locator('[data-testid="step-ready"][data-ready][data-saved]')).toHaveCount(1);
 const journeyReady = (page: Page) => expect(page.locator('[data-testid="journey"][data-ready]')).toHaveCount(1);
@@ -44,7 +44,7 @@ test.describe("공부 방법별 시작 버튼", () => {
       await expect(await openSummary(page)).toContainText("공부 방법");
       await page.getByTestId("start-primary").click();
       await expect(page).toHaveURL(new RegExp(`/learn/${c.to}\\?`));
-      expect(await nodeNames(page)).toEqual(["1단계 기본 용어 익히기", "2단계 강의 보기", "3단계 실습하기", "4단계 스킬 알아보기", "학습 정리"]);
+      expect(await nodeNames(page)).toEqual(["기본 용어 익히기", "강의 보기", "실습하기", "스킬 알아보기", "학습 정리"]);
       expect(consoleErrors).toEqual([]);
     });
   }
@@ -52,7 +52,7 @@ test.describe("공부 방법별 시작 버튼", () => {
   test("입문자는 공부 방법과 상관없이 스킬 단계가 없다", async ({ page }) => {
     for (const s of ["theory", "practice"]) {
       await page.goto(learn("terms", `${BEGINNER}&s=${s}`));
-      expect(await nodeNames(page)).toEqual(["1단계 기본 용어 익히기", "2단계 강의 보기", "3단계 실습하기", "학습 정리"]);
+      expect(await nodeNames(page)).toEqual(["기본 용어 익히기", "강의 보기", "실습하기", "학습 정리"]);
     }
   });
 

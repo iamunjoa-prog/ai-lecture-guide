@@ -20,7 +20,7 @@ import { switchCurrentCourse } from "./CurrentCourse";
 import { useSaved } from "./saved/use-saved";
 
 /**
- * 내 학습 여정: 지금 과정의 [1단계] → [2단계] → [3단계]
+ * 내 진도: 지금 과정의 [1단계] → [2단계] → [3단계]
  * - 단계 완료 = 강의 1개 '다 봤어요' + 실습 1개 '완료' (개념 위주면 3분 이론 '읽었어요'가 실습을 대신할 수 있다). lib/journey.ts
  * - 모든 단계를 마치면 과정 수료: 내 학습함에 수료 기록(그때의 요약)을 남기고 수료 카드로 가는 길과 다음 과정을 보여 준다
  * - 서버·하이드레이션 중에는 진행 0
@@ -55,7 +55,7 @@ export function LearningJourney({
     <section aria-labelledby={`${uid}-title`} className="pt-6 pb-2" data-testid="journey" data-ready={ready ? "" : undefined}>
       <div className="flex items-baseline justify-between gap-3">
         <h2 id={`${uid}-title`} className="text-[17px] font-bold tracking-[-0.02em] text-fg">
-          내 학습 여정 · {COURSE_LABELS[course]}
+          내 진도 · {COURSE_LABELS[course]}
         </h2>
         <p className="shrink-0 text-[13px] text-fg-muted tabular-nums" data-testid="journey-total">
           단계 {journey.stepsDone}/{journey.steps.length}
@@ -82,7 +82,7 @@ export function LearningJourney({
               {i > 0 && (
                 <span aria-hidden="true" className="absolute top-[15px] right-1/2 h-0.5 w-full bg-border">
                   <span
-                    className="block h-full origin-left bg-course-3 transition-transform duration-500"
+                    className="block h-full origin-left bg-brand transition-transform duration-500"
                     style={{ transform: `scaleX(${journey.steps[i - 1].complete ? 1 : 0})` }}
                   />
                 </span>
@@ -101,16 +101,16 @@ export function LearningJourney({
                   className={cn(
                     "relative z-10 flex size-7 items-center justify-center rounded-full text-[13px] font-semibold tabular-nums transition-colors duration-300",
                     s.complete
-                      ? "bg-ink text-ink-fg"
+                      ? "bg-brand text-ink-fg"
                       : current
-                        ? "border-2 border-brand bg-bg text-brand"
+                        ? "border-2 border-accent bg-bg text-fg"
                         : "border border-border-strong bg-bg text-fg-muted",
-                    isSel && "ring-2 ring-fg/25 ring-offset-2 ring-offset-bg",
+                    isSel && !current && "ring-2 ring-fg/25 ring-offset-2 ring-offset-bg",
                   )}
                 >
                   {s.complete ? <IconCheck size={15} strokeWidth={2.5} /> : s.number}
                 </span>
-                <span aria-hidden="true" className={cn("mt-1.5 text-[11px] font-medium", current ? "text-brand" : "text-fg-muted")}>
+                <span aria-hidden="true" className="mt-1.5 text-[11px] font-medium text-fg-muted">
                   {s.number}단계
                 </span>
                 <span
@@ -119,6 +119,7 @@ export function LearningJourney({
                 >
                   {s.label}
                 </span>
+                {current && <NowPill className="mt-1" hidden />}
               </button>
             </li>
           );
@@ -134,7 +135,7 @@ export function LearningJourney({
               {step.complete ? (
                 <span className="text-[12px] font-semibold text-brand">완료</span>
               ) : (
-                selected === journey.activeIndex && <span className="text-[12px] font-semibold text-brand">지금 할 단계</span>
+                selected === journey.activeIndex && <NowPill label="지금 할 단계" />
               )}
             </p>
             <p className="mt-0.5 text-[13px] text-fg-muted tabular-nums" data-testid="journey-detail-line">
@@ -214,6 +215,19 @@ export function LearningJourney({
         </div>
       )}
     </section>
+  );
+}
+
+/** '지금' 표시 (마리골드). 과정 지도의 '지금'과 같은 모양 */
+function NowPill({ label = "지금 여기", className, hidden }: { label?: string; className?: string; hidden?: boolean }) {
+  return (
+    <span
+      aria-hidden={hidden ? "true" : undefined}
+      className={cn("inline-flex items-center rounded-full bg-accent-soft px-2 py-0.5 text-[11px] font-bold leading-tight text-accent-soft-fg", className)}
+      data-testid={hidden ? "now-pill" : undefined}
+    >
+      {label}
+    </span>
   );
 }
 

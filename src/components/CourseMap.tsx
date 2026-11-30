@@ -39,7 +39,7 @@ export function CourseMap({ course, hrefs }: { course: Level; hrefs: Record<Leve
             {i > 0 && (
               <span aria-hidden="true" className="absolute top-[15px] right-1/2 h-0.5 w-full bg-border">
                 <span
-                  className="block h-full origin-left bg-course-3 transition-transform duration-500"
+                  className="block h-full origin-left bg-brand transition-transform duration-500"
                   style={{ transform: `scaleX(${nodes[i - 1].done ? 1 : 0})` }}
                 />
               </span>
@@ -56,11 +56,11 @@ export function CourseMap({ course, hrefs }: { course: Level; hrefs: Record<Leve
                 className={cn(
                   "relative z-10 flex size-7 items-center justify-center rounded-full text-[12px] font-semibold transition-colors duration-300",
                   n.done
-                    ? "bg-ink text-ink-fg"
+                    ? "bg-brand text-ink-fg"
                     : n.current
-                      ? "border-2 border-brand bg-bg text-brand"
+                      ? "border-2 border-accent bg-bg text-fg"
                       : "border border-border-strong bg-bg text-fg-muted",
-                  n.viewing && "ring-2 ring-fg/25 ring-offset-2 ring-offset-bg",
+                  n.viewing && !n.current && "ring-2 ring-fg/25 ring-offset-2 ring-offset-bg",
                 )}
               >
                 {n.done ? <IconCheck size={15} strokeWidth={2.5} /> : COURSES.indexOf(n.course) + 1}
@@ -70,7 +70,10 @@ export function CourseMap({ course, hrefs }: { course: Level; hrefs: Record<Leve
               </span>
               <span
                 aria-hidden="true"
-                className={cn("text-[11px] leading-tight", n.current ? "font-semibold text-brand" : n.viewing ? "font-semibold text-fg" : "text-fg-muted")}
+                className={cn(
+                  "text-[11px] leading-tight",
+                  n.current ? "rounded-full bg-accent-soft px-2 py-0.5 font-bold text-accent-soft-fg" : n.viewing ? "font-semibold text-fg" : "text-fg-muted",
+                )}
                 data-testid="course-node-tag"
               >
                 {courseNodeTag(n)}

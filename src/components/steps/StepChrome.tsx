@@ -1,6 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { cn, IconCheck, Slide } from "@/components/ui";
+import { cn, Slide } from "@/components/ui";
 import { AdoptCurrentCourse, CoursePreviewNote } from "@/components/CurrentCourse";
 import { CourseCompletionRecorder } from "@/components/CourseCompletionRecorder";
 import { RememberDiagnosis } from "@/components/saved/RememberDiagnosis";
@@ -23,53 +23,46 @@ import { PRIMARY_CTA, SECONDARY_CTA } from "./cta";
 import { StepEffects } from "./StepEffects";
 
 /**
- * 위에 붙는 단계 표시줄: ① 용어 ─ ② 강의 ─ ③ 실습 ─ ④ 스킬 ─ 정리 (입문 과정은 3단계 + 정리).
- * 어느 단계로든 바로 갈 수 있다(잠금 없음). 지금 단계는 aria-current="step". 320px에서도 한 줄.
+ * 위에 붙는 쪽 이동 탭: 용어 · 강의 · 실습 · 스킬 · 정리 (입문 과정은 스킬 없음).
+ * '어느 쪽을 보고 있나'(이동)만 알려 준다. 진도(얼마나 했나)는 '내 진도' 블록이 따로 보여 준다.
+ * 숫자·동그라미·이음선 없이 글자 + 밑줄. 어느 쪽으로든 바로 갈 수 있다(잠금 없음). 지금 쪽은 aria-current="page".
  */
 export function StepIndicator({ course, current, query }: { course: Level; current: LearnPage; query: string }) {
-  const nodes: { page: LearnPage; short: string; n: number | null }[] = [
-    ...stepsFor(course).map((s, i) => ({ page: s as LearnPage, short: STEP_SHORT_LABELS[s], n: i + 1 })),
-    { page: "summary" as LearnPage, short: SUMMARY_SHORT_LABEL, n: null },
+  const nodes: { page: LearnPage; short: string }[] = [
+    ...stepsFor(course).map((s) => ({ page: s as LearnPage, short: STEP_SHORT_LABELS[s] })),
+    { page: "summary" as LearnPage, short: SUMMARY_SHORT_LABEL },
   ];
   return (
-    <nav aria-label="학습 단계" className="sticky top-0 z-20 border-b border-border bg-bg" data-testid="step-indicator">
-      <ol
-        className="mx-auto grid max-w-content px-3 pb-1 pt-1.5"
+    <nav aria-label="학습 쪽 이동" className="sticky top-0 z-20 border-b border-border bg-bg" data-testid="step-indicator">
+      <ul
+        className="mx-auto grid max-w-content px-3"
         style={{ gridTemplateColumns: `repeat(${nodes.length}, minmax(0, 1fr))` }}
       >
-        {nodes.map((node, i) => {
+        {nodes.map((node) => {
           const here = node.page === current;
           return (
-            <li key={node.page} className="relative flex flex-col items-center" data-step={node.page}>
-              {i > 0 && <span aria-hidden="true" className="absolute top-[17px] right-1/2 h-0.5 w-full bg-border" />}
+            <li key={node.page} className="flex" data-step={node.page}>
               <Link
                 href={learnHref(node.page, query)}
-                aria-current={here ? "step" : undefined}
-                aria-label={node.n ? `${node.n}단계 ${PAGE_TITLES[node.page]}` : PAGE_TITLES.summary}
-                className="relative z-10 flex min-h-11 w-full flex-col items-center rounded-md pt-0.5 text-center"
+                aria-current={here ? "page" : undefined}
+                aria-label={PAGE_TITLES[node.page]}
+                className="flex min-h-12 w-full items-center justify-center px-1 text-center"
                 data-testid="step-node"
               >
                 <span
                   aria-hidden="true"
                   className={cn(
-                    "flex size-7 items-center justify-center rounded-full text-[13px] font-semibold tabular-nums transition-colors duration-200",
-                    here
-                      ? "bg-ink text-ink-fg"
-                      : node.n
-                        ? "border border-border-strong bg-bg text-fg-muted"
-                        : "border border-dashed border-border-strong bg-bg text-fg-muted",
+                    "border-b-[3px] py-2 text-[15px] leading-tight break-keep transition-colors duration-200",
+                    here ? "border-ink font-bold text-fg" : "border-transparent font-medium text-fg-muted",
                   )}
                 >
-                  {node.n ?? <IconCheck size={14} strokeWidth={2.5} />}
-                </span>
-                <span aria-hidden="true" className={cn("mt-0.5 text-[12px] leading-tight", here ? "font-bold text-fg" : "font-medium text-fg-muted")}>
                   {node.short}
                 </span>
               </Link>
             </li>
           );
         })}
-      </ol>
+      </ul>
     </nav>
   );
 }
