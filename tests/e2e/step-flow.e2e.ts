@@ -613,6 +613,7 @@ test.describe("학습 정리 (/learn/summary)", () => {
     }
     // 실습 쪽: 1개 완료
     await indicator(page).getByRole("link", { name: "실습하기" }).click();
+    await expect(page).toHaveURL(/\/learn\/practice\?/);
     await stepReady(page);
     await page.getByTestId("deck-complete").click();
     await expect.poll(async () => (await page.evaluate(() => JSON.parse(localStorage.getItem("aig:saved:v1") ?? "{}"))).practiceDone?.length).toBe(1);
